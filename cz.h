@@ -1,0 +1,69 @@
+// Shared between cz.cpp (the sound, on the audio thread) and cz_page.cpp (the
+// page, on the display and key threads). A voice's whole definition is one
+// CzVoice: two lines, each a DCO waveform pair, a DCW amount and key follow,
+// an eight-step DCW envelope, an eight-step DCA envelope, a level and a pitch
+// envelope amount; then the line mode, the chorus and the vibrato. The eight
+// knob values of a sound (the engine's parameters) are live macros over the
+// definition: dcw amount, envelope rate, detune, chorus mix, voice (which of
+// the fifteen factory definitions the sound starts from), vibrato depth,
+// line balance and level.
+#pragma once
+
+typedef unsigned int u32;
+typedef unsigned short u16;
+typedef unsigned char u8;
+typedef signed char i8;
+
+struct CzStep { u8 rate, level; };                 // a step: rate 0..99, level 0..99
+struct CzEnv {
+    CzStep step[8];
+    u8 sus;                                        // the step that holds while the key is down, or 255 for none
+    u8 end;                                        // the last step: the envelope rests at its level
+};
+struct CzLineDef {
+    u8 wave1;                                      // the first waveform, 0..7 (saw, square, pulse, double sine,
+                                                   // saw-pulse, resonance i, ii, iii)
+    u8 wave2;                                      // the second waveform, 0..7, or 8 for none; the two sound on
+                                                   // alternate cycles, as on the machine this is modelled on
+    u8 amt;                                        // the line's DCW amount, 0..99
+    u8 kf;                                         // the DCW key follow, 0..9
+    CzEnv dcw, dca;
+    u8 level;                                      // 0..99
+    i8 penv;                                       // the pitch envelope: cents at the DCW envelope's peak, -99..99
+};
+struct CzVoice {
+    CzLineDef line[2];
+    u8 mode;                                       // 0 single, 1 dual, 2 ring, 3 noise
+    u8 chType, chRate, chDepth;                    // the chorus: off/1/2, rate 0..99, depth 0..99
+    u8 vibRate, vibDelay;                          // the vibrato: rate 0..99, delay 0..99 (about 10 ms a unit)
+};
+
+// The engine's parameters, in the order of the card.
+enum { P_DCW = 0, P_RATE = 1, P_DETUNE = 2, P_CHORUS = 3, P_VOICE = 4, P_VIB = 5, P_BALANCE = 6, P_LEVEL = 7, P_COUNT = 8 };
+
+// The fifteen factory voices (cz_presets.inc, made by gen_cz.py) and their names as the panel shows them.
+extern const CzVoice CZ_FACTORY[15];
+extern const char CZ_PRESET_CAPS[15][16];
+
+// The edit buffers: the page keeps the working copy of each slot's voice and
+// publishes it here; the sound reads the published copy, whole, once a block.
+// Publishing copies into the slot's other buffer and turns one word, so the
+// audio thread never reads a definition half written.
+const CzVoice* cz_voice_of(unsigned slot);
+void cz_publish(unsigned slot, const CzVoice* voice, unsigned voice_index);
+
+// What the sound last did, for the page's animation: single words, written by
+// cz_render, read by the frame function.
+extern volatile u32 cz_act_stamp;                  // a count of render calls: moving while any voice sounds
+extern volatile u32 cz_act_slot;                   // the slot of the last voice that began
+extern volatile u32 cz_act_env;                    // line 1's DCW envelope out, 0..32767
+extern volatile u32 cz_act_step;                   // line 1's DCW envelope: its step
+extern volatile u32 cz_act_remain;                 // ... and the samples left in it
+extern volatile u32 cz_act_dur;                    // ... of this many
+extern volatile u32 cz_act_d;                      // line 1's distortion as played, 0..32767
+
+// One point of a waveform for the page's drawings: the same phase distortion
+// the sound uses, at distortion d (0..32767) and phase (a whole cycle 2^32).
+// Display thread only (it divides, slowly and rarely).
+int cz_display_wave(unsigned fam, u32 d, u32 phase);
+int cz_sine_read(u32 phase);

@@ -1,0 +1,4 @@
+__pycache__/
+*.pack
+test/build/
+.DS_Store
