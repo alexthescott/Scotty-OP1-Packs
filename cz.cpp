@@ -99,13 +99,9 @@ const CzVoice* cz_voice_of(unsigned slot) {
     return &edit_store[slot][edit_live[slot] & 1u];
 }
 
-void cz_publish(unsigned slot, const CzVoice* voice, unsigned voice_index) {
-    (void)voice_index;
+void cz_publish(unsigned slot, const CzVoice* voice) {
     if (slot >= 8u) return;
-    CzVoice* to = &edit_store[slot][(edit_live[slot] & 1u) ^ 1u];
-    const u32* from = (const u32*)voice;
-    u32* at = (u32*)to;
-    for (u32 i = 0; i < (sizeof(CzVoice) + 3u) / 4u; ++i) at[i] = from[i];
+    cz_voice_copy(edit_store[slot][(edit_live[slot] & 1u) ^ 1u], *voice);
     edit_live[slot] = (edit_live[slot] & 1u) ^ 1u;         // one word: the sound takes the new copy whole
     edit_on[slot] = 1;
 }
@@ -350,6 +346,12 @@ struct CzVoiceState {
 };
 static_assert(sizeof(CzVoiceState) <= (u32)VOICE_BYTES, "the voice's memory is what the ask says");
 
+static void copy_sine_table(CzVoiceState* v) {
+    const u32* from = (const u32*)CZ_SINE;
+    u32* to = (u32*)v->sine;
+    for (u32 i = 0; i < 256u; ++i) to[i] = from[i];
+}
+
 struct LineBlock {
     u32 step;                                              // the line's own step for this block
     u32 amt;                                               // the DCW amount as played, 0..32767
@@ -397,9 +399,7 @@ extern "C" void cz_render(const Op1fVoiceBlock* now) {
     const CzVoice& def = edit_on[now->slot & 7u] ? *cz_voice_of(now->slot & 7u) : CZ_FACTORY[held_u(val[P_VOICE], 0, 14)];
     u32 rate_scale = ((150u - held_u(val[P_RATE], 0, 100)) * 655u) >> 8;
     if (now->events & (u32)OP1F_VOICE_FRESH) {
-        const u32* sw = (const u32*)CZ_SINE;
-        u32* dw = (u32*)v->sine;
-        for (u32 i = 0; i < 256u; ++i) dw[i] = sw[i];
+        copy_sine_table(v);
         v->sounding = 0;
         v->vib_age = 0;
         v->noise = 0x9e3779b9u + now->voice * 977u;
@@ -564,8 +564,11 @@ extern "C" void cz_render(const Op1fVoiceBlock* now) {
     cz_act_dur = v->line[0].dcw.dur;
 }
 
-// On the display thread at the frame after a voice was handed to the engine:
-// its memory cleared (the chorus lines above all).
+// On the display thread at the frame after a voice was handed to the engine,
+// before that voice's next render (build_r6e_card.h, Op1fEngine::reset): its
+// memory cleared, the chorus line above all, and its sine table laid in. The
+// header does not promise OP1F_VOICE_FRESH also comes when a reset exists, so
+// the table is not left to the render's FRESH branch alone.
 extern "C" void cz_reset(unsigned slot, unsigned voice, void* state) OP1F_NAMED("cz_reset");
 extern "C" void cz_reset(unsigned slot, unsigned voice, void* state) {
     (void)slot;
@@ -573,4 +576,5 @@ extern "C" void cz_reset(unsigned slot, unsigned voice, void* state) {
     if (state == 0) return;
     u32* words = (u32*)state;
     for (u32 i = 0; i < (u32)VOICE_BYTES / 4u; ++i) words[i] = 0;
+    copy_sine_table((CzVoiceState*)state);
 }

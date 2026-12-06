@@ -31,12 +31,22 @@ struct CzLineDef {
     u8 level;                                      // 0..99
     i8 penv;                                       // the pitch envelope: cents at the DCW envelope's peak, -99..99
 };
-struct CzVoice {
+// Word-aligned and a whole number of words long: it is copied a word at a time
+// (cz_voice_copy), and Blackfin faults on a misaligned word access.
+struct __attribute__((aligned(4))) CzVoice {
     CzLineDef line[2];
     u8 mode;                                       // 0 single, 1 dual, 2 ring, 3 noise
     u8 chType, chRate, chDepth;                    // the chorus: off/1/2, rate 0..99, depth 0..99
     u8 vibRate, vibDelay;                          // the vibrato: rate 0..99, delay 0..99 (about 10 ms a unit)
 };
+static_assert(sizeof(CzVoice) % 4 == 0 && alignof(CzVoice) >= 4, "CzVoice is copied a word at a time");
+
+// A voice definition copied word by word: the base offers no memcpy.
+inline void cz_voice_copy(CzVoice& to, const CzVoice& from) {
+    const u32* src = (const u32*)&from;
+    u32* dst = (u32*)&to;
+    for (u32 i = 0; i < (u32)(sizeof(CzVoice) / 4); ++i) dst[i] = src[i];
+}
 
 // The engine's parameters, in the order of the card.
 enum { P_DCW = 0, P_RATE = 1, P_DETUNE = 2, P_CHORUS = 3, P_VOICE = 4, P_VIB = 5, P_BALANCE = 6, P_LEVEL = 7, P_COUNT = 8 };
@@ -46,11 +56,12 @@ extern const CzVoice CZ_FACTORY[15];
 extern const char CZ_PRESET_CAPS[15][16];
 
 // The edit buffers: the page keeps the working copy of each slot's voice and
-// publishes it here; the sound reads the published copy, whole, once a block.
-// Publishing copies into the slot's other buffer and turns one word, so the
-// audio thread never reads a definition half written.
+// publishes it here; the sound reads the live copy by reference for one block.
+// Publishing copies into the slot's other buffer and then turns one word. The
+// audio thread outranks the display thread on the unit's one core, so a render
+// never sees a publish begin or end under it.
 const CzVoice* cz_voice_of(unsigned slot);
-void cz_publish(unsigned slot, const CzVoice* voice, unsigned voice_index);
+void cz_publish(unsigned slot, const CzVoice* voice);
 
 // What the sound last did, for the page's animation: single words, written by
 // cz_render, read by the frame function.

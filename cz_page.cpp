@@ -267,18 +267,7 @@ static void say_page(u32 how, u32 where) {
 
 // ---------------------------------------------------------------- edits
 
-static void publish(u32 slot) { cz_publish(slot, &edit_copy[slot], edit_base[slot]); }
-
-// A voice definition copied word by word: the base offers no memcpy name.
-static void voice_copy(CzVoice& dst, const CzVoice& src) {
-    const u32* s = (const u32*)&src;
-    u32* d = (u32*)&dst;
-    u32 words = (u32)sizeof(CzVoice) / 4u;
-    for (u32 i = 0; i < words; ++i) d[i] = s[i];
-    const u8* sb = (const u8*)&src + words * 4u;
-    u8* db = (u8*)&dst + words * 4u;
-    for (u32 i = words * 4u; i < (u32)sizeof(CzVoice); ++i) *db++ = *sb++;
-}
+static void publish(u32 slot) { cz_publish(slot, &edit_copy[slot]); }
 
 static void param_add(u32 slot, u32 index, int delta) {
     int v = 0;
@@ -694,7 +683,7 @@ extern "C" void cz_frame(const Op1fFrame* now) {
         if ((u32)voice != seen_voice[slot]) {
             seen_voice[slot] = (u32)voice;
             edit_base[slot] = (u32)voice;
-            voice_copy(edit_copy[slot], CZ_FACTORY[voice]);
+            cz_voice_copy(edit_copy[slot], CZ_FACTORY[voice]);
             publish(slot);
         }
     }

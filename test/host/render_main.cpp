@@ -40,11 +40,7 @@ static unsigned long long play(const Scenario& sc, FILE* raw) {
         CzVoice v = CZ_FACTORY[sc.values[P_VOICE]];
         if (sc.force_mode >= 0) v.mode = (u8)sc.force_mode;
         if (sc.force_chorus >= 0) v.chType = (u8)sc.force_chorus;
-#ifdef BASELINE_PUBLISH_ARGS
-        cz_publish(sc.slot, &v, (unsigned)sc.values[P_VOICE]);   // the first draft's signature
-#else
         cz_publish(sc.slot, &v);
-#endif
     }
     cz_reset(sc.slot, 0, state);
     Op1fVoiceBlock b;
