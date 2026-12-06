@@ -18,5 +18,5 @@ op1f_art_cz_path:
     .fill 48, 1, 0
     .ascii "cz.svg"
     .fill 18, 1, 0
-    .long 0, 12861, 0xaff8cb04    /* examples/cz/cz.svg */
+    .long 0, 12861, 0x3289fd03    /* examples/cz/cz.svg */
 .size op1f_art_cz, .-op1f_art_cz
