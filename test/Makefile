@@ -19,4 +19,9 @@ raw: $(BUILD)/render
 	rm -rf $(BUILD)/raw && mkdir -p $(BUILD)/raw
 	$(BUILD)/render --raw $(BUILD)/raw > /dev/null
 
+# Render a factory voice to a WAV file: build/render_wav OUT.wav VOICE VELOCITY KNOBS NOTE:START:LENGTH ...
+$(BUILD)/render_wav: host/render_wav.cpp ../cz.cpp ../cz.h ../cz_tables.inc ../cz_presets.inc host/build_r6e_card.h
+	mkdir -p $(BUILD)
+	$(CXX) $(FLAGS) -o $@ host/render_wav.cpp ../cz.cpp
+
 .PHONY: check goldens raw

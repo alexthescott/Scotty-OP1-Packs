@@ -328,4 +328,22 @@
 327 d517a6c0b8990611 economy p12
 328 3ef5a1a380eafea1 economy p13
 329 7438d13fb02d5b75 economy p14
-all 90ecf4a96c0dd05e
+330 6df3abb675ec9b6e factory p15 note36 rate0
+331 1a72317035826b19 factory p15 note60 rate0
+332 6716b5038801a0bb factory p15 note96 rate0
+333 d9158b830fa4015f factory p15 note36 rate50
+334 a93d7ece8f2ae0ec factory p15 note60 rate50
+335 9b598517836c6f18 factory p15 note96 rate50
+336 baa67d08db2be2d0 factory p15 note36 rate100
+337 842f8f9612a26093 factory p15 note60 rate100
+338 6b9fa02cc3c80fb0 factory p15 note96 rate100
+339 bd6ba9c4247ef17e factory p16 note36 rate0
+340 c373a628d0e4b14a factory p16 note60 rate0
+341 c371e2c251c0d504 factory p16 note96 rate0
+342 98183c8aa595d634 factory p16 note36 rate50
+343 4d895e22979979af factory p16 note60 rate50
+344 ec5dd0e701976f78 factory p16 note96 rate50
+345 5fb85a54cb1bd116 factory p16 note36 rate100
+346 55fa2a0b20f41287 factory p16 note60 rate100
+347 a215cd39495bdf7e factory p16 note96 rate100
+all aff11303aaecbc8d

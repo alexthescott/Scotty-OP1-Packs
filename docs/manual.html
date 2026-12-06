@@ -118,7 +118,7 @@ footer{color:var(--mute);font-size:14px}
 </header>
 
 <nav class="scroll" aria-label="Sections">
-<a href="#idea">The idea</a><a href="#flow">Signal flow</a><a href="#waves">Waveforms</a><a href="#env">Envelopes</a><a href="#lines">Lines and modes</a><a href="#chorus">Chorus and vibrato</a><a href="#panel">The page</a><a href="#recipes">Recipes</a><a href="#sounds">Factory sounds</a><a href="#keep">Saving</a><a href="#words">Words</a>
+<a href="#idea">The idea</a><a href="#flow">Signal flow</a><a href="#waves">Waveforms</a><a href="#env">Envelopes</a><a href="#lines">Lines and modes</a><a href="#chorus">Chorus and vibrato</a><a href="#panel">The page</a><a href="#recipes">Recipes</a><a href="#sounds">Factory sounds</a><a href="#record">From a record</a><a href="#keep">Saving</a><a href="#words">Words</a>
 </nav>
 
 <section class="band" id="idea"><div class="wrap two">
@@ -155,7 +155,7 @@ footer{color:var(--mute);font-size:14px}
 <tr><td>DCW knob</td><td class="n">0–100%</td><td><span class="k b"></span>blue on the panel: one knob for both lines</td></tr>
 <tr><td>Line DCW amount</td><td class="n">0–99</td><td>Fixed by the factory voice</td></tr>
 <tr><td>Key follow</td><td class="n">−2.5% per octave per unit</td><td>Fixed by the voice (0–9). Starts above C5 and never goes below 12.5%</td></tr>
-<tr><td>Velocity</td><td class="n">60–100%</td><td>Always full from the OP-1's own keys. From a velocity-sensitive MIDI keyboard, softer playing is darker</td></tr>
+<tr><td>Velocity</td><td class="n">60–100%</td><td>How hard you play: the OP-1 Field's keys are velocity sensitive, and softer is darker</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -247,11 +247,35 @@ footer{color:var(--mute);font-size:14px}
 </div></section>
 
 <section class="band" id="sounds"><div class="wrap">
-<h2>The fifteen factory sounds</h2>
+<h2>The seventeen factory sounds</h2>
 <p>Each is a lesson in one idea. The voice number is shift + blue on the panel.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>#</th><th>Sound</th><th>Line 1</th><th>Line 2</th><th>Mode</th><th>Chorus</th><th>Listen for</th></tr></thead>
 <tbody id="soundRows"></tbody></table></div>
+</div></section>
+
+<section class="band" id="record"><div class="wrap">
+<h2>Two sounds fitted to a record</h2>
+<p>Hazy chords and low lead were fitted to a recording made on a CZ-5000. Its intro has dark chords that swell in. A low, saw-bright lead follows with heavy chorus. The engine's own waveforms were searched for the closest harmonic match, then rendered and measured the same way as the record. The low lead lands within about 2.6 dB of the record's harmonic profile. The hazy chords match its brightness tilt up to 1 kHz. The clips are the engine itself, playing generic phrases.</p>
+<div class="cards">
+<div class="card"><h3>Hazy chords (voice 16)</h3>
+<audio controls preload="none" src="audio/hazy-chords.mp3" style="width:100%"></audio>
+<ul>
+<li><b>Waves:</b> line 1 saw + saw-pulse, line 2 double sine. Both bend only lightly: about 28 of 99 as played.</li>
+<li><b>Envelopes:</b> DCA rises over about 0.3 s and holds. DCW peaks, then settles at 85.</li>
+<li><b>Chorus:</b> type 2, slow, moderate depth. Line 2 sits 4 cents sharp.</li>
+</ul>
+<p class="why">Play it in the middle of the keyboard, with 5- or 6-note voicings. Turn the DCW knob from 55 to 75 to set the haze; above 80 it starts to buzz.</p></div>
+<div class="card"><h3>Low lead (voice 17)</h3>
+<audio controls preload="none" src="audio/low-lead.mp3" style="width:100%"></audio>
+<ul>
+<li><b>Waves:</b> line 1 saw at full line amount. Line 2 is a quieter saw-pulse, 6 cents sharp.</li>
+<li><b>Envelopes:</b> DCW jumps to 99 at once, then falls to 70 over about 0.3 s. DCA attack about 50 ms.</li>
+<li><b>Chorus:</b> type 2, mix at full. A 5 Hz vibrato fades in after 0.2 s. Legato.</li>
+</ul>
+<p class="why">Its home is B3 to F♯4. Velocity matters: dig in for bite. For the record's width, add an OP-1 effect after it; the engine's chorus mixes in at most half wet.</p></div>
+</div>
+<p style="margin-top:14px">To play along with the record, retune the OP-1: the intro sits about 34 cents sharp of A440 and the rest about 33 cents flat. The method and every measurement are in <code>docs/fitting.md</code>.</p>
 </div></section>
 
 <section class="band" id="keep"><div class="wrap two">
@@ -287,7 +311,7 @@ footer{color:var(--mute);font-size:14px}
 </dl>
 </div></section>
 
-<footer class="band"><div class="wrap"><p>Written for the cz pack, version 2. Every figure on this page comes from the engine's own code (cz.cpp, gen_cz.py). The bench above uses the same waveform maps, and plays at your browser's sample rate rather than the unit's 88.2 kHz.</p></div></footer>
+<footer class="band"><div class="wrap"><p>Written for the cz pack, version 3. Every figure on this page comes from the engine's own code (cz.cpp, gen_cz.py). The bench above uses the same waveform maps, and plays at your browser's sample rate rather than the unit's 88.2 kHz.</p></div></footer>
 
 <script>
 {
@@ -539,7 +563,9 @@ const SOUNDS = [
   ["sine choir", [3, -1], [3, 3], 1, 2, "Low DCW: how little bend it takes"],
   ["brittle pluck", [0, 1], [5, -1], 1, 1, "No sustain point: the whole envelope runs while held"],
   ["deep reso", [5, -1], [5, -1], 1, 1, "Two resonances, slowly swept, slightly detuned"],
-  ["chorus pad", [0, -1], [0, -1], 1, 2, "Two detuned saws with the wide chorus"]
+  ["chorus pad", [0, -1], [0, -1], 1, 2, "Two detuned saws with the wide chorus"],
+  ["hazy chords", [0, 4], [3, -1], 1, 2, "Low bend and a slow swell: chords that glow rather than buzz"],
+  ["low lead", [0, -1], [4, -1], 1, 2, "A saw bright from its first moment, settling darker, very chorused"]
 ];
 $("soundRows").innerHTML = SOUNDS.map((s, i) => `<tr><td class="n">${i + 1}</td><td class="n"><b>${s[0]}</b></td><td>${wn(s[1][0], s[1][1])}</td><td>${wn(s[2][0], s[2][1])}</td><td>${MODES[s[3]]}</td><td class="n">${CH[s[4]]}</td><td>${s[5]}</td></tr>`).join("");
 

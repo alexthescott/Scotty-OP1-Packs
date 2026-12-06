@@ -298,7 +298,7 @@ static void publish(u32 slot) { cz_publish(slot, &edit_copy[slot]); }
 static void param_add(u32 slot, u32 index, int delta) {
     int v = 0;
     if (op1f_param_get(&op1f_card_cz, ASK, slot, index, &v) != 0) return;
-    int nv = clampi(v + delta, 0, index == (u32)P_VOICE ? 14 : 100);
+    int nv = clampi(v + delta, 0, index == (u32)P_VOICE ? CZ_VOICE_COUNT - 1 : 100);
     if (nv != v) op1f_param_set(&op1f_card_cz, ASK, slot, index, nv);
 }
 
@@ -698,7 +698,7 @@ extern "C" void cz_frame(const Op1fFrame* now) {
         if (!(riding & (1u << slot))) { seen_voice[slot] = 99u; continue; }
         int voice = 0;
         if (op1f_param_get(&op1f_card_cz, ASK, slot, P_VOICE, &voice) != 0) continue;
-        voice = clampi(voice, 0, 14);
+        voice = clampi(voice, 0, CZ_VOICE_COUNT - 1);
         if ((u32)voice != seen_voice[slot]) {
             seen_voice[slot] = (u32)voice;
             edit_base[slot] = (u32)voice;
@@ -745,7 +745,7 @@ extern "C" void cz_frame(const Op1fFrame* now) {
     if (picture) {
         if (page.cache_voice != (int)edit_base[where]) {
             page.cache_voice = (int)edit_base[where];
-            set_text("czPresetName", CZ_PRESET_CAPS[edit_base[where] & 15u], 220, OP1F_CENTRE);
+            set_text("czPresetName", CZ_PRESET_CAPS[edit_base[where] < (u32)CZ_VOICE_COUNT ? edit_base[where] : 0u], 220, OP1F_CENTRE);
         }
         if (page.cache_scene != page.scene) {
             for (u32 i = 0; i < 5u; ++i) show_part(page.group[i], i == page.scene);

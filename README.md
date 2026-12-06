@@ -5,7 +5,8 @@ open-field. Two lines per voice, each DCO -> DCW -> DCA: the DCO reads a
 sine with a distorted phase, the DCW envelope is the distortion amount
 (0 = sine, full = the target waveform), and the resonant families are
 windowed sines whose inner cycle count (1..16) follows the DCW level.
-Fifteen factory sounds in the glassy, hollow, chorused register.
+Seventeen factory sounds in the glassy, hollow, chorused register,
+two of them fitted to a CZ-5000 recording (docs/fitting.md).
 
 ## What the owner meets
 
@@ -17,7 +18,7 @@ scene; press the same encoder again to come home.
   each DCW box, signal dots that travel while notes sound, the line-1
   DCW envelope as a rail of bars, and the chorus bar. Turns are the live
   macros: blue DCW amount, ochre envelope rate, grey detune, red chorus
-  mix. Shift-turns reach voice (the factory sound, 0..14), vibrato,
+  mix. Shift-turns reach voice (the factory sound, 0..16), vibrato,
   line balance and level.
 - WAVE (press blue): the line's two waveforms drawn big at the current
   DCW amount, the eight family glyphs, the first x second readout.
@@ -48,7 +49,8 @@ or the unit restarts.
 
 glass keys, hollow pad, res reed, warm strings, glass bass, res bell,
 noise keys, dusty lead, velvet choir, hollow square, tape keys, sine
-choir, brittle pluck, deep reso, chorus pad — written by the engine into
+choir, brittle pluck, deep reso, chorus pad, hazy chords, low lead —
+written by the engine into
 user/synth_presets/cz on first boot, each with the full two-line state
 folded into its voice number and macro values.
 
@@ -110,7 +112,7 @@ shows the engine as missing, the same as any engine pack.
 
 cz.cpp is the render and the edit store, cz_page.cpp the page, cz.h the
 shared shapes. gen_cz.py writes the tables (cz_tables.inc), the factory
-voices (cz_presets.inc), the fifteen sound files and cz.svg; run it
+voices (cz_presets.inc), the factory sound files and cz.svg; run it
 before building if any of those change, then regenerate the card and
 pictures assemblies.
 
@@ -127,6 +129,10 @@ A structural change must keep every hash. A deliberate numeric change is
 judged with `make -C test raw` and `test/diff_raw.py` against an earlier
 dump before the goldens are re-recorded. Folding the gains moved the
 output by at most 5 steps of 16 bits; the worst SNR was 82.5 dB.
+
+`make -C test build/render_wav` builds a tool that renders any factory
+voice to a WAV file through cz_render, with `--set` edits, for listening
+and for measuring against a reference recording (tools/fit, docs/fitting.md).
 
 `tools/bfin_probe.sh` compiles both sources with the pack's own flags.
 For each audio-thread function it reports instructions, hardware loops,
@@ -162,12 +168,17 @@ Nothing has run on hardware yet. For the first run:
 1. Install from user/pk and start the unit. The log should show
    `engine: 'cz' of 'cz' rides dsynth ... 40000 cycles a voice declared,
    7168 bytes a voice` and the memory line granting the six voice blocks.
-   Version 2 replaces version 1 in user/pk.
+   Version 3 replaces earlier versions in user/pk. **Before installing
+   version 3, delete user/synth_presets/cz.** The base never overwrites a
+   sound file, and the voice value's range grew from 0..14 to 0..16, so the
+   older sound files would load the wrong voices. The base writes the
+   seventeen fresh files at the next start. A sound you saved yourself
+   keeps its knob words, so check its voice after the update.
 2. Raise the load in steps. After each step, read `engine: 'cz' this
    period:` for peak, average and overruns, and the guard's own
    `cz: costliest render` line:
    1. one voice in mono play mode, glass keys, one note held for 30 s;
-   2. each of the fifteen sounds;
+   2. each of the seventeen sounds;
    3. six-note chords;
    4. the worst cases: envelope rate knob at 100, top octave, chorus at
       100, dual mode with a resonant wave;

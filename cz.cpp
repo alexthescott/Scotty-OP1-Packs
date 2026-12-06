@@ -675,7 +675,7 @@ static void render_voice(const Op1fVoiceBlock* now, bool economy) {
     if (now->bytes < (u32)LEVEL_9_BLOCK_BYTES || v == 0) { write_silence(now->out); return; }
     const int* val = now->values;
     u32 slot = now->slot & 7u;
-    const CzVoice& def = edit_on[slot] ? *cz_voice_of(slot) : CZ_FACTORY[clamp_u(val[P_VOICE], 0, 14)];
+    const CzVoice& def = edit_on[slot] ? *cz_voice_of(slot) : CZ_FACTORY[clamp_u(val[P_VOICE], 0, CZ_VOICE_COUNT - 1)];
     u32 rate_scale = ((150u - clamp_u(val[P_RATE], 0, 100)) * 655u) >> 8;
     take_events(v, now, def, rate_scale);
     if (!v->sounding) { write_silence(now->out); return; }

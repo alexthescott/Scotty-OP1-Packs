@@ -66,14 +66,14 @@ int main(int argc, char** argv) {
     Scenario sc;
     int count = 0;
     unsigned long long all = 14695981039346656037ull;
-    for (int pass = 0; pass < 3; ++pass)
-    for (int p = 0; p < 15; ++p)
-    for (int a = 0; a < (pass == 0 ? 9 : pass == 1 ? 12 : 1); ++a) {
+    for (int pass = 0; pass < 4; ++pass)                   // pass 3: the voices added after the first fifteen
+    for (int p = pass == 3 ? 15 : 0; p < (pass == 3 ? (int)CZ_VOICE_COUNT : 15); ++p)
+    for (int a = 0; a < (pass == 0 || pass == 3 ? 9 : pass == 1 ? 12 : 1); ++a) {
         memset(&sc, 0, sizeof sc);
         int base[8] = { 62, 50, 57, 40, p, 10, 50, 80 };
         memcpy(sc.values, base, sizeof base);
         sc.force_mode = -1; sc.force_chorus = -1; sc.note = 60;
-        if (pass == 0) {                                   // the factory voice as it is: notes x envelope rates
+        if (pass == 0 || pass == 3) {                      // the factory voice as it is: notes x envelope rates
             sc.slot = 7;                                   // slot 7 is never published: CZ_FACTORY by the knob
             sc.note = NOTES[a % 3];
             sc.values[P_RATE] = RATES[a / 3];

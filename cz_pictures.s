@@ -9,7 +9,7 @@
 .global op1f_art_cz
 .type op1f_art_cz, STT_OBJECT
 op1f_art_cz:
-    .long 0x31545241, 1, 12861, 2
+    .long 0x31545241, 1, 12861, 3
     .ascii "cz"
     .fill 14, 1, 0
 .global op1f_art_cz_path

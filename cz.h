@@ -62,9 +62,11 @@ inline void cz_voice_copy(CzVoice& to, const CzVoice& from) {
 // The engine's parameters, in the order of the card.
 enum { P_DCW = 0, P_RATE = 1, P_DETUNE = 2, P_CHORUS = 3, P_VOICE = 4, P_VIB = 5, P_BALANCE = 6, P_LEVEL = 7, P_COUNT = 8 };
 
-// The fifteen factory voices (cz_presets.inc, made by gen_cz.py) and their names as the panel shows them.
-extern const CzVoice CZ_FACTORY[15];
-extern const char CZ_PRESET_CAPS[15][16];
+// The factory voices (cz_presets.inc, made by gen_cz.py) and their names as the panel shows them.
+// The voice value runs 0..CZ_VOICE_COUNT - 1 (recipe.json's "voice" param; gen_cz.py checks they agree).
+enum { CZ_VOICE_COUNT = 17 };
+extern const CzVoice CZ_FACTORY[CZ_VOICE_COUNT];
+extern const char CZ_PRESET_CAPS[CZ_VOICE_COUNT][16];
 
 // The edit buffers: the page keeps the working copy of each slot's voice and
 // publishes it here; the sound reads the live copy by reference for one block.
