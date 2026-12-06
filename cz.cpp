@@ -456,32 +456,30 @@ static void render_line(LineRun& r, const u32* tab, const WavePrep prep[2], bool
 
 // ---------------------------------------------------------------- the mix pass
 
-// The two lines' DCA courses and levels, and how the mode shares them.
+// The two lines' DCA courses, and each line's gain: its level times its
+// share of the balance, worked out once a block so a frame multiplies once.
 struct MixBlock {
     EnvCourse amp[2];
-    int level_q15[2];
-    int share_q15[2];                                      // the balance: line 1's and line 2's shares
+    int gain_q15[2];
 };
 
 // The lines mixed by the mode, a frame at a time, into w0 (clamped).
 __attribute__((noinline)) static void mix_lines(u32 mode, const MixBlock& m, short* w0, const short* w1, u32& noise) {
     int acc0 = m.amp[0].acc, acc1 = m.amp[1].acc;
     const int d0 = m.amp[0].delta, d1 = m.amp[1].delta;
-    const int lvl0 = m.level_q15[0], lvl1 = m.level_q15[1], g1 = m.share_q15[0], g2 = m.share_q15[1];
+    const int gain0 = m.gain_q15[0], gain1 = m.gain_q15[1];
     if (mode == (u32)CZ_MODE_SINGLE) {
         for (u32 k = 0; k < (u32)FRAMES; ++k) {
             acc0 += d0;
             int s0 = ((int)w0[k] * (acc0 >> 15)) >> 15;
-            s0 = (s0 * lvl0) >> 15;
-            w0[k] = (short)clamp16((s0 * g1) >> 15);
+            w0[k] = (short)clamp16((s0 * gain0) >> 15);
         }
     } else if (mode == (u32)CZ_MODE_RING) {               // the waves multiplied, line 1's envelope over them
         for (u32 k = 0; k < (u32)FRAMES; ++k) {
             acc0 += d0;
             int ring = ((int)w0[k] * (int)w1[k]) >> 15;
             ring = (ring * (acc0 >> 15)) >> 15;
-            ring = (ring * lvl0) >> 15;
-            w0[k] = (short)clamp16((ring * g1) >> 15);
+            w0[k] = (short)clamp16((ring * gain0) >> 15);
         }
     } else if (mode == (u32)CZ_MODE_NOISE) {              // line 1 under noise shaped by line 2's envelope
         u32 n = noise;
@@ -490,12 +488,10 @@ __attribute__((noinline)) static void mix_lines(u32 mode, const MixBlock& m, sho
             acc1 += d1;
             n = n * 1664525u + 1013904223u;
             int noise_value = (int)(n >> 16) - 32768;
-            int depth = ((acc1 >> 15) * lvl1) >> 15;
-            depth = (depth * g2) >> 15;
+            int depth = ((acc1 >> 15) * gain1) >> 15;
             int mod = 16384 + ((noise_value * depth) >> 16);
             int s0 = ((int)w0[k] * (acc0 >> 15)) >> 15;
-            s0 = (s0 * lvl0) >> 15;
-            int dry = (s0 * g1) >> 15;
+            int dry = (s0 * gain0) >> 15;
             w0[k] = (short)clamp16((dry * mod) >> 15);
         }
         noise = n;
@@ -504,10 +500,8 @@ __attribute__((noinline)) static void mix_lines(u32 mode, const MixBlock& m, sho
             acc0 += d0;
             acc1 += d1;
             int s0 = ((int)w0[k] * (acc0 >> 15)) >> 15;
-            s0 = (s0 * lvl0) >> 15;
             int s1 = ((int)w1[k] * (acc1 >> 15)) >> 15;
-            s1 = (s1 * lvl1) >> 15;
-            w0[k] = (short)clamp16(((s0 * g1) >> 15) + ((s1 * g2) >> 15));
+            w0[k] = (short)clamp16(((s0 * gain0) >> 15) + ((s1 * gain1) >> 15));
         }
     }
 }
@@ -645,6 +639,7 @@ extern "C" void cz_render(const Op1fVoiceBlock* now) {
     LineRun run[2];
     WavePrep prep[2][2];
     MixBlock mix;
+    int level_q15[2];
     for (u32 li = 0; li < 2u; ++li) {
         CzLineState& s = v->line[li];
         const CzLineDef& ld = def.line[li];
@@ -657,7 +652,7 @@ extern "C" void cz_render(const Op1fVoiceBlock* now) {
         r.res_cycles = s.res_cycles;
         r.which_wave = s.which_wave;
         r.last_d = 0;
-        mix.level_q15[li] = lb.level_q15;
+        level_q15[li] = lb.level_q15;
     }
     for (u32 li = 0; li < 2u; ++li) {
         EnvCourse dcw = env_block(v->line[li].dcw, def.line[li].dcw, rate_scale);
@@ -666,8 +661,8 @@ extern "C" void cz_render(const Op1fVoiceBlock* now) {
         mix.amp[li] = env_block(v->line[li].dca, def.line[li].dca, rate_scale);
     }
     int balance = (int)clamp_u(val[P_BALANCE], 0, 100);
-    mix.share_q15[0] = (150 - balance) * (int)BALANCE_STEP_Q15;
-    mix.share_q15[1] = (50 + balance) * (int)BALANCE_STEP_Q15;
+    mix.gain_q15[0] = (level_q15[0] * ((150 - balance) * (int)BALANCE_STEP_Q15)) >> 15;
+    mix.gain_q15[1] = (level_q15[1] * ((50 + balance) * (int)BALANCE_STEP_Q15)) >> 15;
     ChorusBlock chorus = prep_chorus(v, def, val);
 
     u32 mode = def.mode > (u32)CZ_MODE_NOISE ? (u32)CZ_MODE_DUAL : def.mode;
