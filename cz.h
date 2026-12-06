@@ -95,8 +95,8 @@ inline u32 cz_udiv(u32 a, u32 b) {
     return q;
 }
 
-// One point of a waveform for the page's drawings: the same phase distortion
-// the sound uses, at distortion d (0..32767) and phase (a whole cycle 2^32).
-// Display thread only (it divides, slowly and rarely).
-int cz_display_wave(unsigned fam, u32 d, u32 phase);
+// Points of a waveform for the page's drawings: the same phase distortion the
+// sound uses, at distortion d (0..32767), from phase 0 in steps of phase_step
+// (a whole cycle is 2^32), -32768..32767 each. Display thread only (it divides).
+void cz_display_trace(unsigned wave, u32 d, u32 phase_step, int* out, u32 points);
 int cz_sine_read(u32 phase);

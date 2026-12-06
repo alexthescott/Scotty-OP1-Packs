@@ -308,12 +308,13 @@ static int wave_any(const u32* tab, const WavePrep& p, u32 ph, u32 res_cycles, u
     }
 }
 
-// One point of a waveform for the page's drawings: the same maps, worked out
-// for the one point (slowly, with the divider: the display thread only).
-int cz_display_wave(unsigned wave, u32 d, u32 phase) {
+// Points of a waveform for the page's drawings: the same maps as the sound's,
+// worked out once for the trace (with the divider: the display thread only).
+void cz_display_trace(unsigned wave, u32 d, u32 phase_step, int* out, u32 points) {
     WavePrep p;
     prep_wave(p, wave & 7u, d);
-    return wave_any(CZ_SINE_PAIR, p, phase, res_cycles_for(d), d);
+    u32 res_cycles = res_cycles_for(d), phase = 0;
+    for (u32 i = 0; i < points; ++i, phase += phase_step) out[i] = wave_any(CZ_SINE_PAIR, p, phase, res_cycles, d);
 }
 
 // ---------------------------------------------------------------- the voice's memory
