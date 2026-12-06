@@ -202,6 +202,7 @@ static struct {
     int cache_env_dy[8];                                   // the envelope scene's dots
     int cache_mode;                                        // the lines scene's mode mark
     u32 act_stamp, act_ms;                                 // the sound's last render count, and when it moved
+    u32 cost_ms;                                           // when the render's cost was last logged
 } page;
 
 static void bind() {
@@ -261,6 +262,23 @@ static void bind() {
     page.cache_glyph_a = page.cache_glyph_b = page.cache_glyph_dim = -1;
     for (u32 i = 0; i < 8u; ++i) page.cache_env_dy[i] = 9999;
     page.cache_mode = -1;
+}
+
+// The render's cost, every 16 s while anything sounded: the audio thread may
+// not log, so the page takes the guard's peak (cz.cpp, the cost guard) and
+// says it. Beside the base's own line for the engine, this one says how
+// often the guard stepped in.
+enum { COST_LOG_MS = 16000 };
+
+static void say_cost(u32 ms) {
+    if (ms - page.cost_ms < (u32)COST_LOG_MS) return;
+    page.cost_ms = ms;
+    u32 was = op1f_mask();
+    u32 peak = cz_act_peak_cycles;
+    cz_act_peak_cycles = 0;
+    op1f_unmask(was);
+    if (peak) op1f_log(3, LOG_FILE, 4, "cz: costliest render %u cycles in the last 16 s; the cost guard has stepped in %u times",
+                       peak, (u32)cz_act_trips);
 }
 
 static void say_page(u32 how, u32 where) {
@@ -688,6 +706,7 @@ extern "C" void cz_frame(const Op1fFrame* now) {
             publish(slot);
         }
     }
+    say_cost(now->ms);
     if (now->disk) return;
     u32 how = shown_flags, where = shown_slot;
     say_page(how, where);

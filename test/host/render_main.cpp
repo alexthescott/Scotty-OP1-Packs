@@ -10,6 +10,7 @@
 extern "C" void cz_render(const Op1fVoiceBlock* now);
 extern "C" void cz_reset(unsigned slot, unsigned voice, void* state);
 extern "C" const Op1fCard op1f_card_cz = { 0 };
+extern u32 cz_host_render_cycles;          // what the render guard sees a render cost (cz.cpp)
 
 enum { FRAMES = 128, ON_BLOCKS = 240, OFF_BLOCKS = 160, STATE_BYTES = 10240 };
 
@@ -31,7 +32,7 @@ static unsigned note_step(int note) {
     return (unsigned)(s + 0.5);
 }
 
-struct Scenario { char name[64]; unsigned slot; int values[8]; int note; int force_mode; int force_chorus; };
+struct Scenario { char name[64]; unsigned slot; int values[8]; int note; int force_mode; int force_chorus; unsigned cost; };
 
 static unsigned long long play(const Scenario& sc, FILE* raw) {
     static unsigned char state[STATE_BYTES] __attribute__((aligned(32)));
@@ -48,6 +49,7 @@ static unsigned long long play(const Scenario& sc, FILE* raw) {
     b.bytes = 52; b.slot = sc.slot; b.voice = 0; b.frames = FRAMES; b.rate = 88200;
     b.out = out; b.values = sc.values; b.step = note_step(sc.note); b.velocity = 100 << 24; b.state = state;
     unsigned long long h = 14695981039346656037ull;
+    cz_host_render_cycles = sc.cost;
     for (int k = 0; k < ON_BLOCKS + OFF_BLOCKS; ++k) {
         b.events = k == 0 ? (unsigned)(OP1F_VOICE_FRESH | OP1F_VOICE_BEGINS) : k == ON_BLOCKS ? (unsigned)OP1F_VOICE_ENDS : 0u;
         cz_render(&b);
@@ -64,9 +66,9 @@ int main(int argc, char** argv) {
     Scenario sc;
     int count = 0;
     unsigned long long all = 14695981039346656037ull;
-    for (int pass = 0; pass < 2; ++pass)
+    for (int pass = 0; pass < 3; ++pass)
     for (int p = 0; p < 15; ++p)
-    for (int a = 0; a < (pass == 0 ? 9 : 12); ++a) {
+    for (int a = 0; a < (pass == 0 ? 9 : pass == 1 ? 12 : 1); ++a) {
         memset(&sc, 0, sizeof sc);
         int base[8] = { 62, 50, 57, 40, p, 10, 50, 80 };
         memcpy(sc.values, base, sizeof base);
@@ -78,6 +80,11 @@ int main(int argc, char** argv) {
             sc.values[P_CHORUS] = 100;
             sc.values[P_VIB] = a == 4 ? 100 : 10;
             snprintf(sc.name, sizeof sc.name, "factory p%02d note%d rate%d", p, sc.note, sc.values[P_RATE]);
+        } else if (pass == 2) {                            // every render over the guard: the economy way throughout
+            sc.slot = 7;
+            sc.values[P_CHORUS] = 100;
+            sc.cost = 100000;
+            snprintf(sc.name, sizeof sc.name, "economy p%02d", p);
         } else {                                           // through the edit path: modes x chorus types
             sc.slot = (unsigned)(a % 7);
             sc.force_mode = a % 4;

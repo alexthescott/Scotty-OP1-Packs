@@ -83,6 +83,8 @@ extern volatile u32 cz_act_step;                   // line 1's DCW envelope: its
 extern volatile u32 cz_act_remain;                 // ... and the samples left in it
 extern volatile u32 cz_act_dur;                    // ... of this many
 extern volatile u32 cz_act_d;                      // line 1's distortion as played, 0..32767
+extern volatile u32 cz_act_peak_cycles;            // the costliest render since the page last took it (cz.cpp's guard)
+extern volatile u32 cz_act_trips;                  // how often the cost guard has put renders into economy
 
 // a / b by shifts and subtractions: the pack may not call the runtime's divider. 0 when b is 0.
 inline u32 cz_udiv(u32 a, u32 b) {

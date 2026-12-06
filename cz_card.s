@@ -24,7 +24,7 @@ op1f_card_cz_level:
 .global op1f_card_cz
 .type op1f_card_cz, STT_OBJECT
 op1f_card_cz:
-    .long 0x44524143, 64, 10, 1
+    .long 0x44524143, 64, 10, 2
     .ascii "cz"
     .fill 14, 1, 0
     .long cz_frame
@@ -50,7 +50,7 @@ op1f_card_cz_ask_0:
     .long 1
     .long cz_shown
     .long 40000
-    .long 10240
+    .long 7168
     .long 32
     .long cz_render
     .long cz_reset

@@ -60,7 +60,7 @@ extern "C" const Op1fCard op1f_card_cz OP1F_NAMED("op1f_card_cz");
 #include "cz_tables.inc"
 #include "cz_presets.inc"
 
-enum { FRAMES = 128, LEVEL_9_BLOCK_BYTES = 52, VOICE_BYTES = 10240, CHORUS_LINE = 2048 };
+enum { FRAMES = 128, LEVEL_9_BLOCK_BYTES = 52, VOICE_BYTES = 7168, CHORUS_LINE = 2048 };
 enum : u32 {
     Q15_MAX = 32767,
     QUARTER_CYCLE = 0x40000000u,                           // a quarter phase on, the sine table reads a cosine
@@ -369,9 +369,11 @@ static void copy_prep(WavePrep& to, const WavePrep& from) {        // field by f
     to.double_push = from.double_push;
 }
 
-static void line_maps(CzLineState& s, const CzLineDef& ld, u32 d, WavePrep out[2]) {
+static void line_maps(CzLineState& s, const CzLineDef& ld, u32 d, u32 slack, WavePrep out[2]) {
     u32 key = prep_key_of(ld, d);
-    if (s.prep_key != key) {
+    u32 kept_d = s.prep_key & 0xffffu;
+    bool near = (s.prep_key ^ key) >> 16 == 0u && (d > kept_d ? d - kept_d : kept_d - d) <= slack;
+    if (s.prep_key != key && !near) {
         prep_wave(s.prep[0], ld.wave1 & 7u, d);
         if (cz_has_second_wave(ld)) prep_wave(s.prep[1], ld.wave2 & 7u, d);
         else copy_prep(s.prep[1], s.prep[0]);
@@ -549,6 +551,48 @@ __attribute__((noinline)) static void chorus_out(const ChorusBlock& c, const sho
     at_io = at;
 }
 
+// ---------------------------------------------------------------- the cost guard
+
+// The base switches an engine off until the next start when eight renders in
+// a second each run past twice its declared cycles (80,000 here), or one runs
+// past 120,000. The guard times every render with the processor's cycle
+// counter, as the base does, and when one passes COST_GUARD_CYCLES the next
+// COST_GUARD_RENDERS renders (about 90 ms of six voices) run the economy way:
+// no chorus taps (the dry mix in both channels), and a line keeps its phase
+// maps until its bend moves by more than ECONOMY_BEND_SLACK. The page logs
+// the peak and how often the guard tripped (cz_act_peak_cycles, cz_act_trips).
+enum : u32 { COST_GUARD_CYCLES = 64000, COST_GUARD_RENDERS = 384, ECONOMY_BEND_SLACK = 1024 };
+
+volatile u32 cz_act_peak_cycles, cz_act_trips;
+static u32 economy_left;                                   // renders left in economy (audio thread only)
+
+#ifdef __bfin__
+static inline u32 cycles_now() {
+    u32 c;
+    asm volatile("%0 = CYCLES;" : "=d"(c) : : "memory");
+    return c;
+}
+#else
+// On the host the harness sets what a render costs (cz_host_render_cycles), to exercise the guard.
+u32 cz_host_render_cycles;
+static u32 host_clock;
+static inline u32 cycles_now() { host_clock += cz_host_render_cycles; return host_clock; }   // one render apart
+#endif
+
+static bool economy_now() {
+    if (!economy_left) return false;
+    --economy_left;
+    return true;
+}
+
+static void account_render(u32 took) {
+    if (took > cz_act_peak_cycles) cz_act_peak_cycles = took;
+    if (took > (u32)COST_GUARD_CYCLES) {
+        if (!economy_left) cz_act_trips += 1u;
+        economy_left = COST_GUARD_RENDERS;
+    }
+}
+
 // ---------------------------------------------------------------- render
 
 static void write_silence(int* out) {
@@ -626,8 +670,7 @@ static void report_activity(const CzLineState& line0, const LineRun& run0) {
     cz_act_dur = line0.dcw.dur;
 }
 
-extern "C" void cz_render(const Op1fVoiceBlock* now) OP1F_NAMED("cz_render");
-extern "C" void cz_render(const Op1fVoiceBlock* now) {
+static void render_voice(const Op1fVoiceBlock* now, bool economy) {
     CzVoiceState* v = (CzVoiceState*)now->state;
     if (now->bytes < (u32)LEVEL_9_BLOCK_BYTES || v == 0) { write_silence(now->out); return; }
     const int* val = now->values;
@@ -650,7 +693,7 @@ extern "C" void cz_render(const Op1fVoiceBlock* now) {
         CzLineState& s = v->line[li];
         const CzLineDef& ld = def.line[li];
         LineBlock lb = prep_line(def, s, li, now->step, val, vib_cents, velocity_q15);
-        line_maps(s, ld, ((s.dcw.level_q8 >> 8) * lb.amount) >> 15, prep[li]);
+        line_maps(s, ld, ((s.dcw.level_q8 >> 8) * lb.amount) >> 15, economy ? (u32)ECONOMY_BEND_SLACK : 0u, prep[li]);
         LineRun& r = run[li];
         r.phase = s.phase;
         r.step = lb.step;
@@ -670,6 +713,7 @@ extern "C" void cz_render(const Op1fVoiceBlock* now) {
     mix.gain_q15[0] = (level_q15[0] * ((150 - balance) * (int)BALANCE_STEP_Q15)) >> 15;
     mix.gain_q15[1] = (level_q15[1] * ((50 + balance) * (int)BALANCE_STEP_Q15)) >> 15;
     ChorusBlock chorus = prep_chorus(v, def, val);
+    if (economy) chorus.on = false;
 
     u32 mode = def.mode > (u32)CZ_MODE_NOISE ? (u32)CZ_MODE_DUAL : def.mode;
     u32 lines_heard = mode == (u32)CZ_MODE_DUAL || mode == (u32)CZ_MODE_RING ? 2u : 1u;   // noise hears only line 2's DCA
@@ -682,6 +726,13 @@ extern "C" void cz_render(const Op1fVoiceBlock* now) {
     mix_lines(mode, mix, v->wave[0], v->wave[1], v->noise);
     chorus_out(chorus, v->wave[0], v->chorus_line, v->chorus_at, now->out);
     report_activity(v->line[0], run[0]);
+}
+
+extern "C" void cz_render(const Op1fVoiceBlock* now) OP1F_NAMED("cz_render");
+extern "C" void cz_render(const Op1fVoiceBlock* now) {
+    u32 began = cycles_now();
+    render_voice(now, economy_now());
+    account_render(cycles_now() - began);
 }
 
 // On the display thread at the frame after a voice was handed to the engine,

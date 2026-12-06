@@ -228,7 +228,7 @@ def wavef(fam, t, d):
     elif fam == 6:
         win = 1 - np.abs(2 * t - 1)
     else:
-        win = np.where((t > 0.18) & (t < 0.82), 1.0, np.clip(np.minimum(4 * t, 4 * (1 - t)) * 1.4, 0, 1))
+        win = np.clip(np.minimum(2.5 * t, 2.5 * (1 - t)), 0, 1)     # as cz.cpp's res_window: up, across, down
     return (1 - d) * np.cos(2 * np.pi * t) + d * win * np.sin(2 * np.pi * n * t)
 
 def poly(x0, y0, w, h, fam, d=0.8, n=28):

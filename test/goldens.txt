@@ -313,4 +313,19 @@
 312 fb7d9f3541bda262 edited  p14 mode1 chorus2
 313 b35e4130d82bba3b edited  p14 mode2 chorus2
 314 550a55d1142b88fc edited  p14 mode3 chorus2
-all 5184b4246d7ba1dc
+315 e310e324be2aaa81 economy p00
+316 8ba91b280f329e49 economy p01
+317 1161e659725356c5 economy p02
+318 c9d283ff15495c85 economy p03
+319 dc2c4e3f8861c44d economy p04
+320 6f4e388033ee477d economy p05
+321 a837bac8cb9ca115 economy p06
+322 f924e9c0243e13f1 economy p07
+323 c7e73d53ccd35335 economy p08
+324 ebd46e208ac32b15 economy p09
+325 cbb37076c40908bd economy p10
+326 77bcc2298cb2b91d economy p11
+327 d517a6c0b8990611 economy p12
+328 3ef5a1a380eafea1 economy p13
+329 7438d13fb02d5b75 economy p14
+all 90ecf4a96c0dd05e

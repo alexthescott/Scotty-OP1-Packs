@@ -54,7 +54,7 @@ folded into its voice number and macro values.
 
 ## Memory and cost
 
-The card asks 10,240 bytes a voice and the voice uses 6,992. That covers
+The card asks 7,168 bytes a voice and the voice uses 6,992. That covers
 both lines' envelope machines, phase state and cached phase maps, a copy
 of the sine table, one chorus delay line read at two taps, and two
 128-frame scratch rows for the line passes.
@@ -80,6 +80,23 @@ since been restructured:
 It has not yet been measured again in the emulator or on the unit. Set
 `cycles` from the unit's measured peak plus about 11%, rounded up to the
 next thousand, as pluck does, and never above 40,000.
+
+### The cost guard
+
+Each render times itself with the processor's cycle counter, the same
+counter the base uses. If a render costs more than 64,000 cycles (80% of
+the switch-off line), the next 384 renders, about 90 ms of six voices,
+run in economy mode:
+- the chorus taps are skipped, so both channels carry the dry mix;
+- a line keeps its phase maps until its bend moves by more than about 3%.
+
+Every 16 s while anything sounds, the page logs the costliest render and
+how often the guard has stepped in:
+
+    cz: costliest render N cycles in the last 16 s; the cost guard has stepped in M times
+
+If the guard steps in often, the render needs more work. The guard
+cannot stop a single render from costing more than 120,000.
 
 ## Without the pack
 
@@ -144,10 +161,11 @@ Nothing has run on hardware yet. For the first run:
 
 1. Install from user/pk and start the unit. The log should show
    `engine: 'cz' of 'cz' rides dsynth ... 40000 cycles a voice declared,
-   10240 bytes a voice` and the memory line granting the six voice
-   blocks.
+   7168 bytes a voice` and the memory line granting the six voice blocks.
+   Version 2 replaces version 1 in user/pk.
 2. Raise the load in steps. After each step, read `engine: 'cz' this
-   period:` for peak, average and overruns:
+   period:` for peak, average and overruns, and the guard's own
+   `cz: costliest render` line:
    1. one voice in mono play mode, glass keys, one note held for 30 s;
    2. each of the fifteen sounds;
    3. six-note chords;
