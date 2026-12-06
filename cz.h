@@ -14,6 +14,14 @@ typedef unsigned short u16;
 typedef unsigned char u8;
 typedef signed char i8;
 
+// The definition's own numbers.
+enum { CZ_WAVE_SAW = 0, CZ_WAVE_SQUARE = 1, CZ_WAVE_PULSE = 2, CZ_WAVE_DOUBLE_SINE = 3, CZ_WAVE_SAW_PULSE = 4,
+       CZ_WAVE_RES_FALLING = 5, CZ_WAVE_RES_TRIANGLE = 6, CZ_WAVE_RES_TRAPEZOID = 7, CZ_WAVE_NONE = 8 };
+enum { CZ_MODE_SINGLE = 0, CZ_MODE_DUAL = 1, CZ_MODE_RING = 2, CZ_MODE_NOISE = 3 };
+enum { CZ_CHORUS_OFF = 0, CZ_NO_SUSTAIN = 255 };
+// A 0..99 setting times this is (very nearly) a Q15 fraction: 99 x 331 = 32769, clamped to 32767 where it matters.
+enum { CZ_UNIT_Q15 = 331 };
+
 struct CzStep { u8 rate, level; };                 // a step: rate 0..99, level 0..99
 struct CzEnv {
     CzStep step[8];
@@ -31,6 +39,9 @@ struct CzLineDef {
     u8 level;                                      // 0..99
     i8 penv;                                       // the pitch envelope: cents at the DCW envelope's peak, -99..99
 };
+inline bool cz_has_second_wave(const CzLineDef& line) { return line.wave2 < (u8)CZ_WAVE_NONE; }
+inline bool cz_has_sustain(const CzEnv& env) { return env.sus != (u8)CZ_NO_SUSTAIN; }
+inline bool cz_is_resonant(u32 wave) { return wave >= (u32)CZ_WAVE_RES_FALLING && wave < (u32)CZ_WAVE_NONE; }
 // Word-aligned and a whole number of words long: it is copied a word at a time
 // (cz_voice_copy), and Blackfin faults on a misaligned word access.
 struct __attribute__((aligned(4))) CzVoice {
@@ -72,6 +83,17 @@ extern volatile u32 cz_act_step;                   // line 1's DCW envelope: its
 extern volatile u32 cz_act_remain;                 // ... and the samples left in it
 extern volatile u32 cz_act_dur;                    // ... of this many
 extern volatile u32 cz_act_d;                      // line 1's distortion as played, 0..32767
+
+// a / b by shifts and subtractions: the pack may not call the runtime's divider. 0 when b is 0.
+inline u32 cz_udiv(u32 a, u32 b) {
+    if (!b) return 0;
+    u32 q = 0, r = 0;
+    for (int i = 31; i >= 0; --i) {
+        r = (r << 1) | ((a >> i) & 1u);
+        if (r >= b) { r -= b; q |= 1u << i; }
+    }
+    return q;
+}
 
 // One point of a waveform for the page's drawings: the same phase distortion
 // the sound uses, at distortion d (0..32767) and phase (a whole cycle 2^32).

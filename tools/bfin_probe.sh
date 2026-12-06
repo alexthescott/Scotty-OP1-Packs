@@ -3,7 +3,8 @@
 # pack's own flags (open-field tools/module_build.py) and reports:
 #   - libgcc/libc helper calls (divide, modulo, 64-bit, memcpy): there must be none
 #   - for each audio-thread function: instruction count, hardware loops (LSETUP),
-#     stack-frame size (LINK) and stack loads/stores, the usual sign of register spills
+#     stack-frame size (LINK) and stack loads/stores, the usual sign of register spills.
+#     The sample loops are functions of their own (noinline) so that these counts are theirs.
 # This is a before/after metric, not a cycle count: cycles come from the emulator's
 # and the unit's "engine: 'cz' this period" log lines.
 # Usage: OPEN_FIELD=/path/to/open-field tools/bfin_probe.sh [outdir]
@@ -26,7 +27,7 @@ for src in cz cz_page; do
 done
 
 # Per-function report for every function in cz.s whose name starts with one of these.
-awk -v want="cz_render render_ mix_" '
+awk -v want="cz_render run_wave render_line mix_lines chorus_out prep_wave env_block" '
     BEGIN { nw = split(want, w, " ") }
     /^[A-Za-z_][A-Za-z0-9_.]*:$/ {
         name = substr($0, 1, length($0) - 1); on = 0
