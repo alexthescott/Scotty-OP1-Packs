@@ -80,16 +80,19 @@ static u32 clamp_u(int v, int least, int most) { return (u32)(v < least ? least 
 static int sdiv(int a, u32 b) { return a < 0 ? -(int)cz_udiv((u32)-a, b) : (int)cz_udiv((u32)a, b); }
 
 // The sine of a phase (a whole cycle is 2^32), from the 512-point table with
-// a straight line between points. The cosine is the same a quarter on.
-static inline int sine_here(const short* tab, u32 phase) __attribute__((always_inline));
-static inline int sine_here(const short* tab, u32 phase) {
-    u32 idx = phase >> 23;
-    u32 frac = (phase >> 7) & 0xffffu;
-    int a = tab[idx], b = tab[(idx + 1u) & 511u];
-    return a + (((b - a) * (int)(frac >> 1)) >> 15);
+// a straight line between points. The cosine is the same a quarter on. Each
+// table word is a point's value (low half) and the slope to the next (high
+// half): one read for both ends of the line.
+static inline int sine_point(const u32* tab, u32 idx) { return (int)(short)(tab[idx] & 0xffffu); }
+
+static inline int sine_here(const u32* tab, u32 phase) __attribute__((always_inline));
+static inline int sine_here(const u32* tab, u32 phase) {
+    u32 pair = tab[phase >> 23];
+    int value = (int)(short)(pair & 0xffffu), slope = (int)pair >> 16;
+    return value + ((slope * (int)((phase >> 8) & 0x7fffu)) >> 15);
 }
 
-int cz_sine_read(u32 phase) { return sine_here(CZ_SINE, phase); }
+int cz_sine_read(u32 phase) { return sine_here(CZ_SINE_PAIR, phase); }
 
 // ---------------------------------------------------------------- the definitions the sound plays
 
@@ -244,7 +247,7 @@ static inline u32 plateau_map(const WavePrep& p, u32 x16) {
     return x16 < p.plat_knee_x ? (x16 * p.plat_slope_lo) >> 12 : p.plat_knee_y + (((x16 - p.plat_knee_x) * p.plat_slope_hi) >> 12);
 }
 
-static inline int cosine_at(const short* tab, u32 phi16) { return sine_here(tab, (phi16 << 16) + QUARTER_CYCLE); }
+static inline int cosine_at(const u32* tab, u32 phi16) { return sine_here(tab, (phi16 << 16) + QUARTER_CYCLE); }
 
 // The resonances' windows over a cycle, 0..32767.
 template <u32 KIND> static inline u32 res_window(u32 t16) {
@@ -255,11 +258,14 @@ template <u32 KIND> static inline u32 res_window(u32 t16) {
     return win > 32767u ? 32767u : win;
 }
 
-// One frame of one waveform kind at phase `ph`, distortion `d` (which only the
-// resonances read per frame: the other maps were prepared for the block).
-template <u32 KIND> static inline int wave_at(const short* tab, const WavePrep& p, u32 ph, u32 res_cycles, u32 d)
+// Whether a kind reads the distortion every frame: only the resonances' blend
+// does; the other maps were prepared for the block.
+template <u32 KIND> static inline bool reads_d_per_frame() { return KIND >= (u32)WK_RES_FALLING; }
+
+// One frame of one waveform kind at phase `ph`, distortion `d`.
+template <u32 KIND> static inline int wave_at(const u32* tab, const WavePrep& p, u32 ph, u32 res_cycles, u32 d)
     __attribute__((always_inline));
-template <u32 KIND> static inline int wave_at(const short* tab, const WavePrep& p, u32 ph, u32 res_cycles, u32 d) {
+template <u32 KIND> static inline int wave_at(const u32* tab, const WavePrep& p, u32 ph, u32 res_cycles, u32 d) {
     if (KIND == (u32)WK_SAW) return cosine_at(tab, saw_map(p, ph >> 16));
     if (KIND == (u32)WK_PLATEAU) {
         u32 t16 = ph >> 16;
@@ -279,7 +285,7 @@ template <u32 KIND> static inline int wave_at(const short* tab, const WavePrep& 
         return cosine_at(tab, 32768u + (plateau_map(p, h16) >> 1));
     }
     // the resonances: the window over the inner sine, blended in with the bend
-    int res = ((int)res_window<KIND>(ph >> 16) * (int)tab[(ph * res_cycles) >> 23]) >> 15;
+    int res = ((int)res_window<KIND>(ph >> 16) * sine_point(tab, (ph * res_cycles) >> 23)) >> 15;
     int plain = sine_here(tab, ph + QUARTER_CYCLE);
     return (int)(((int)(32767u - d) * plain) >> 15) + (int)(((int)d * res) >> 15);
 }
@@ -290,7 +296,7 @@ static inline u32 res_cycles_for(u32 d) {
     return n > 16u ? 16u : n;
 }
 
-static int wave_any(const short* tab, const WavePrep& p, u32 ph, u32 res_cycles, u32 d) {
+static int wave_any(const u32* tab, const WavePrep& p, u32 ph, u32 res_cycles, u32 d) {
     switch (p.kind) {
     case WK_SAW: return wave_at<WK_SAW>(tab, p, ph, res_cycles, d);
     case WK_PLATEAU: return wave_at<WK_PLATEAU>(tab, p, ph, res_cycles, d);
@@ -307,7 +313,7 @@ static int wave_any(const short* tab, const WavePrep& p, u32 ph, u32 res_cycles,
 int cz_display_wave(unsigned wave, u32 d, u32 phase) {
     WavePrep p;
     prep_wave(p, wave & 7u, d);
-    return wave_any(CZ_SINE, p, phase, res_cycles_for(d), d);
+    return wave_any(CZ_SINE_PAIR, p, phase, res_cycles_for(d), d);
 }
 
 // ---------------------------------------------------------------- the voice's memory
@@ -318,12 +324,14 @@ struct CzLineState {
     u8 res_cycles;                                         // the resonance's inner cycles, latched at a cycle's start
     u8 which_wave;                                         // 0 the first waveform sounds this cycle, 1 the second
     u8 spare[2];
+    u32 prep_key;                                          // what prep was worked out for (prep_key_of), 0 for nothing
+    WavePrep prep[2];                                      // the line's maps, kept while its bend and waves stand
 };
 
 struct CzVoiceState {
     CzLineState line[2];
     u32 vib_phase, vib_age, chorus_lfo, noise, sounding, chorus_at;
-    short sine[512];                                       // the voice's own copy of the sine table (copy_sine_table)
+    u32 sine[512];                                         // the voice's own copy of the sine table (copy_sine_table)
     short chorus_line[CHORUS_LINE];                        // the dry mix, read back at the chorus's two taps
     short wave[2][FRAMES];                                 // the block's line waves; the mix is left in wave[0]
 };
@@ -333,12 +341,39 @@ static_assert(sizeof(CzVoiceState) <= (u32)VOICE_BYTES, "the voice's memory is w
 // the pack was far slower to read per frame than the voice's memory. Whether
 // that holds on the unit is to be measured there.
 static void copy_sine_table(CzVoiceState* v) {
-    const u32* from = (const u32*)CZ_SINE;
-    u32* to = (u32*)v->sine;
-    for (u32 i = 0; i < 256u; ++i) to[i] = from[i];
+    for (u32 i = 0; i < 512u; ++i) v->sine[i] = CZ_SINE_PAIR[i];
 }
 
 // ---------------------------------------------------------------- one block, prepared
+
+// The line's phase maps for a bend: worked out again only when the bend or the
+// waveforms have changed since the last block (every block while an envelope
+// moves, never while it holds). The bit-serial divisions are the cost spared.
+static u32 prep_key_of(const CzLineDef& ld, u32 d) {
+    return 0x80000000u | ((u32)(ld.wave1 & 7u) << 20) | ((u32)(ld.wave2 & 15u) << 16) | (d & 0xffffu);
+}
+
+static void copy_prep(WavePrep& to, const WavePrep& from) {        // field by field: no memcpy to call
+    to.kind = from.kind;
+    to.saw_knee_x = from.saw_knee_x; to.saw_knee_y = from.saw_knee_y;
+    to.saw_slope_lo = from.saw_slope_lo; to.saw_slope_hi = from.saw_slope_hi;
+    to.plat_knee_x = from.plat_knee_x; to.plat_knee_y = from.plat_knee_y;
+    to.plat_slope_lo = from.plat_slope_lo; to.plat_slope_hi = from.plat_slope_hi;
+    to.pulse_cross = from.pulse_cross; to.pulse_scale_lo = from.pulse_scale_lo; to.pulse_scale_hi = from.pulse_scale_hi;
+    to.double_push = from.double_push;
+}
+
+static void line_maps(CzLineState& s, const CzLineDef& ld, u32 d, WavePrep out[2]) {
+    u32 key = prep_key_of(ld, d);
+    if (s.prep_key != key) {
+        prep_wave(s.prep[0], ld.wave1 & 7u, d);
+        if (cz_has_second_wave(ld)) prep_wave(s.prep[1], ld.wave2 & 7u, d);
+        else copy_prep(s.prep[1], s.prep[0]);
+        s.prep_key = key;
+    }
+    copy_prep(out[0], s.prep[0]);                          // onto the stack, which the wave loop reads every frame
+    copy_prep(out[1], s.prep[1]);
+}
 
 // A line's settings for the block.
 struct LineBlock {
@@ -380,17 +415,18 @@ struct LineRun {
 // the line alternates waveforms, a cycle ends. Answers the next frame. The
 // sample loops are kept out of line, each with the registers to itself.
 template <u32 KIND>
-__attribute__((noinline)) static u32 run_wave(LineRun& r, const short* tab, const WavePrep& p, bool alternates, short* out, u32 k) {
+__attribute__((noinline)) static u32 run_wave(LineRun& r, const u32* tab, const WavePrep& p, bool alternates, short* out, u32 k) {
     u32 phase = r.phase, step = r.step, amount = r.amount, res_cycles = r.res_cycles;
     int acc = r.dcw_acc, delta = r.dcw_delta;
-    u32 d = r.last_d;
+    u32 d = 0;
     while (k < (u32)FRAMES) {
         acc += delta;
-        d = (((u32)(acc >> 15)) * amount) >> 15;
+        if (reads_d_per_frame<KIND>()) d = (((u32)(acc >> 15)) * amount) >> 15;
         out[k++] = (short)wave_at<KIND>(tab, p, phase, res_cycles, d);
         u32 before = phase;
         phase += step;
         if (phase < before) {                              // a cycle began
+            if (!reads_d_per_frame<KIND>()) d = (((u32)(acc >> 15)) * amount) >> 15;
             res_cycles = res_cycles_for(d);
             if (alternates) { r.which_wave ^= 1u; break; }
         }
@@ -398,11 +434,11 @@ __attribute__((noinline)) static u32 run_wave(LineRun& r, const short* tab, cons
     r.phase = phase;
     r.res_cycles = res_cycles;
     r.dcw_acc = acc;
-    r.last_d = d;
+    r.last_d = (((u32)(acc >> 15)) * amount) >> 15;
     return k;
 }
 
-static void render_line(LineRun& r, const short* tab, const WavePrep prep[2], bool alternates, short* out) {
+static void render_line(LineRun& r, const u32* tab, const WavePrep prep[2], bool alternates, short* out) {
     u32 k = 0;
     while (k < (u32)FRAMES) {
         const WavePrep& p = prep[r.which_wave & 1u];
@@ -530,6 +566,7 @@ static void take_events(CzVoiceState* v, const Op1fVoiceBlock* now, const CzVoic
             v->line[li].dca.state = ENV_AT_REST;
             v->line[li].which_wave = 0;
             v->line[li].res_cycles = 1;
+            v->line[li].prep_key = 0;
         }
     }
     if (now->events & (u32)OP1F_VOICE_BEGINS) {
@@ -612,9 +649,7 @@ extern "C" void cz_render(const Op1fVoiceBlock* now) {
         CzLineState& s = v->line[li];
         const CzLineDef& ld = def.line[li];
         LineBlock lb = prep_line(def, s, li, now->step, val, vib_cents, velocity_q15);
-        u32 d0 = ((s.dcw.level_q8 >> 8) * lb.amount) >> 15;
-        prep_wave(prep[li][0], ld.wave1 & 7u, d0);
-        prep_wave(prep[li][1], cz_has_second_wave(ld) ? (ld.wave2 & 7u) : (ld.wave1 & 7u), d0);
+        line_maps(s, ld, ((s.dcw.level_q8 >> 8) * lb.amount) >> 15, prep[li]);
         LineRun& r = run[li];
         r.phase = s.phase;
         r.step = lb.step;
@@ -635,13 +670,14 @@ extern "C" void cz_render(const Op1fVoiceBlock* now) {
     mix.share_q15[1] = (50 + balance) * (int)BALANCE_STEP_Q15;
     ChorusBlock chorus = prep_chorus(v, def, val);
 
-    for (u32 li = 0; li < 2u; ++li) {
+    u32 mode = def.mode > (u32)CZ_MODE_NOISE ? (u32)CZ_MODE_DUAL : def.mode;
+    u32 lines_heard = mode == (u32)CZ_MODE_DUAL || mode == (u32)CZ_MODE_RING ? 2u : 1u;   // noise hears only line 2's DCA
+    for (u32 li = 0; li < lines_heard; ++li) {
         render_line(run[li], v->sine, prep[li], cz_has_second_wave(def.line[li]), v->wave[li]);
         v->line[li].phase = run[li].phase;
         v->line[li].which_wave = (u8)run[li].which_wave;
         v->line[li].res_cycles = (u8)run[li].res_cycles;
     }
-    u32 mode = def.mode > (u32)CZ_MODE_NOISE ? (u32)CZ_MODE_DUAL : def.mode;
     mix_lines(mode, mix, v->wave[0], v->wave[1], v->noise);
     chorus_out(chorus, v->wave[0], v->chorus_line, v->chorus_at, now->out);
     report_activity(v->line[0], run[0]);
