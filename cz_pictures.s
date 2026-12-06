@@ -9,7 +9,7 @@
 .global op1f_art_cz
 .type op1f_art_cz, STT_OBJECT
 op1f_art_cz:
-    .long 0x31545241, 1, 12861, 3
+    .long 0x31545241, 1, 13582, 3
     .ascii "cz"
     .fill 14, 1, 0
 .global op1f_art_cz_path
@@ -18,5 +18,5 @@ op1f_art_cz_path:
     .fill 48, 1, 0
     .ascii "cz.svg"
     .fill 18, 1, 0
-    .long 0, 12861, 0x3289fd03    /* examples/cz/cz.svg */
+    .long 0, 13582, 0xe6785ee0    /* examples/cz/cz.svg */
 .size op1f_art_cz, .-op1f_art_cz

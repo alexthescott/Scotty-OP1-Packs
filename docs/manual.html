@@ -153,8 +153,8 @@ footer{color:var(--mute);font-size:14px}
 <tbody>
 <tr><td>DCW envelope level</td><td class="n">0–99 a step</td><td>ENV scene, DCW tab</td></tr>
 <tr><td>DCW knob</td><td class="n">0–100%</td><td><span class="k b"></span>blue on the panel: one knob for both lines</td></tr>
-<tr><td>Line DCW amount</td><td class="n">0–99</td><td>Fixed by the factory voice</td></tr>
-<tr><td>Key follow</td><td class="n">−2.5% per octave per unit</td><td>Fixed by the voice (0–9). Starts above C5 and never goes below 12.5%</td></tr>
+<tr><td>Line DCW amount</td><td class="n">0–99</td><td><span class="k r"></span>red in WAVE, for the line being edited</td></tr>
+<tr><td>Key follow</td><td class="n">−2.5% per octave per unit</td><td>Shift + <span class="k b"></span>blue in WAVE (0–9). Starts above C5 and never goes below 12.5%</td></tr>
 <tr><td>Velocity</td><td class="n">60–100%</td><td>How hard you play: the OP-1 Field's keys are velocity sensitive, and softer is darker</td></tr>
 </tbody></table></div>
 </div></section>
@@ -198,48 +198,48 @@ footer{color:var(--mute);font-size:14px}
 <section class="band" id="chorus"><div class="wrap two">
 <div>
 <h2>Chorus and vibrato</h2>
-<p>The chorus delays a copy of the voice by about 11 ms, sweeps the delay and adds it back. Set its type with <span class="k r"></span>red press in the CHORUS scene:</p>
+<p>The chorus delays a copy of the voice by about 11 ms, sweeps the delay and adds it back. Set its type with shift + <span class="k r"></span>red in the CHORUS scene:</p>
 <ul>
 <li><b>Off</b>: no chorus.</li>
 <li><b>Type 1</b>: both sides sweep the same way, the right side half as far. Gentle movement.</li>
 <li><b>Type 2</b>: the sides sweep against each other. Wide.</li>
 </ul>
 <p><span class="k b"></span>Blue sets the sweep rate (0.05 to 4.5 Hz) and <span class="k o"></span>ochre its depth (up to about ±4.5 ms). The <span class="k r"></span>red knob is the mix, up to half wet.</p>
-<p><b>Vibrato</b> depth is the vib value (shift + ochre on the panel, or <span class="k g"></span>grey in CHORUS): 0 to 100 cents. Its rate and delay come with the voice, so vibrato fades in after the note starts.</p>
+<p><b>Vibrato</b> depth is the vib value (shift + ochre on the panel, or <span class="k g"></span>grey in CHORUS): 0 to 100 cents. Its rate and delay are shift + <span class="k b"></span>blue and shift + <span class="k o"></span>ochre in CHORUS; the delay makes vibrato fade in after the note starts.</p>
 </div>
 <div class="warn"><p><b>When the unit is busy.</b> If many voices push cz close to its processing limit, it drops the chorus for about a tenth of a second rather than be switched off. If the chorus sometimes vanishes in big chords, that is why. The unit's log notes each time it happens.</p></div>
 </div></section>
 
 <section class="band" id="panel"><div class="wrap">
 <h2>The page, knob by knob</h2>
-<p>Press T1 on a cz sound to open its page. The <b>panel</b> is home. Press a knob to open its scene, and in most scenes press blue or ochre to come home. Inside a scene, hold shift while turning for fine steps.</p>
+<p>Press T1 on a cz sound to open its page. The <b>panel</b> is home. Three rules hold everywhere: <b>a press goes to that knob's scene</b> (blue WAVE, ochre ENV, grey LINES, red CHORUS), and the knob of the scene you are in comes home; <b>shift + turn reaches four more values</b>, as on the unit's own engines; and <b>the legend at the foot of the screen names what each knob turns</b>, flipping to the shift layer while you hold shift. A press never edits anything.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Scene</th><th><span class="k b"></span>Blue</th><th><span class="k o"></span>Ochre</th><th><span class="k g"></span>Grey</th><th><span class="k r"></span>Red</th></tr></thead>
 <tbody>
-<tr><td><b>Panel</b> turns</td><td>DCW amount</td><td>Envelope rate</td><td>Detune</td><td>Chorus mix</td></tr>
+<tr><td><b>Panel</b> turn</td><td>DCW amount</td><td>Envelope rate</td><td>Detune</td><td>Chorus mix</td></tr>
 <tr><td><b>Panel</b> shift + turn</td><td>Voice: the factory sound (the header names it)</td><td>Vibrato depth</td><td>Line balance</td><td>Level</td></tr>
-<tr><td><b>Panel</b> press</td><td>WAVE</td><td>ENV</td><td>LINES</td><td>CHORUS</td></tr>
-<tr><td><b>Wave</b> turn</td><td>First waveform</td><td>Second waveform (or none)</td><td>Preview bend for the drawing</td><td>Chorus mix</td></tr>
-<tr><td><b>Wave</b> press</td><td>Home</td><td>Home</td><td>Swap line 1 / line 2</td><td>CHORUS</td></tr>
+<tr><td><b>Wave</b> turn</td><td>First waveform</td><td>Second waveform (or none)</td><td>Preview bend for the drawing</td><td>Line DCW amount</td></tr>
+<tr><td><b>Wave</b> shift + turn</td><td>Key follow (0–9)</td><td>Pitch envelope (−99 to +99 cents)</td><td>Line 1 / line 2</td><td>—</td></tr>
 <tr><td><b>Env</b> turn</td><td>Chosen step's level</td><td>Choose step</td><td>Chosen step's rate</td><td>Envelope rate</td></tr>
-<tr><td><b>Env</b> press</td><td>Home</td><td>Home</td><td>Mark the sustain point here; past the sustain point, mark the end point here</td><td>Switch DCW / DCA</td></tr>
+<tr><td><b>Env</b> shift + turn</td><td>Sustain point (none, 1–8)</td><td>End point (1–8)</td><td>Line 1 / line 2</td><td>DCW / DCA</td></tr>
 <tr><td><b>Lines</b> turn</td><td>Line 1 level</td><td>Line 2 level</td><td>Detune</td><td>Mode</td></tr>
-<tr><td><b>Lines</b> press</td><td>Home</td><td>Home</td><td>Home</td><td>CHORUS</td></tr>
+<tr><td><b>Lines</b> shift + turn</td><td>Line balance</td><td>Level</td><td>—</td><td>—</td></tr>
 <tr><td><b>Chorus</b> turn</td><td>Sweep rate</td><td>Sweep depth</td><td>Vibrato depth</td><td>Chorus mix</td></tr>
-<tr><td><b>Chorus</b> press</td><td>Home</td><td>Home</td><td>Home</td><td>Off / type 1 / type 2</td></tr>
+<tr><td><b>Chorus</b> shift + turn</td><td>Vibrato rate</td><td>Vibrato delay</td><td>—</td><td>Off / type 1 / type 2</td></tr>
+<tr><td><b>Any scene</b> press</td><td>WAVE (home if in WAVE)</td><td>ENV (home if in ENV)</td><td>LINES (home if in LINES)</td><td>CHORUS (home if in CHORUS)</td></tr>
 </tbody></table></div>
-<p style="margin-top:14px">The ENV scene edits the line chosen in WAVE (grey press). On the panel, the DCW boxes show the live bend, the dots travel while notes sound, and the bars on the right are line 1's DCW envelope.</p>
+<p style="margin-top:14px">WAVE and ENV edit the same line: choose it with shift + grey in either. Moving the sustain point past the end pushes the end along, and moving the end before the sustain point pulls the sustain back. On the panel, the DCW boxes show the live bend, the dots travel while notes sound, and the bars on the right are line 1's DCW envelope.</p>
 </div></section>
 
 <section class="band" id="recipes"><div class="wrap">
 <h2>Ways in: eight recipes</h2>
 <p>Each recipe starts from a factory voice and changes a few things, so you hear one change at a time. To pick the voice, turn shift + blue on the panel until the header names it. Steps are numbered 1 to 8, as the ENV scene shows them.</p>
 <div class="cards">
-<div class="card"><h3>1. Hear the bend</h3><ol><li>Voice: brittle pluck. LINES: mode single (red).</li><li>WAVE: first waveform saw, second none.</li><li>ENV, DCW: choose step 1 (ochre) and press grey to make it the sustain point. Press red for DCA and do the same.</li><li>Hold a low note and sweep <span class="k b"></span>DCW on the panel from 0 to 100.</li></ol><p class="why">You'll hear a sine opening into a saw. Do it again with square and double sine, and learn each family by ear. This voice's line amount is 85, so the knob nearly reaches the full shape.</p></div>
+<div class="card"><h3>1. Hear the bend</h3><ol><li>Voice: brittle pluck. LINES: mode single (red).</li><li>WAVE: first waveform saw, second none.</li><li>ENV, DCW: turn shift + blue until step 1 shows S, making it the sustain point. Shift + red for DCA and do the same.</li><li>Hold a low note and sweep <span class="k b"></span>DCW on the panel from 0 to 100.</li></ol><p class="why">You'll hear a sine opening into a saw. Do it again with square and double sine, and learn each family by ear. This voice's line amount is 85, so the knob nearly reaches the full shape.</p></div>
 <div class="card"><h3>2. A pluck that dulls</h3><ol><li>Voice: brittle pluck, as it comes.</li><li>ENV, line 1 DCW: step 2 rate 85, level 15. Play it.</li><li>Then step 2 rate 50, level 70. Play it again.</li></ol><p class="why">A DCW that falls faster than the DCA is the shape of most acoustic plucks and strikes. The first setting is a damped string, the second a hard mallet.</p></div>
 <div class="card"><h3>3. A swelling brass</h3><ol><li>Voice: dusty lead. WAVE: first waveform saw.</li><li>ENV, DCW: step 1 rate 55, level 99; step 2, which is already the sustain point, level 80.</li><li>DCA: step 1 rate 80. Its sustain on step 2 already sits at 90.</li></ol><p class="why">Brightness that arrives a little after the loudness is what makes it sound blown.</p></div>
 <div class="card"><h3>4. Vowels from a resonance</h3><ol><li>Voice: res reed. LINES: mode single.</li><li>ENV, DCW: step 1 rate 40, level 99; step 2 (the sustain point) rate 30, level 30.</li><li>Play slowly in the middle of the keyboard. Then try res II and res III in WAVE.</li></ol><p class="why">The DCW sweep moves the peak across the harmonics: wah, yah, ow.</p></div>
-<div class="card"><h3>5. A bell from ring mode</h3><ol><li>Voice: res bell. LINES: mode ring, and detune (grey) to 80 or 20.</li><li>WAVE: grey press for line 2, then first waveform double sine.</li><li>ENV, line 1 DCA: make steps 2 and 3 slow (rate 20–30) so it rings.</li></ol><p class="why">Multiplying two detuned waves makes the inharmonic partials that real bells have.</p></div>
+<div class="card"><h3>5. A bell from ring mode</h3><ol><li>Voice: res bell. LINES: mode ring, and detune (grey) to 80 or 20.</li><li>WAVE: shift + grey to line 2, then first waveform double sine.</li><li>ENV, line 1 DCA: make steps 2 and 3 slow (rate 20–30) so it rings.</li></ol><p class="why">Multiplying two detuned waves makes the inharmonic partials that real bells have.</p></div>
 <div class="card"><h3>6. Breath on a flute</h3><ol><li>Voice: noise keys (it's in noise mode).</li><li>WAVE: line 1 first waveform square. Panel DCW down to about 30, so it's soft.</li><li>ENV, line 2 DCA (the noise): step 1 rate 95, level 99; step 2 (the sustain point) rate 70, level 15.</li></ol><p class="why">A burst of noise at the start, then a little air under the tone.</p></div>
 <div class="card"><h3>7. A bass with a sub</h3><ol><li>Voice: glass bass. Its line 1 is already saw + double sine, with the chorus off.</li><li>WAVE: set the second waveform to none and play, then back to double sine.</li><li>Panel DCW around 50. Play the low octaves.</li></ol><p class="why">The alternating pair adds the octave below, as the bench shows. Keep the chorus off so the low end stays mono and tight.</p></div>
 <div class="card"><h3>8. A wide pad</h3><ol><li>Voice: chorus pad.</li><li>Panel detune (grey) from 62 up to 68 for faster beating. CHORUS: depth (ochre) up to 80.</li><li>ENV, DCW: step 1 rate 15, so the brightness rises slowly.</li></ol><p class="why">Two detuned saws, slow brightness and the wide chorus: the classic CZ pad.</p></div>

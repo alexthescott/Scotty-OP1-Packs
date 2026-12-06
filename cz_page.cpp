@@ -1,14 +1,19 @@
 // cz's page (see cz.cpp for the sound): one picture, cz.svg, with five scenes
 // in it — the panel and one scene a knob, as the pack's design has it. The
-// panel is home. Pressing a knob leaves for that knob's scene (blue the
-// wave, ochre the envelope, grey the lines, red the chorus); in a scene the
-// presses are as the design's maps say, and two of them always lead home.
-// Turning edits where you are: on the panel the turns go to the unit, whose
-// knobs are the sound's eight values; in a scene the pack takes the turns
-// itself and edits the voice's definition (kept per slot in this file and
-// published to the sound, see cz.h) or, for the values that are knobs
-// wherever you are (detune, vibrato depth, chorus mix, envelope rate),
-// sets the knob's value through the base.
+// panel is home. Three rules, the same in every scene:
+//   - a press goes to that knob's scene (blue the wave, ochre the envelope,
+//     grey the lines, red the chorus); the knob of the scene you are in comes
+//     home. A press never edits;
+//   - a turn edits one of four values, and a turn with shift held one of four
+//     more (on the panel the unit's own values 1-4 and 5-8);
+//   - the legend at the foot names what each knob turns, and flips to the
+//     shift layer while shift is held.
+// On the panel the turns go to the unit, whose knobs are the sound's eight
+// values; in a scene the pack takes the turns itself and edits the voice's
+// definition (kept per slot in this file and published to the sound, see
+// cz.h) or, for the values that are knobs wherever you are (detune, vibrato
+// depth, chorus mix, envelope rate, balance, level), sets the knob's value
+// through the base.
 //
 // The scenes' still parts are the picture; what moves is moved with
 // op1f_move and op1f_show, the words are set into the picture's placeholders
@@ -76,7 +81,7 @@ struct Str {
 // A text set into the picture, only when it changes (the base reads a set
 // that changes nothing as a reason to draw again). Each slot keeps its own
 // copy of the part's name: a name may be built in a caller's buffer.
-enum { TEXT_SLOTS = 64, TEXT_NAME_MOST = 24, TEXT_VALUE_MOST = 36 };
+enum { TEXT_SLOTS = 80, TEXT_NAME_MOST = 24, TEXT_VALUE_MOST = 36 };
 struct TextSlot { char name[TEXT_NAME_MOST]; char last[TEXT_VALUE_MOST]; };
 static TextSlot text_cache[TEXT_SLOTS];
 static u32 text_count;
@@ -323,92 +328,102 @@ static int take_steps(u32 axis, int fine) {
     return steps;
 }
 
-static void apply_click(u32 slot, u32 axis) {
-    CzVoice& def = edit_copy[slot];
-    u32 scene = page.scene;
-    if (scene == (u32)SCENE_PANEL) { page.scene = axis + 1u; return; }
-    if (scene == (u32)SCENE_WAVE) {
-        if (axis == 0u || axis == 1u) page.scene = (u32)SCENE_PANEL;
-        else if (axis == 2u) page.edit_line ^= 1u;
-        else page.scene = (u32)SCENE_CHORUS;
-        return;
-    }
-    if (scene == (u32)SCENE_ENV) {
-        if (axis == 0u || axis == 1u) page.scene = (u32)SCENE_PANEL;
-        else if (axis == 3u) page.env_tab ^= 1u;
-        else {                                             // grey: the selected step takes a point
-            CzEnv& e = page.env_tab ? def.line[page.edit_line].dca : def.line[page.edit_line].dcw;
-            u32 sel = page.env_step;
-            if (sel <= e.sus || e.sus == 255u) {
-                e.sus = (u8)sel;
-                if (e.end < e.sus) e.end = e.sus;
-            } else e.end = (u8)sel;
-            publish(slot);
-        }
-        return;
-    }
-    if (scene == (u32)SCENE_LINES) {
-        if (axis == 3u) page.scene = (u32)SCENE_CHORUS;
-        else page.scene = (u32)SCENE_PANEL;
-        return;
-    }
-    // chorus
-    if (axis == 3u) {
-        def.chType = (u8)wrap_n((int)def.chType + 1, 3u);
-        publish(slot);
-    } else page.scene = (u32)SCENE_PANEL;
+// A press goes to its knob's scene, the same from anywhere: blue the wave,
+// ochre the envelope, grey the lines, red the chorus; the knob of the scene
+// you are in comes home. No press edits anything.
+static void apply_click(u32 axis) {
+    u32 to = axis + 1u;
+    page.scene = page.scene == to ? (u32)SCENE_PANEL : to;
 }
 
+// A signed field moved by delta and held to lo..hi: whether it changed.
+static bool nudge_signed(i8& field, int delta, int lo, int hi) {
+    int moved = clampi((int)field + delta, lo, hi);
+    if (moved == (int)field) return false;
+    field = (i8)moved;
+    return true;
+}
+
+// The sustain point moved by delta through none, 1..8 (255 then 0..7), the
+// end pushed up so that it never comes before it.
+static bool move_sustain(CzEnv& e, int delta) {
+    int at = e.sus == (u8)CZ_NO_SUSTAIN ? -1 : (int)e.sus;
+    int moved = clampi(at + delta, -1, 7);
+    if (moved == at) return false;
+    e.sus = moved < 0 ? (u8)CZ_NO_SUSTAIN : (u8)moved;
+    if (moved >= 0 && (int)e.end < moved) e.end = (u8)moved;
+    return true;
+}
+
+// The end point moved by delta through 1..8, the sustain point pulled down
+// with it so that it never comes after it.
+static bool move_end(CzEnv& e, int delta) {
+    int moved = clampi((int)e.end + delta, 0, 7);
+    if (moved == (int)e.end) return false;
+    e.end = (u8)moved;
+    if (cz_has_sustain(e) && (int)e.sus > moved) e.sus = (u8)moved;
+    return true;
+}
+
+// The turns of a scene: steps[] are the plain turns, alt[] the turns with
+// shift held, a second set of four values (the legend names both).
 static void apply_turns(u32 slot) {
     CzVoice& def = edit_copy[slot];
-    int steps[4], fine[4];
-    for (u32 a = 0; a < 4u; ++a) { steps[a] = take_steps(a, 0); fine[a] = take_steps(a, 1); }
+    int steps[4], alt[4];
+    for (u32 a = 0; a < 4u; ++a) { steps[a] = take_steps(a, 0); alt[a] = take_steps(a, 1); }
     u32 scene = page.scene;
     if (scene == (u32)SCENE_WAVE) {
+        if (alt[2]) page.edit_line = (u32)clampi((int)page.edit_line + alt[2], 0, 1);
         CzLineDef& ld = def.line[page.edit_line];
-        if (steps[0] || fine[0]) {
-            int w = (int)ld.wave1 + steps[0] + fine[0];
-            ld.wave1 = (u8)wrap_n(w, 8u);
+        if (steps[0]) {
+            ld.wave1 = (u8)wrap_n((int)ld.wave1 + steps[0], 8u);
             if (cz_is_resonant(ld.wave1) && cz_is_resonant(ld.wave2)) ld.wave2 = CZ_WAVE_NONE;   // the CZ's rule
             publish(slot);
         }
-        if (steps[1] || fine[1]) {
+        if (steps[1]) {
             // the second waveform's list: none, then the families the first allows
             int list[9], n = 0;
             list[n++] = CZ_WAVE_NONE;
             for (int f = 0; f < 8; ++f) if (!(cz_is_resonant(ld.wave1) && cz_is_resonant((u32)f))) list[n++] = f;
             int at = 0;
             for (int i = 0; i < n; ++i) if (list[i] == (int)ld.wave2) at = i;
-            at = (int)wrap_n(at + steps[1] + fine[1], (u32)n);
+            at = (int)wrap_n(at + steps[1], (u32)n);
             ld.wave2 = (u8)list[at];
             publish(slot);
         }
-        if (steps[2] || fine[2]) page.preview = (u32)clampi((int)page.preview + steps[2] * 2 + fine[2], 0, 99);
-        if (steps[3] || fine[3]) param_add(slot, P_CHORUS, steps[3] * 2 + fine[3]);
+        if (steps[2]) page.preview = (u32)clampi((int)page.preview + steps[2] * 2, 0, 99);
+        if (nudge(ld.amt, steps[3] * 2, 99)) publish(slot);
+        if (nudge(ld.kf, alt[0], 9)) publish(slot);
+        if (nudge_signed(ld.penv, alt[1] * 2, -99, 99)) publish(slot);
     } else if (scene == (u32)SCENE_ENV) {
+        if (alt[2]) page.edit_line = (u32)clampi((int)page.edit_line + alt[2], 0, 1);
+        if (alt[3]) page.env_tab = (u32)clampi((int)page.env_tab + alt[3], 0, 1);
         CzEnv& e = page.env_tab ? def.line[page.edit_line].dca : def.line[page.edit_line].dcw;
-        if (steps[1] || fine[1]) {
-            int s = (int)page.env_step + steps[1] + fine[1];
-            page.env_step = wrap_n(s, 8u);
-        }
+        if (steps[1]) page.env_step = wrap_n((int)page.env_step + steps[1], 8u);
         CzStep& st = e.step[page.env_step];
-        if (nudge(st.level, steps[0] * 3 + fine[0], 99)) publish(slot);
-        if (nudge(st.rate, steps[2] * 3 + fine[2], 99)) publish(slot);
-        if (steps[3] || fine[3]) param_add(slot, P_RATE, steps[3] * 2 + fine[3]);
+        if (nudge(st.level, steps[0] * 3, 99)) publish(slot);
+        if (nudge(st.rate, steps[2] * 3, 99)) publish(slot);
+        if (steps[3]) param_add(slot, P_RATE, steps[3] * 2);
+        if (alt[0] && move_sustain(e, alt[0])) publish(slot);
+        if (alt[1] && move_end(e, alt[1])) publish(slot);
     } else if (scene == (u32)SCENE_LINES) {
-        if (nudge(def.line[0].level, steps[0] * 2 + fine[0], 99)) publish(slot);
-        if (nudge(def.line[1].level, steps[1] * 2 + fine[1], 99)) publish(slot);
-        if (steps[2] || fine[2]) param_add(slot, P_DETUNE, steps[2] + fine[2]);
-        if (steps[3] || fine[3]) {
-            int m = (int)def.mode + steps[3] + fine[3];
-            def.mode = (u8)wrap_n(m, 4u);
+        if (nudge(def.line[0].level, steps[0] * 2, 99)) publish(slot);
+        if (nudge(def.line[1].level, steps[1] * 2, 99)) publish(slot);
+        if (steps[2]) param_add(slot, P_DETUNE, steps[2]);
+        if (steps[3]) {
+            def.mode = (u8)wrap_n((int)def.mode + steps[3], 4u);
             publish(slot);
         }
+        if (alt[0]) param_add(slot, P_BALANCE, alt[0] * 2);
+        if (alt[1]) param_add(slot, P_LEVEL, alt[1] * 2);
     } else if (scene == (u32)SCENE_CHORUS) {
-        if (nudge(def.chRate, steps[0] * 2 + fine[0], 99)) publish(slot);
-        if (nudge(def.chDepth, steps[1] * 2 + fine[1], 99)) publish(slot);
-        if (steps[2] || fine[2]) param_add(slot, P_VIB, steps[2] * 2 + fine[2]);
-        if (steps[3] || fine[3]) param_add(slot, P_CHORUS, steps[3] * 2 + fine[3]);
+        if (nudge(def.chRate, steps[0] * 2, 99)) publish(slot);
+        if (nudge(def.chDepth, steps[1] * 2, 99)) publish(slot);
+        if (steps[2]) param_add(slot, P_VIB, steps[2] * 2);
+        if (steps[3]) param_add(slot, P_CHORUS, steps[3] * 2);
+        if (nudge(def.vibRate, alt[0] * 2, 99)) publish(slot);
+        if (nudge(def.vibDelay, alt[1] * 2, 99)) publish(slot);
+        if (nudge(def.chType, alt[3], 2)) publish(slot);
     }
 }
 
@@ -680,6 +695,47 @@ static void paint_chorus() {
     set_text("czVibText", vb.buf, 0, OP1F_RIGHT);
 }
 
+// The legend at the foot: what each knob turns in this scene, and with shift
+// held what it turns then. A value that no scene draws elsewhere follows its
+// name. "-" marks a knob that turns nothing. A cell holds about ten of the
+// unit's characters (8.8 px each in 98 px), the value included.
+static const char* const LEGEND[5][2][4] = {
+    { { "DCW", "RATE", "DETUNE", "CHORUS" }, { "VOICE", "VIB", "BAL", "LEVEL" } },
+    { { "FIRST", "SECOND", "BEND", "AMOUNT" }, { "KEY FLW", "PITCH", "LINE", "-" } },
+    { { "LEVEL", "STEP", "STEP RATE", "ENV RATE" }, { "SUSTAIN", "END", "LINE", "DCW/DCA" } },
+    { { "LINE 1 LVL", "LINE 2 LVL", "DETUNE", "MODE" }, { "BAL", "LEVEL", "-", "-" } },
+    { { "RATE", "DEPTH", "VIB DEPTH", "MIX" }, { "VIB RT", "VIB DLY", "-", "TYPE" } },
+};
+static const char* const KEY_PART[4] = { "czKey0", "czKey1", "czKey2", "czKey3" };
+
+static void paint_legend(int shift) {
+    u32 scene = page.scene < 5u ? page.scene : 0u;
+    u32 layer = shift ? 1u : 0u;
+    const CzVoice& def = edit_copy[fslot];
+    const CzLineDef& ld = def.line[page.edit_line];
+    for (u32 k = 0; k < 4u; ++k) {
+        Str s;
+        s.put(LEGEND[scene][layer][k]);
+        int v = -1000;
+        if (scene == (u32)SCENE_PANEL) v = pv[layer * 4u + k];
+        else if (scene == (u32)SCENE_WAVE) {
+            if (!layer && k == 2u) v = (int)page.preview;
+            else if (!layer && k == 3u) v = ld.amt;
+            else if (layer && k == 0u) v = ld.kf;
+            else if (layer && k == 1u) { s.put(" "); s.signed_n(ld.penv); }
+            else if (layer && k == 2u) v = (int)page.edit_line + 1;
+        } else if (scene == (u32)SCENE_LINES) {
+            if (layer && k < 2u) v = pv[k ? P_LEVEL : P_BALANCE];
+        } else if (scene == (u32)SCENE_CHORUS) {
+            if (layer && k == 0u) v = def.vibRate;
+            else if (layer && k == 1u) v = def.vibDelay;
+        }
+        if (v != -1000) { s.put(" "); s.snum(v); }
+        set_text(KEY_PART[k], s.buf, 104, OP1F_LEFT);
+    }
+    set_text("czKeyShift", shift ? "SHIFT" : " ", 0, OP1F_LEFT);
+}
+
 // ---------------------------------------------------------------- the frame
 
 extern "C" void cz_frame(const Op1fFrame* now) OP1F_NAMED("cz_frame");
@@ -724,7 +780,7 @@ extern "C" void cz_frame(const Op1fFrame* now) {
         Click c = clicks[clicks_read & 15u];
         clicks_read = clicks_read + 1u;
         op1f_unmask(was);
-        if (c.slot == where) apply_click(where, c.axis);
+        if (c.slot == where) apply_click(c.axis);
     }
     if (page.scene != (u32)SCENE_PANEL) apply_turns(where);
     else {
@@ -753,8 +809,8 @@ extern "C" void cz_frame(const Op1fFrame* now) {
         }
         Str sn;
         if (page.scene == (u32)SCENE_PANEL) sn.put("PANEL");
-        else if (page.scene == (u32)SCENE_WAVE) { sn.put("WAVE "); sn.num(page.edit_line + 1u); }
-        else if (page.scene == (u32)SCENE_ENV) { sn.put("ENV "); sn.put(page.env_tab ? "DCA" : "DCW"); }
+        else if (page.scene == (u32)SCENE_WAVE) { sn.put("WAVE - LINE "); sn.num(page.edit_line + 1u); }
+        else if (page.scene == (u32)SCENE_ENV) { sn.put("ENV - LINE "); sn.num(page.edit_line + 1u); }   // DCW or DCA: czEnvTab
         else if (page.scene == (u32)SCENE_LINES) sn.put("LINES");
         else sn.put("CHORUS");
         set_text("czSceneName", sn.buf, 0, OP1F_RIGHT);
@@ -763,6 +819,7 @@ extern "C" void cz_frame(const Op1fFrame* now) {
         else if (page.scene == (u32)SCENE_ENV) paint_env();
         else if (page.scene == (u32)SCENE_LINES) paint_lines();
         else paint_chorus();
+        paint_legend(now->shift ? 1 : 0);
     }
     if ((how & (u32)OP1F_SHOWN_OFF) && now->canvas)
         op1f_paint_text(now->canvas, 164, 103, "switched off", OP1F_COLOUR(0xcc, 0x1f, 0x00), 2);

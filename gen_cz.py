@@ -270,7 +270,14 @@ def write_picture():
     S.append(ph("czBrand", 20, 12, 13, INK))
     S.append(ph("czPresetName", 240, 11, 15, PALE))
     S.append(ph("czSceneName", 460, 13, 11, INK))
+    S.append(ph("czKeyShift", 48, 13, 11, RED))                    # "SHIFT" while shift is held
     S.append(f'<path d="M20 34 H460" fill="none" stroke="{FAINT}" stroke-width="1"/>')
+    # legend (always on screen): what each knob turns in this scene, or with shift
+    S.append(f'<path d="M20 201 H460" fill="none" stroke="{FAINT}" stroke-width="1"/>')
+    for k, cc in enumerate((BLUE, OCHRE, GREY, RED)):
+        x0 = 20 + k * 110
+        S.append(f'<circle cx="{x0 + 3}" cy="{210}" r="3" fill="{cc}"/>')
+        S.append(ph(f"czKey{k}", x0 + 10, 206, 8, PALE))
 
     # ---- scene: panel
     P = [f'<g id="czPanel">']
@@ -296,13 +303,13 @@ def write_picture():
         P.append(f'<g id="czRail{i}"><path d="{rect(374 + i * 10, 92, 6, 58)}" fill="{FAINT}"/></g>')
     P.append(f'<g id="czRailCap"><path d="{rect(374, 84, 6, 4)}" fill="{RED}"/></g>')
     P.append(ph("czEnvWord", 374, 40, 9, DIM))
-    P.append(ph("czChWord", 374, 182, 9, DIM))
+    P.append(ph("czChWord", 374, 156, 9, DIM))
     P.append(f'<path d="{rect(374, 168, 76, 7)}" fill="{FAINT}"/>')
     P.append(f'<g id="czChorusBar"><path d="{rect(374, 168, 76, 7)}" fill="{DIM}"/></g>')
     for cx, cy, cc in ((62, 100, BLUE), (182, 100, OCHRE), (302, 166, GREY), (356, 100, RED)):
         P.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="{cc}"/>')
-    P.append(ph("czLine1Info", 20, 198, 9, DIM))
-    P.append(ph("czLine2Info", 460, 198, 9, DIM))
+    P.append(ph("czLine1Info", 20, 184, 9, DIM))
+    P.append(ph("czLine2Info", 460, 184, 9, DIM))
     P.append('</g>')
     S.append("".join(P))
 
@@ -318,9 +325,9 @@ def write_picture():
         W.append(f'<path d="{poly(x + 6, 155, 30, 9, i)}" fill="none" stroke="{INK}" stroke-width="1.3"/>')
         W.append(ph(f"czGlyphName{i}", x + 21, 176, 8, DIM))
     W.append(f'<g id="czGlyphDim"><path d="M{34 + 5 * 54 + 4} 142 L{34 + 5 * 54 + 38} 168 M{34 + 6 * 54 + 4} 142 L{34 + 6 * 54 + 38} 168 M{34 + 7 * 54 + 4} 142 L{34 + 7 * 54 + 38} 168" fill="none" stroke="{RED}" stroke-width="1.2"/></g>')
-    W.append(ph("czFirstName", 20, 193, 9, PALE))
-    W.append(ph("czSecondName", 185, 193, 9, PALE))
-    W.append(ph("czComboText", 458, 193, 9, INK))
+    W.append(ph("czFirstName", 20, 188, 9, PALE))
+    W.append(ph("czSecondName", 185, 188, 9, PALE))
+    W.append(ph("czComboText", 458, 188, 9, INK))
     W.append('</g>')
     S.append("".join(W))
 
@@ -340,8 +347,8 @@ def write_picture():
     # ---- scene: lines
     L = [f'<g id="czLines">']
     for i, lab in enumerate(("SINGLE", "DUAL", "RING", "NOISE")):
-        L.append(ph(f"czMode{i}", 70 + i * 88, 186, 11, DIM))
-    L.append(f'<g id="czModeSel"><path d="{rect(32, 202, 76, 2)}" fill="{GREY}"/></g>')
+        L.append(ph(f"czMode{i}", 70 + i * 88, 176, 11, DIM))
+    L.append(f'<g id="czModeSel"><path d="{rect(32, 191, 76, 2)}" fill="{GREY}"/></g>')
     L.append(ph("czDetuneText", 20, 44, 11, PALE))
     L.append(ph("czMixText", 460, 44, 11, PALE))
     L.append(ph("czLineTag1", 14, 66, 10, WAVE))

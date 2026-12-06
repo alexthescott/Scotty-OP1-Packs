@@ -11,36 +11,51 @@ two of them fitted to a CZ-5000 recording (docs/fitting.md).
 ## What the owner meets
 
 Pick `cz` in the synth slot's engine list (shift + T1, turn to CZ). The
-page is a silkscreen panel in five scenes. Press an encoder to open its
-scene; press the same encoder again to come home.
+page is a silkscreen panel in five scenes. Three rules hold in every
+scene:
+
+- **A press goes to that knob's scene**: blue WAVE, ochre ENV, grey
+  LINES, red CHORUS. Pressing the knob of the scene you are in comes
+  home to the PANEL. A press never edits anything.
+- **A turn edits one of four values; a turn with shift held edits one of
+  four more**, as the unit's own engines do.
+- **The legend at the foot names what each knob turns.** It flips to
+  the shift layer, and the header shows SHIFT, while shift is held.
+  Values that no scene draws elsewhere follow their names.
+
+| Scene | blue | ochre | grey | red |
+|---|---|---|---|---|
+| PANEL | DCW / voice | rate / vib | detune / balance | chorus / level |
+| WAVE | first wave / key follow | second wave / pitch env | bend preview / line | DCW amount / — |
+| ENV | step level / sustain | step / end | step rate / line | env rate / DCW·DCA |
+| LINES | line 1 level / balance | line 2 level / level | detune / — | mode / — |
+| CHORUS | rate / vib rate | depth / vib delay | vib depth / — | mix / type |
+
+(turn / shift-turn)
 
 - PANEL (home): both lines' DCO/DCW/DCA blocks, the live DCW amount in
   each DCW box, signal dots that travel while notes sound, the line-1
-  DCW envelope as a rail of bars, and the chorus bar. Turns are the live
-  macros: blue DCW amount, ochre envelope rate, grey detune, red chorus
-  mix. Shift-turns reach voice (the factory sound, 0..16), vibrato,
-  line balance and level.
-- WAVE (press blue): the line's two waveforms drawn big at the current
-  DCW amount, the eight family glyphs, the first x second readout.
-  Blue/ochre turns step the first/second waveform (the CZ rule is
-  enforced: a resonant first waveform allows no resonant second), grey
-  turn previews the bend, grey press swaps the line being edited.
-- ENV (press ochre): the eight-step envelope full width, its playhead
-  travelling at the real envelope speed and parking on the sustain
-  point. Blue sets the chosen step's level, ochre chooses the step,
-  grey sets its rate (grey press marks sustain/end there), red turn is
-  the global rate, red press tabs between DCW and DCA.
-- LINES (press grey): the two lines drawn as traces — detune drift,
-  ring braid, noise freckle, single ghost — over the mode row
-  (single / dual / ring / noise). Blue and ochre set the line levels,
-  grey the detune, red steps the mode.
-- CHORUS (press red): the left and right wave copies sliding against
-  each other, the gap showing the depth. Blue rate, ochre depth, grey
-  vibrato depth, red turn the mix, red press cycles off / type 1 /
-  type 2.
+  DCW envelope as a rail of bars, and the chorus bar. Turns are the
+  unit's own eight values (voice is the factory sound, 0..16).
+- WAVE: the line's two waveforms drawn big at the current DCW amount,
+  the eight family glyphs, the first x second readout. The CZ rule is
+  enforced: a resonant first waveform allows no resonant second. Shift +
+  grey chooses line 1 or 2; ENV edits the same line.
+- ENV: the eight-step envelope full width, its playhead travelling at
+  the real envelope speed and parking on the sustain point. Shift + blue
+  moves the sustain point (none, 1..8) and shift + ochre the end point;
+  each pushes the other so the sustain never falls after the end. Shift
+  + red switches DCW and DCA.
+- LINES: the two lines drawn as traces — detune drift, ring braid,
+  noise freckle, single ghost — over the mode row (single / dual / ring
+  / noise).
+- CHORUS: the left and right wave copies sliding against each other,
+  the gap showing the depth. Shift + red chooses off / type 1 / type 2.
 
-Edits beyond the macros (waveforms, envelope steps, modes, chorus and
-vibrato settings) live in the slot's RAM edit buffer while the unit
+Shift + a knob press is left to the unit.
+
+Edits beyond the macros (waveforms, line amounts, key follow, pitch
+envelopes, envelope steps, modes, chorus and vibrato settings) live in the slot's RAM edit buffer while the unit
 runs; a saved patch keeps the eight macro values and the voice number,
 and the deep edits return to the factory sound's when the voice changes
 or the unit restarts.
