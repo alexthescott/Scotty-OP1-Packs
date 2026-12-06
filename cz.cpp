@@ -339,11 +339,16 @@ struct CzVoiceState {
 static_assert(sizeof(CzVoiceState) <= (u32)VOICE_BYTES, "the voice's memory is what the ask says");
 
 // The sine table into the voice's memory: in the emulator the table's home in
-// the pack was far slower to read per frame than the voice's memory. Whether
-// that holds on the unit is to be measured there.
+// the pack was far slower to read per frame than the voice's memory. On the
+// unit six copies may cost more in cache than they save: SINE_IN_VOICE picks
+// which table the render reads, for an A/B there (README, "On the unit").
+enum { SINE_IN_VOICE = 1 };
+
 static void copy_sine_table(CzVoiceState* v) {
     for (u32 i = 0; i < 512u; ++i) v->sine[i] = CZ_SINE_PAIR[i];
 }
+
+static inline const u32* sine_table(const CzVoiceState* v) { return SINE_IN_VOICE ? v->sine : CZ_SINE_PAIR; }
 
 // ---------------------------------------------------------------- one block, prepared
 
@@ -590,7 +595,7 @@ static int vibrato_cents(CzVoiceState* v, const CzVoice& def, const int* val) {
     v->vib_age += (u32)FRAMES;
     u32 delay = clamp_u(def.vibDelay, 0, 99) * VIB_DELAY_FRAMES_PER_UNIT;
     u32 fade_q15 = delay == 0u || v->vib_age >= delay ? (u32)Q15_MAX : cz_udiv(v->vib_age << 15, delay);
-    int cents = (sine_here(v->sine, v->vib_phase) * (int)clamp_u(val[P_VIB], 0, 100)) >> 15;
+    int cents = (sine_here(sine_table(v), v->vib_phase) * (int)clamp_u(val[P_VIB], 0, 100)) >> 15;
     return (cents * (int)fade_q15) >> 15;
 }
 
@@ -598,7 +603,7 @@ static int vibrato_cents(CzVoiceState* v, const CzVoice& def, const int* val) {
 static ChorusBlock prep_chorus(CzVoiceState* v, const CzVoice& def, const int* val) {
     u32 type = clamp_u(def.chType, 0, 2);
     v->chorus_lfo += (CZ_VIB_INC[clamp_u(def.chRate, 0, 99)] >> 1) * (u32)FRAMES;
-    int sweep_q8 = (sine_here(v->sine, v->chorus_lfo) * (int)clamp_u(def.chDepth, 0, 99) * 4) >> 7;
+    int sweep_q8 = (sine_here(sine_table(v), v->chorus_lfo) * (int)clamp_u(def.chDepth, 0, 99) * 4) >> 7;
     u32 delay_l = (u32)((int)CHORUS_DELAY_Q8 + sweep_q8);
     u32 delay_r = (u32)((int)CHORUS_DELAY_Q8 + (type == 2u ? -sweep_q8 : sweep_q8 / 2));
     if (delay_l < (u32)CHORUS_DELAY_LEAST_Q8) delay_l = CHORUS_DELAY_LEAST_Q8;
@@ -669,7 +674,7 @@ extern "C" void cz_render(const Op1fVoiceBlock* now) {
     u32 mode = def.mode > (u32)CZ_MODE_NOISE ? (u32)CZ_MODE_DUAL : def.mode;
     u32 lines_heard = mode == (u32)CZ_MODE_DUAL || mode == (u32)CZ_MODE_RING ? 2u : 1u;   // noise hears only line 2's DCA
     for (u32 li = 0; li < lines_heard; ++li) {
-        render_line(run[li], v->sine, prep[li], cz_has_second_wave(def.line[li]), v->wave[li]);
+        render_line(run[li], sine_table(v), prep[li], cz_has_second_wave(def.line[li]), v->wave[li]);
         v->line[li].phase = run[li].phase;
         v->line[li].which_wave = (u8)run[li].which_wave;
         v->line[li].res_cycles = (u8)run[li].res_cycles;
