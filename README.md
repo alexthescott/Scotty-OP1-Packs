@@ -52,15 +52,34 @@ choir, brittle pluck, deep reso, chorus pad — written by the engine into
 user/synth_presets/cz on first boot, each with the full two-line state
 folded into its voice number and macro values.
 
-## Memory
+## Memory and cost
 
-10,240 bytes a voice: the two lines' envelope machines and phase state,
-a copy of the sine table, and one shared chorus delay line read at two
-taps (the two channels always held the same frames, so one line is
-stored). The card declares 40,000 cycles a voice; in the emulator the
-engine measures about 51,000 on average and 54,000 at most per render,
-which the base carries inside its declared-plus-20,000 allowance. That
-is an emulator measurement, not a hardware one.
+The card asks 10,240 bytes a voice and the voice uses 6,992. That covers
+both lines' envelope machines, phase state and cached phase maps, a copy
+of the sine table, one chorus delay line read at two taps, and two
+128-frame scratch rows for the line passes.
+
+The card declares 40,000 cycles a voice, which is the base's ceiling
+(OP1F_ENGINE_CYCLES_MOST). The base switches the engine off until the
+next start if eight renders within one second each cost more than both
+2 x 40,000 and 40,000 + 20,000 (so more than 80,000), or if any single
+render costs more than 120,000. Interrupts taken during a render count
+toward its cost. Six voices at the declared cost would take about
+240,000 of the roughly 580,000 cycles in a block.
+
+The first draft measured about 51,000 cycles on average and 54,000 at
+peak in the emulator, which is over the declared cost. The render has
+since been restructured:
+- one out-of-line loop per waveform kind;
+- separate mix and chorus passes;
+- a sine table stored as value/slope pairs;
+- phase maps cached while the bend holds;
+- no line-2 wave in single and noise modes;
+- level and balance folded into one gain.
+
+It has not yet been measured again in the emulator or on the unit. Set
+`cycles` from the unit's measured peak plus about 11%, rounded up to the
+next thousand, as pluck does, and never above 40,000.
 
 ## Without the pack
 
@@ -80,12 +99,66 @@ pictures assemblies.
 
 ## Testing
 
-Proven in the open-field emulator only (stand-in disk, base v56):
-boot and loader placement, all fifteen sounds written, scripted visits
-to all five scenes with values changed by scripted turns, and audio
-captures of one phrase on glass keys, res reed and hollow pad. On
-glass keys the held note's spectral centroid falls 461 -> 385 -> 375 Hz
-across three seconds as the DCW envelope decays to its sustain; res
-reed parks a formant on the 13th harmonic (about 3.40 kHz, centroid
-3.1-3.8 kHz); chorus on versus off on glass keys measures a stereo
-width of 0.136 against 0.000. Nothing has run on hardware.
+### On the host
+
+Running `make -C test check` renders 315 scripted scenarios through
+cz_render and compares each one's hash against test/goldens.txt:
+- every factory voice at three notes and three envelope rates;
+- every voice through the edit path in each line mode and chorus type.
+
+A structural change must keep every hash. A deliberate numeric change is
+judged with `make -C test raw` and `test/diff_raw.py` against an earlier
+dump before the goldens are re-recorded. Folding the gains moved the
+output by at most 5 steps of 16 bits; the worst SNR was 82.5 dB.
+
+`tools/bfin_probe.sh` compiles both sources with the pack's own flags.
+For each audio-thread function it reports instructions, hardware loops,
+stack frame size and stack loads and stores. It fails loudly if a
+divide, modulo, 64-bit or memcpy helper is called. It is a static
+measure, not a cycle count.
+
+### In the emulator
+
+The first draft was tested in the open-field emulator only (stand-in
+disk, base v56):
+- boot and loader placement;
+- all fifteen sounds written;
+- scripted visits to all five scenes, with values changed by scripted
+  turns;
+- audio captures of one phrase on glass keys, res reed and hollow pad.
+
+Measurements from those captures:
+- On glass keys the held note's spectral centroid falls 461 -> 385 ->
+  375 Hz across three seconds, as the DCW envelope decays to its sustain.
+- Res reed parks a formant on the 13th harmonic (about 3.40 kHz,
+  centroid 3.1-3.8 kHz).
+- Chorus on versus off on glass keys measures a stereo width of 0.136
+  against 0.000.
+
+Repeat these after the changes listed above, and read the engine's
+per-period cycle line.
+
+### On the unit
+
+Nothing has run on hardware yet. For the first run:
+
+1. Install from user/pk and start the unit. The log should show
+   `engine: 'cz' of 'cz' rides dsynth ... 40000 cycles a voice declared,
+   10240 bytes a voice` and the memory line granting the six voice
+   blocks.
+2. Raise the load in steps. After each step, read `engine: 'cz' this
+   period:` for peak, average and overruns:
+   1. one voice in mono play mode, glass keys, one note held for 30 s;
+   2. each of the fifteen sounds;
+   3. six-note chords;
+   4. the worst cases: envelope rate knob at 100, top octave, chorus at
+      100, dual mode with a resonant wave;
+   5. the same again with the tape running, an effect and a sequencer,
+      watching the `aud` load line.
+3. Stop and restart if any period's peak passes 60,000. If the engine
+   is switched off, the log gives the reason.
+4. Visit every scene on synth slots 1 to 8. Load sounds 9 to 15 and
+   check that the header names the sound that was loaded.
+5. Build once with `SINE_IN_VOICE = 0` (cz.cpp) and compare peaks: the
+   voice's own sine copy against the pack's table.
+6. Record the unit-to-emulator cycle ratio here, and set `cycles`.
