@@ -167,7 +167,7 @@ op1f_card_cz_ask_0_sounds:
 op1f_card_cz_ask_0_sound_0:
     .ascii "{\042adsr\042: [64, 12000, 32767, 9000, 4000, 4800, 18432, 23000], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [29490, 16384, 18677, 13107, 0, 2621, 16384, 27852], \042lfo_active\042: false, \042l"
+    .ascii "s\042: [29491, 16384, 18678, 13107, 0, 2622, 16384, 27852], \042lfo_active\042: false, \042l"
     .ascii "fo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042name\042: "
     .ascii "\042glass keys\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042: \042dsy"
     .ascii "nth\042}\012"
@@ -177,7 +177,7 @@ op1f_card_cz_ask_0_sound_0:
 op1f_card_cz_ask_0_sound_1:
     .ascii "{\042adsr\042: [64, 13000, 32767, 7600, 4000, 4800, 18432, 22000], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [27852, 15073, 19333, 16384, 2184, 1966, 17039, 26869], \042lfo_active\042: false,"
+    .ascii "s\042: [27852, 15073, 19333, 16384, 2341, 1967, 17039, 26869], \042lfo_active\042: false,"
     .ascii " \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042name"
     .ascii "\042: \042hollow pad\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042: \042"
     .ascii "dsynth\042}\012"
@@ -187,7 +187,7 @@ op1f_card_cz_ask_0_sound_1:
 op1f_card_cz_ask_0_sound_2:
     .ascii "{\042adsr\042: [64, 12000, 32767, 9800, 4000, 4800, 18432, 23500], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [31129, 17039, 16384, 8192, 4369, 3277, 16384, 27852], \042lfo_active\042: false, "
+    .ascii "s\042: [31129, 17039, 16384, 8192, 4681, 3277, 16384, 27852], \042lfo_active\042: false, "
     .ascii "\042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042name\042"
     .ascii ": \042res reed\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042: \042dsy"
     .ascii "nth\042}\012"
@@ -197,7 +197,7 @@ op1f_card_cz_ask_0_sound_2:
 op1f_card_cz_ask_0_sound_3:
     .ascii "{\042adsr\042: [64, 13000, 32767, 7400, 4000, 4800, 18432, 22000], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [28835, 14417, 19988, 18022, 6553, 2294, 16384, 26869], \042lfo_active\042: false,"
+    .ascii "s\042: [28835, 14418, 19988, 18022, 7022, 2294, 16384, 26869], \042lfo_active\042: false,"
     .ascii " \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042name"
     .ascii "\042: \042warm strings\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042:"
     .ascii " \042dsynth\042}\012"
@@ -207,7 +207,7 @@ op1f_card_cz_ask_0_sound_3:
 op1f_card_cz_ask_0_sound_4:
     .ascii "{\042adsr\042: [64, 11000, 32767, 12500, 4000, 4800, 18432, 24500], \042fx_active\042: false"
     .ascii ", \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042kno"
-    .ascii "bs\042: [30146, 17694, 16384, 0, 8738, 1311, 15073, 28835], \042lfo_active\042: false, \042l"
+    .ascii "bs\042: [30146, 17695, 16384, 0, 9362, 1311, 15073, 28835], \042lfo_active\042: false, \042l"
     .ascii "fo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042name\042: "
     .ascii "\042glass bass\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042: \042dsy"
     .ascii "nth\042}\012"
@@ -217,7 +217,7 @@ op1f_card_cz_ask_0_sound_4:
 op1f_card_cz_ask_0_sound_5:
     .ascii "{\042adsr\042: [64, 12500, 32767, 8400, 4000, 4800, 18432, 21500], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [31129, 15728, 17367, 9830, 10922, 1966, 16384, 26214], \042lfo_active\042: false,"
+    .ascii "s\042: [31129, 15729, 17367, 9831, 11703, 1967, 16384, 26214], \042lfo_active\042: false,"
     .ascii " \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042name"
     .ascii "\042: \042res bell\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042: \042ds"
     .ascii "ynth\042}\012"
@@ -227,7 +227,7 @@ op1f_card_cz_ask_0_sound_5:
 op1f_card_cz_ask_0_sound_6:
     .ascii "{\042adsr\042: [64, 12000, 32767, 9200, 4000, 4800, 18432, 22800], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [28835, 16384, 16384, 11468, 13107, 2621, 16384, 27524], \042lfo_active\042: false"
+    .ascii "s\042: [28835, 16384, 16384, 11469, 14043, 2622, 16384, 27525], \042lfo_active\042: false"
     .ascii ", \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042nam"
     .ascii "e\042: \042noise keys\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042: "
     .ascii "\042dsynth\042}\012"
@@ -237,7 +237,7 @@ op1f_card_cz_ask_0_sound_6:
 op1f_card_cz_ask_0_sound_7:
     .ascii "{\042adsr\042: [64, 12000, 32767, 10200, 4000, 7200, 18432, 23800], \042fx_active\042: false"
     .ascii ", \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042kno"
-    .ascii "bs\042: [29490, 16384, 18022, 9830, 15291, 7864, 16384, 28180], \042lfo_active\042: false"
+    .ascii "bs\042: [29491, 16384, 18022, 9831, 16384, 7865, 16384, 28180], \042lfo_active\042: false"
     .ascii ", \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042nam"
     .ascii "e\042: \042dusty lead\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042: "
     .ascii "\042dsynth\042}\012"
@@ -247,7 +247,7 @@ op1f_card_cz_ask_0_sound_7:
 op1f_card_cz_ask_0_sound_8:
     .ascii "{\042adsr\042: [64, 13500, 32767, 7200, 4000, 4800, 18432, 21200], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [27524, 13762, 20643, 19005, 17476, 2949, 17039, 26214], \042lfo_active\042: false"
+    .ascii "s\042: [27525, 13763, 20644, 19005, 18724, 2950, 17039, 26214], \042lfo_active\042: false"
     .ascii ", \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042nam"
     .ascii "e\042: \042velvet choir\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042"
     .ascii ": \042dsynth\042}\012"
@@ -257,7 +257,7 @@ op1f_card_cz_ask_0_sound_8:
 op1f_card_cz_ask_0_sound_9:
     .ascii "{\042adsr\042: [64, 12000, 32767, 9400, 4000, 4800, 18432, 23000], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [29490, 16384, 16384, 8519, 19660, 1966, 16384, 27852], \042lfo_active\042: false,"
+    .ascii "s\042: [29491, 16384, 16384, 8520, 21065, 1967, 16384, 27852], \042lfo_active\042: false,"
     .ascii " \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042name"
     .ascii "\042: \042hollow square\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042"
     .ascii ": \042dsynth\042}\012"
@@ -267,7 +267,7 @@ op1f_card_cz_ask_0_sound_9:
 op1f_card_cz_ask_0_sound_10:
     .ascii "{\042adsr\042: [64, 12500, 32767, 8200, 4000, 5600, 18432, 22600], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [28180, 15400, 17694, 15073, 21845, 6553, 16384, 27524], \042lfo_active\042: false"
+    .ascii "s\042: [28180, 15401, 17695, 15073, 23405, 6554, 16384, 27525], \042lfo_active\042: false"
     .ascii ", \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042nam"
     .ascii "e\042: \042tape keys\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042: \042"
     .ascii "dsynth\042}\012"
@@ -277,7 +277,7 @@ op1f_card_cz_ask_0_sound_10:
 op1f_card_cz_ask_0_sound_11:
     .ascii "{\042adsr\042: [64, 14000, 32767, 7000, 4000, 4800, 18432, 20500], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [26214, 13107, 21299, 17039, 24029, 2621, 17694, 25558], \042lfo_active\042: false"
+    .ascii "s\042: [26214, 13107, 21299, 17039, 25746, 2622, 17695, 25559], \042lfo_active\042: false"
     .ascii ", \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042nam"
     .ascii "e\042: \042sine choir\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042: "
     .ascii "\042dsynth\042}\012"
@@ -287,7 +287,7 @@ op1f_card_cz_ask_0_sound_11:
 op1f_card_cz_ask_0_sound_12:
     .ascii "{\042adsr\042: [64, 10500, 32767, 13800, 4000, 4800, 18432, 24000], \042fx_active\042: false"
     .ascii ", \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042kno"
-    .ascii "bs\042: [31456, 18350, 16384, 4587, 26214, 1638, 16384, 28180], \042lfo_active\042: false"
+    .ascii "bs\042: [31457, 18350, 16384, 4588, 28086, 1639, 16384, 28180], \042lfo_active\042: false"
     .ascii ", \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042nam"
     .ascii "e\042: \042brittle pluck\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type"
     .ascii "\042: \042dsynth\042}\012"
@@ -297,7 +297,7 @@ op1f_card_cz_ask_0_sound_12:
 op1f_card_cz_ask_0_sound_13:
     .ascii "{\042adsr\042: [64, 12800, 32767, 8000, 4000, 4800, 18432, 22400], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [31784, 14417, 14417, 10485, 28398, 2294, 16384, 26869], \042lfo_active\042: false"
+    .ascii "s\042: [31784, 14418, 14418, 10486, 30427, 2294, 16384, 26869], \042lfo_active\042: false"
     .ascii ", \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042nam"
     .ascii "e\042: \042deep reso\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042: \042"
     .ascii "dsynth\042}\012"
@@ -307,7 +307,7 @@ op1f_card_cz_ask_0_sound_13:
 op1f_card_cz_ask_0_sound_14:
     .ascii "{\042adsr\042: [64, 13200, 32767, 7300, 4000, 4800, 18432, 21800], \042fx_active\042: false,"
     .ascii " \042fx_params\042: [10000, 12000, 8000, 16000, 0, 0, 0, 0], \042fx_type\042: \042delay\042, \042knob"
-    .ascii "s\042: [27852, 14745, 20316, 21299, 30583, 2621, 17039, 26869], \042lfo_active\042: false"
+    .ascii "s\042: [27852, 14746, 20316, 21299, 32767, 2622, 17039, 26869], \042lfo_active\042: false"
     .ascii ", \042lfo_params\042: [9280, 32606, 1296, 9200, 0, 0, 0, 0], \042lfo_type\042: \042value\042, \042nam"
     .ascii "e\042: \042chorus pad\042, \042octave\042: 0, \042op1f_engine\042: \042cz\042, \042synth_version\042: 3, \042type\042: "
     .ascii "\042dsynth\042}\012"
