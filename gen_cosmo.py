@@ -135,16 +135,14 @@ def write_sounds():
         for s in SOUNDS:
             f.write("    {" + ", ".join(str(v) for v in s[1:9]) + "},\n")
         f.write("};\n")
-    # docs/PRESETS.md; the clips in docs/audio are rendered by hand (test/Makefile's render_wav), see the note there
-    rows = ["| sound | bend | sweep | detune | chorus | wave | key | double | vib | fx | idea | audio |",
-            "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    # docs/PRESETS.md
+    rows = ["| sound | bend | sweep | detune | chorus | wave | key | double | vib | fx | idea |",
+            "|---|---|---|---|---|---|---|---|---|---|---|"]
     for s in SOUNDS:
-        slug = s[0].replace(" ", "-")
-        rows.append("| %s | %s | %s | %s | [audio](audio/%s.m4a) |" % (s[0], " | ".join(str(v) for v in s[1:9]), s[13] if s[13] != "off" else "-", s[14], slug))
+        rows.append("| %s | %s | %s | %s |" % (s[0], " | ".join(str(v) for v in s[1:9]), s[13] if s[13] != "off" else "-", s[14]))
     with open(os.path.join(HERE, "docs", "PRESETS.md"), "w") as f:
         f.write("# Cosmo presets\n\nTwenty sounds, written into the unit's sound list under the `cosmo` folder: 80s pop, modern indie, "
-                "basses, leads, pads and plucks. Audio below is the engine's own output rendered on a host (no unit envelope, "
-                "effects or mix), a C3 held then a C4, so it is a hint, not what the unit plays. The `fx` column is the unit's own "
+                "basses, leads, pads and plucks. The `fx` column is the unit's own "
                 "effect, switched on in the sound file (delay or spring); its settings are starting points to tune by ear. "
                 "No sound uses an LFO yet.\n\n" + "\n".join(rows) + "\n")
     print("sounds:", [s[0] for s in SOUNDS])
