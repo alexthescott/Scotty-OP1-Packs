@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cz (not faithful): animated mock</title>
+<style>
+:root{--bg:#0b0e10;--ink:#c3d6dc;--silk:#8fb0ba;--faint:#33565e;--blue:#4c7da8;--ochre:#b0824a;--grey:#a2a4a6;--red:#e52817}
+*{box-sizing:border-box}
+body{margin:0;background:#101518;color:var(--ink);font:15px/1.5 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:22px;margin:36px 0 6px}
+p{color:var(--silk);max-width:70ch;margin:0 0 12px}
+.screen{background:var(--bg);border:1px solid #1c2a2f;border-radius:10px;padding:10px}
+.screen svg{display:block;width:100%;height:auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button,select{font:600 15px "Barlow Semi Condensed",sans-serif;background:#161d21;color:var(--ink);border:1px solid var(--faint);border-radius:6px;height:40px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--red);color:#fff;box-shadow:inset 0 0 0 1px var(--red)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.k{background:#12181b;border:1px solid #1c2a2f;border-radius:8px;padding:8px 10px}
+.k label{display:flex;justify-content:space-between;font-weight:600;font-size:14px;color:var(--silk)}
+.k label b{color:var(--ink)} .k label span{font-weight:500}
+.k input{width:100%;height:32px;margin:0}
+.k.dim{opacity:.38}
+.k small{color:var(--faint)}
+@media(max-width:720px){.knobs{grid-template-columns:repeat(2,1fr)}}
+.legend{font-size:13px;color:var(--silk)}
+</style></head><body><main>
+<h1>cz (not faithful): animated mock</h1>
+<p>Pictures only; no sound yet. The note plays on a loop; the lower panel shows the harmonics of the bent wave live (outlines: the ceiling set by BEND; filled bars: what the note has right now). The unit's ADSR is not drawn; the bars close as the note decays when SWEEP is up. Bend ribbon adds a thin trace of the bend over the note. Move the knobs, pick a sound, hold Shift (or press the button) for the second layer.</p>
+
+<div class="screen"><svg id="scr" viewBox="0 0 480 220" role="img" aria-label="Mock of the cz page"></svg></div>
+<div class="bar">
+  <select id="preset" aria-label="Sound"></select>
+  <button id="shift" aria-pressed="false">Shift layer</button>
+  <button id="loop" aria-pressed="true">Note loop</button>
+  <button id="rib" aria-pressed="false">Bend ribbon</button>
+  <span class="legend">Keyboard: hold <b>Shift</b> for the shift layer.</span>
+</div>
+<div class="knobs" id="knobs"></div>
+
+<h2>Before and after: one ADSR</h2>
+<p>Left: the replica's three envelopes, the unit's ADSR plus its own eight-step DCA and DCW. Right: the unit's ADSR alone, with DCW borrowing its shape at four SWEEP settings.</p>
+<div class="screen"><svg id="rel" viewBox="0 0 1040 380" role="img" aria-label="Before and after envelopes"></svg></div>
+</main>
+<script>
+"use strict";
+const C={bg:"#0B0E10",silk:"#8FB0BA",lcd:"#C3D6DC",faint:"#33565E",box:"#54707A",blue:"#4C7DA8",ochre:"#B0824A",grey:"#A2A4A6",red:"#E52817",teal:"#6FA39A"};
+const NAMES=["BEND","WAVE","SWEEP","KEY","DETUNE","DOUBLE","CHORUS","VIB"];   // value index order
+const TURN=[0,2,4,6], SHIFTV=[1,3,5,7], COLS=[C.blue,C.ochre,C.grey,C.red];
+const AW={instant:.01,short:.08,med:.3,long:.8}, DW={short:.25,med:.55,long:1.2}, SW={zero:0,low:.25,mid:.55,high:.85}, RW={short:.15,med:.4,long:1.0};
+// name, BEND WAVE SWEEP KEY DETUNE DOUBLE CHORUS VIB, A D S R
+const P=[
+["glass keys",[70,0,78,55,57,60,40,10],"short","med","mid","med"],
+["hollow pad",[55,12,40,50,58,70,55,8],"long","long","high","long"],
+["res reed",[90,62,70,40,50,20,25,12],"short","med","high","short"],
+["warm strings",[50,0,45,45,62,80,60,10],"med","long","high","long"],
+["glass bass",[75,37,85,20,50,0,0,0],"instant","short","low","short"],
+["res bell",[95,75,82,55,56,40,30,6],"instant","long","zero","long"],
+["hollow square",[60,12,55,50,54,50,26,6],"short","short","high","short"],
+["dusty lead",[66,50,65,45,55,50,30,28],"short","med","high","med"],
+["velvet choir",[46,37,35,50,63,75,58,10],"long","long","high","long"],
+["brittle pluck",[85,0,90,60,50,30,12,0],"instant","short","zero","short"],
+["deep reso",[88,87,60,30,50,25,20,8],"short","long","mid","med"],
+["chorus pad",[52,0,50,50,68,90,85,12],"long","long","high","long"],
+["tape keys",[48,25,66,50,54,50,46,20],"short","med","mid","med"],
+["sine choir",[26,37,30,55,65,75,52,8],"long","long","high","long"],
+["swell brass",[80,50,25,45,52,40,22,18],"med","short","high","med"]];
+let cur=0, v=P[0][1].slice(), env={}, shift=false, loop=true, t0=performance.now(), manual=null;
+const GATE=1.6;
+function loadPreset(i){cur=i;v=P[i][1].slice();const p=P[i];env={A:AW[p[2]],D:DW[p[3]],S:SW[p[4]],R:RW[p[5]]};syncKnobs();}
+function pre(t){const e=env;return t<e.A?t/e.A:t<e.A+e.D?1-(1-e.S)*(t-e.A)/e.D:e.S}
+function lvl(t){return t<GATE?pre(t):pre(GATE)*Math.max(0,1-(t-GATE)/env.R)}
+function cycleLen(){return GATE+env.R+0.5}
+// DCW as a fraction of BEND at time t (SWEEP 50 = none)
+function dcwFrac(t,sweep){const s=(sweep-50)/50,a=Math.abs(s);
+  if(s>=0)return (1-a)+a*lvl(t);
+  const tt=Math.min(t,GATE);return (1-a)+a*(1-Math.exp(-tt*3));}
+/* ------- phase maps (display approximations of the real ones) ------- */
+const lerp=(a,b,t)=>a+(b-a)*t, cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const WNAME=["SAW","SQR","PULSE","DBL","S-P","RES1","RES2","RES3"];
+function phiSaw(x,d){const a=.5-.47*d;return x<a?x*.5/a:.5+(x-a)*.5/(1-a)}
+function phiSqr(x,d){const h=.5*(1-.94*d);return x<.5?.5*Math.min(x/h,1):.5+.5*Math.min((x-.5)/h,1)}
+function phiPulse(x,d){return Math.min(x/(1-.85*d),1)}
+function phiDbl(x,d){return lerp(x,(2*x)%1,d)}
+function phiSP(x,d){return x<.5?.5*phiSaw(2*x,d):.5+.5*phiPulse(2*x-1,d)}
+const PHI=[phiSaw,phiSqr,phiPulse,phiDbl,phiSP];
+const RESN=[5,8,11], RESW=[x=>1-x,x=>1-Math.abs(2*x-1),x=>Math.min(1,x/.2,(1-x)/.2*1.0+.0)];
+function waveVal(k,x,d){x=((x%1)+1)%1;if(k<5)return Math.cos(2*Math.PI*PHI[k](x,d));
+  const n=1+d*RESN[k-5];return RESW[k-5](x)*Math.cos(2*Math.PI*n*x)}
+function morphVal(pos,x,d){const i=Math.floor(pos)%8,j=(i+1)%8,f=pos-Math.floor(pos);return lerp(waveVal(i,x,d),waveVal(j,x,d),f)}
+function mapPhi(k,x,d){return k<5?PHI[k](x,d):(1+d*RESN[k-5])*x}
+function spec(pos,d){const N=128,H=20,out=[];const w=[];for(let i=0;i<N;i++)w.push(morphVal(pos,i/N,d));
+  for(let k=1;k<=H;k++){let re=0,im=0;for(let i=0;i<N;i++){const a=2*Math.PI*k*i/N;re+=w[i]*Math.cos(a);im+=w[i]*Math.sin(a);}
+    out.push(re*re+im*im);}
+  const m=Math.sqrt(out[0])*2/N||1; // fundamental of a pure cosine = 1
+  return out.map(p=>cl((20*Math.log10(Math.max(Math.sqrt(p)*2/N,1e-5))+60)/60,0,1));}
+let ribbon=false;
+/* ------- svg helpers ------- */
+const F='font-family="Barlow Semi Condensed,Arial Narrow,sans-serif"';
+const Pth=(d,s,w=1,x="",f="none")=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" ${x}/>`;
+const Tx=(x,y,s,t,f=C.lcd,a="start",w=600)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="${a}" font-weight="${w}" ${F}>${t}</text>`;
+const Rc=(x,y,w,h,s=C.box,sw=1.3)=>Pth(`M${x} ${y}H${x+w}V${y+h}H${x}z`,s,sw);
+const poly=a=>"M"+a.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
+function frame(){
+  const T=((performance.now()-t0)/1000)%cycleLen();
+  const t=manual!==null?manual:T, L=lvl(t), pos=v[1]/100*8, bend=v[0]/100;
+  const dcw=cl(bend*dcwFrac(t,v[2]),0,1), pitch=0; 
+  const o=[`<rect width="480" height="220" fill="${C.bg}"/>`];
+  o.push(Tx(20,24,13,"CZ",C.silk,"start",700),Tx(41,24,9,"PHASE DIST.",C.faint),Tx(240,24,13,P[cur][0].toUpperCase(),C.lcd,"middle"));
+  if(shift)o.push(Tx(460,24,10,"SHIFT",C.red,"end",700));
+  o.push(Pth("M20 34H460",C.faint),Pth("M20 190H460",C.faint));
+  /* left pane */
+  const px=20,py=42,pw=150,ph=142;o.push(Rc(px,py,pw,ph));
+  if(!shift){
+    o.push(Tx(px+6,py+12,9,"PHASE",C.silk),Pth(`M${px} ${py+ph}L${px+pw} ${py}`,C.faint,1,'stroke-dasharray="3 3"'));
+    const k=Math.round(pos)%8, a=[];let segs=[];let seg=[];
+    for(let i=0;i<=120;i++){const x=i/120;let y=mapPhi(k,x,dcw);let w=Math.floor(y-1e-9);if(k>=5&&y>1){y=y%1;} seg.push([px+pw*x,py+ph-ph*cl(y,0,1)]);
+      if(k>=5&&i<120){const y2=mapPhi(k,(i+1)/120,dcw);if(Math.floor(y2-1e-9)!==Math.floor(mapPhi(k,x,dcw)-1e-9)){segs.push(seg);seg=[]}}}
+    segs.push(seg);segs.forEach(s=>s.length>1&&o.push(Pth(poly(s),C.blue,2.2)));
+    o.push(Tx(px+pw-6,py+ph-6,9,"d="+Math.round(dcw*100),C.blue,"end"));
+  }else{
+    o.push(Tx(px+6,py+12,9,"WAVE RING",C.silk));
+    const cx=px+pw/2,cy=py+ph/2+6,r=52;
+    o.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.faint}" stroke-dasharray="2 4"/>`);
+    for(let i=0;i<8;i++){const a=-Math.PI/2+2*Math.PI*i/8,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);
+      const nr=Math.abs(((pos-i+4)%8+8)%8-4);const on=nr<1.5;
+      o.push(`<circle cx="${x}" cy="${y}" r="${nr<.5?10:7}" fill="${C.bg}" stroke="${on?C.blue:C.faint}" stroke-width="1.5"/>`,Tx(x,y+2.8,nr<.5?7.5:6.5,WNAME[i],on?C.lcd:C.silk,"middle"));}
+    const a=-Math.PI/2+2*Math.PI*pos/8;o.push(`<circle cx="${cx+r*Math.cos(a)}" cy="${cy+r*Math.sin(a)}" r="3.4" fill="${C.red}"/>`,Tx(cx,cy+3,9,"morph",C.silk,"middle"));
+  }
+  /* wave pane */
+  const wx=180,wy=42,ww=280,wh=70;o.push(Rc(wx,wy,ww,wh),Tx(wx+6,wy+12,9,shift?"LINE 1 solid · LINE 2 dashed":"WAVE",C.silk));
+  const mid=wy+wh/2,scroll=(performance.now()/1000)*0.35;
+  o.push(Pth(`M${wx} ${mid}H${wx+ww}`,C.faint));
+  const ghost=[],w1=[],w2=[],ch=[];const det=(v[4]-50)/50, dbl=v[5]/100, cho=v[6]/100;
+  for(let i=0;i<=200;i++){const x=i/100+scroll, X=wx+ww*i/200;
+    ghost.push([X,mid-wh*.4*Math.cos(2*Math.PI*x)*Math.max(L,.12)]);
+    w1.push([X,mid-wh*.4*L*morphVal(pos,x,dcw)]);
+    w2.push([X,mid-wh*.4*L*dbl*morphVal(pos,x+det*.08*scroll*6+det*.05,dcw)]);
+    ch.push([X,mid-wh*.4*L*morphVal(pos,x+cho*.06*Math.sin(performance.now()/700),dcw)]);}
+  o.push(Pth(poly(ghost),C.faint,1));
+  if(cho>.02&&!shift)o.push(Pth(poly(ch),C.silk,1,`opacity="${.25+cho*.5}"`));
+  o.push(Pth(poly(w1),C.lcd,1.8));
+  if(dbl>.02)o.push(Pth(poly(w2),C.silk,1.2,'stroke-dasharray="4 3"'));
+  /* lower pane */
+  const ex=180,ey=118,ew=280,eh=66;o.push(Rc(ex,ey,ew,eh));
+  if(!shift){
+    o.push(Tx(ex+6,ey+12,9,"HARMONICS",C.silk),Tx(ex+ew-6,ey+12,9,"d="+Math.round(dcw*100)+"  of  ceiling "+v[0],C.blue,"end"));
+    const NH=20,rib=ribbon?14:0,base=ey+eh-6-rib-(ribbon?4:0),hg=eh-24-rib-(ribbon?4:0),bw=(ew-16)/NH;
+    const cur_=spec(pos,dcw),ceil_=spec(pos,bend);
+    for(let k=0;k<NH;k++){const x=ex+8+k*bw,h=hg*cur_[k],hc=hg*ceil_[k];
+      o.push(`<rect x="${x+1}" y="${base-hc}" width="${bw-2}" height="${hc}" fill="none" stroke="${C.faint}" stroke-width="1"/>`,
+             `<rect x="${x+1}" y="${base-h}" width="${bw-2}" height="${h}" fill="${C.blue}"/>`);}
+    o.push(Pth(`M${ex+8} ${base}H${ex+ew-8}`,C.box,1));
+    if(ribbon){const ry=ey+eh-6,rh=rib,N=140,X=i=>ex+8+(ew-16)*i/N,Td=cycleLen(),r=[];
+      for(let i=0;i<=N;i++)r.push([X(i),ry-rh*cl(dcwFrac(Td*i/N,v[2]),0,1)]);
+      o.push(Pth(poly(r),C.blue,1.4),Pth(`M${ex+8+(ew-16)*t/Td} ${ry-rh}V${ry}`,C.red,1));}
+  }else{
+    o.push(Tx(ex+6,ey+12,9,"KEY · DOUBLE · VIB",C.silk));
+    const kx=ex+10,kw=120;o.push(Tx(kx,ey+26,8,"KEY: dull low → bright high",C.silk),Pth(`M${kx} ${ey+58}H${kx+kw}`,C.faint),Pth(`M${kx} ${ey+58}L${kx+kw} ${ey+58-v[3]/100*30-8}`,C.ochre,2));
+    const bx=ex+160;o.push(Tx(bx,ey+26,8,"DOUBLE (line 2 level)",C.silk));
+    for(const [yy,val,col,lab] of [[ey+34,v[5],C.grey,""],[ey+54,v[7],C.red,"VIB depth "+v[7]]]){
+      if(lab)o.push(Tx(bx,yy-3,8,lab,C.silk));
+      o.push(`<rect x="${bx}" y="${yy}" width="100" height="6" fill="${C.faint}"/><rect x="${bx}" y="${yy}" width="${val}" height="6" fill="${col}"/>`);}
+  }
+  /* foot */
+  for(let i=0;i<4;i++){const x=20+i*110,ti=TURN[i],si=SHIFTV[i],on=shift?si:ti,off=shift?ti:si;
+    o.push(`<circle cx="${x+3}" cy="201" r="3" fill="${COLS[i]}"/>`,Tx(x+10,205,11,NAMES[on],C.lcd,"start",700),Tx(x+10,216,8.5,(shift?"turn: ":"shift: ")+NAMES[off],C.silk),Tx(x+100,205,11,v[on],COLS[i],"end",700));}
+  document.getElementById("scr").innerHTML=o.join("");
+  drawRel(T);
+  requestAnimationFrame(frame);
+}
+/* ------- before / after ------- */
+function drawRel(T){
+  const o=[`<rect width="1040" height="380" fill="${C.bg}"/>`];
+  const Td=cycleLen(),ph=T/Td;
+  const adsr=(x0,y0,w,h)=>{const a=[];for(let i=0;i<=120;i++)a.push([x0+w*i/120,y0-h*lvl(Td*i/120)]);return a};
+  o.push(Tx(30,30,16,"BEFORE: cz 5000 replica",C.lcd,"start",700),Tx(540,30,16,"AFTER: one ADSR, DCW rides it",C.lcd,"start",700));
+  // before
+  const bx=30,bw=420;
+  o.push(Pth(poly(adsr(bx,170,bw,110)),C.grey,2),Tx(bx,192,11,"the unit's ADSR (amp, applied after the engine)",C.grey));
+  const dca=[],dcw=[];
+  const pts=[[0,0],[.03,1],[.18,.8],[.35,.55],[.6,.25],[.72,.25],[.9,0]],pts2=[[0,0],[.04,1],[.15,.6],[.3,.4],[.5,.26],[.72,.26],[.9,0]];
+  pts.forEach(p=>dca.push([bx+bw*p[0],170-110*p[1]]));pts2.forEach(p=>dcw.push([bx+bw*p[0],330-90*p[1]]));
+  o.push(Pth(poly(dca),C.red,1.6,'stroke-dasharray="5 3"'),Tx(bx,208,11,"engine DCA, 8 steps → a second amp envelope on top",C.red));
+  o.push(Pth(poly(dcw),C.blue,2),Tx(bx,250,11,"engine DCW, 8 steps × 2 lines → 32 points to edit",C.blue));
+  o.push(Pth(`M${bx+bw*ph} 60V340`,C.red,1,'opacity=".6"'));
+  // after
+  const ax=540,aw=380;
+  o.push(Pth(poly(adsr(ax,170,aw,110)),C.grey,2),Tx(ax,192,11,"the unit's ADSR: amp, as for every engine",C.grey));
+  o.push(Tx(ax,226,11,"BEND = ceiling. SWEEP = how much of the ADSR shape DCW borrows:",C.silk));
+  [[100,C.blue],[75,C.blue],[50,C.ochre],[0,C.teal]].forEach(([sw,col],k)=>{
+    const yy=240+k*30,a=[];for(let i=0;i<=120;i++)a.push([ax+aw*i/120,yy+22-20*cl(dcwFrac(Td*i/120,sw),0,1)]);
+    o.push(Pth(poly(a),col,1.8),Tx(ax+aw+10,yy+16,10,"SWEEP "+sw,col));});
+  o.push(Pth(`M${ax+aw*ph} 60V360`,C.red,1,'opacity=".6"'));
+  document.getElementById("rel").innerHTML=o.join("");
+}
+/* ------- controls ------- */
+const kn=document.getElementById("knobs"), sel=document.getElementById("preset");
+P.forEach((p,i)=>sel.add(new Option((i+1)+". "+p[0],i)));
+const rows=[];
+for(let i=0;i<4;i++){const d=document.createElement("div");d.className="k";d.style.borderTop="3px solid "+COLS[i];
+  d.innerHTML=[TURN[i],SHIFTV[i]].map(n=>`<div class="row" data-n="${n}"><label for="s${n}"><b>${NAMES[n]}</b><span id="o${n}"></span></label><input id="s${n}" type="range" min="0" max="100" style="accent-color:${COLS[i]}"></div>`).join("");
+  kn.appendChild(d);}
+for(let n=0;n<8;n++)document.getElementById("s"+n).oninput=e=>{v[n]=+e.target.value;syncKnobs()};
+function syncKnobs(){for(let n=0;n<8;n++){document.getElementById("s"+n).value=v[n];document.getElementById("o"+n).textContent=v[n];
+  document.querySelector(`.row[data-n="${n}"]`).style.opacity=(SHIFTV.includes(n)===shift)?1:.45;}sel.value=cur;}
+sel.onchange=()=>loadPreset(+sel.value);
+const sb=document.getElementById("shift");
+function setShift(s){shift=s;sb.setAttribute("aria-pressed",s);syncKnobs();}
+sb.onclick=()=>setShift(!shift);
+addEventListener("keydown",e=>{if(e.key==="Shift")setShift(true)});addEventListener("keyup",e=>{if(e.key==="Shift")setShift(false)});
+document.getElementById("loop").onclick=e=>{loop=!loop;e.target.setAttribute("aria-pressed",loop);if(!loop)manual=0.3;else{manual=null;t0=performance.now()}};
+document.getElementById("rib").onclick=e=>{ribbon=!ribbon;e.target.setAttribute("aria-pressed",ribbon)};
+loadPreset(0);requestAnimationFrame(frame);
+</script></body></html>

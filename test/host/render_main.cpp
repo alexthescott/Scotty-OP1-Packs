@@ -1,18 +1,22 @@
-// Characterization harness for cz_render: plays scripted notes through every factory
-// voice, with the line modes and chorus types forced through the edit path, and prints
-// one FNV-1a hash per scenario. Structural refactors must leave every hash unchanged;
-// numeric changes are judged with --raw DIR (the samples, for listening and diffing).
+// Characterization harness for cosmo_render: plays scripted notes through every factory sound, at three notes, with
+// page two's settings at neutral and pushed, a wave sweep through the ring, and every render over the cost guard,
+// and prints one FNV-1a hash per scenario with the sample peak and the share of frames that clip. Structural
+// refactors must leave every hash unchanged; numeric changes are judged with --raw DIR (the samples, for listening
+// and diffing) and test/diff_raw.py.
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "build_r6e_card.h"
-#include "cz.h"
+#include "cosmo.h"
+#include "sounds.inc"
+static const int NSOUNDS = (int)(sizeof SOUND_NAME / sizeof SOUND_NAME[0]);
 
-extern "C" void cz_render(const Op1fVoiceBlock* now);
-extern "C" void cz_reset(unsigned slot, unsigned voice, void* state);
-extern "C" const Op1fCard op1f_card_cz = { 0 };
-extern u32 cz_host_render_cycles;          // what the render guard sees a render cost (cz.cpp)
+extern "C" void cosmo_render(const Op1fVoiceBlock* now);
+extern "C" void cosmo_reset(unsigned slot, unsigned voice, void* state);
+extern "C" const Op1fCard op1f_card_cosmo = { 0 };
+extern u32 cosmo_host_render_cycles;       // what the render guard sees a render cost (cosmo.cpp)
 
-enum { FRAMES = 128, ON_BLOCKS = 240, OFF_BLOCKS = 160, STATE_BYTES = 10240 };
+enum { FRAMES = 128, ON_BLOCKS = 240, OFF_BLOCKS = 160, STATE_BYTES = 7680 };
 
 static unsigned long long fnv(unsigned long long h, const int* p, unsigned n) {
     const unsigned char* b = (const unsigned char*)p;
@@ -32,78 +36,86 @@ static unsigned note_step(int note) {
     return (unsigned)(s + 0.5);
 }
 
-struct Scenario { char name[64]; unsigned slot; int values[8]; int note; int force_mode; int force_chorus; unsigned cost; };
+struct Scenario { char name[64]; unsigned slot; int values[8]; int note; int velocity; int pushed; unsigned cost; };
 
-static unsigned long long play(const Scenario& sc, FILE* raw) {
+struct Result { unsigned long long hash; int peak; int clipped; };
+
+static Result play(const Scenario& sc, FILE* raw) {
     static unsigned char state[STATE_BYTES] __attribute__((aligned(32)));
     static int out[FRAMES * 2];
-    if (sc.force_mode >= 0 || sc.force_chorus >= 0) {
-        CzVoice v = CZ_FACTORY[sc.values[P_VOICE]];
-        if (sc.force_mode >= 0) v.mode = (u8)sc.force_mode;
-        if (sc.force_chorus >= 0) v.chType = (u8)sc.force_chorus;
-        cz_publish(sc.slot, &v);
+    CosExtra x = COS_EXTRA_NEUTRAL;
+    if (sc.pushed) {                                        // page two away from neutral, in every setting
+        const unsigned char far[X_COUNT] = { 90, 60, 20, 100, 90, 80, 80, 80 };
+        for (int i = 0; i < X_COUNT; ++i) x.v[i] = far[i];
     }
-    cz_reset(sc.slot, 0, state);
+    cosmo_extra_publish(sc.slot, &x);
+    cosmo_reset(sc.slot, 0, state);
     Op1fVoiceBlock b;
     memset(&b, 0, sizeof b);
     b.bytes = 52; b.slot = sc.slot; b.voice = 0; b.frames = FRAMES; b.rate = 88200;
-    b.out = out; b.values = sc.values; b.step = note_step(sc.note); b.velocity = 100 << 24; b.state = state;
-    unsigned long long h = 14695981039346656037ull;
-    cz_host_render_cycles = sc.cost;
+    b.out = out; b.values = sc.values; b.step = note_step(sc.note); b.velocity = sc.velocity << 24; b.state = state;
+    Result r = { 14695981039346656037ull, 0, 0 };
+    cosmo_host_render_cycles = sc.cost;
     for (int k = 0; k < ON_BLOCKS + OFF_BLOCKS; ++k) {
         b.events = k == 0 ? (unsigned)(OP1F_VOICE_FRESH | OP1F_VOICE_BEGINS) : k == ON_BLOCKS ? (unsigned)OP1F_VOICE_ENDS : 0u;
-        cz_render(&b);
-        h = fnv(h, out, FRAMES * 2);
+        cosmo_render(&b);
+        r.hash = fnv(r.hash, out, FRAMES * 2);
+        for (int i = 0; i < FRAMES * 2; ++i) {
+            int s = out[i] >> 16, a = s < 0 ? -s : s;
+            if (a > r.peak) r.peak = a;
+            if (a >= 32767) ++r.clipped;
+        }
         if (raw) fwrite(out, 4, FRAMES * 2, raw);
     }
-    return h;
+    return r;
 }
 
 int main(int argc, char** argv) {
     const char* raw_dir = argc > 2 && !strcmp(argv[1], "--raw") ? argv[2] : 0;
     static const int NOTES[3] = { 36, 60, 96 };
-    static const int RATES[3] = { 0, 50, 100 };
     Scenario sc;
-    int count = 0;
+    int count = 0, worst_peak = 0;
     unsigned long long all = 14695981039346656037ull;
-    for (int pass = 0; pass < 4; ++pass)                   // pass 3: the voices added after the first fifteen
-    for (int p = pass == 3 ? 15 : 0; p < (pass == 3 ? (int)CZ_VOICE_COUNT : 15); ++p)
-    for (int a = 0; a < (pass == 0 || pass == 3 ? 9 : pass == 1 ? 12 : 1); ++a) {
-        memset(&sc, 0, sizeof sc);
-        int base[8] = { 62, 50, 57, 40, p, 10, 50, 80 };
-        memcpy(sc.values, base, sizeof base);
-        sc.force_mode = -1; sc.force_chorus = -1; sc.note = 60;
-        if (pass == 0 || pass == 3) {                      // the factory voice as it is: notes x envelope rates
-            sc.slot = 7;                                   // slot 7 is never published: CZ_FACTORY by the knob
-            sc.note = NOTES[a % 3];
-            sc.values[P_RATE] = RATES[a / 3];
-            sc.values[P_CHORUS] = 100;
-            sc.values[P_VIB] = a == 4 ? 100 : 10;
-            snprintf(sc.name, sizeof sc.name, "factory p%02d note%d rate%d", p, sc.note, sc.values[P_RATE]);
-        } else if (pass == 2) {                            // every render over the guard: the economy way throughout
-            sc.slot = 7;
-            sc.values[P_CHORUS] = 100;
-            sc.cost = 100000;
-            snprintf(sc.name, sizeof sc.name, "economy p%02d", p);
-        } else {                                           // through the edit path: modes x chorus types
-            sc.slot = (unsigned)(a % 7);
-            sc.force_mode = a % 4;
-            sc.force_chorus = a / 4;
-            sc.values[P_DCW] = 100;
-            sc.values[P_DETUNE] = 70;
-            snprintf(sc.name, sizeof sc.name, "edited  p%02d mode%d chorus%d", p, sc.force_mode, sc.force_chorus);
+    for (int pass = 0; pass < 4; ++pass) {
+        int n_sc = pass == 0 ? NSOUNDS * 6 : pass == 1 ? 17 : pass == 2 ? NSOUNDS : 3;
+        for (int a = 0; a < n_sc; ++a) {
+            memset(&sc, 0, sizeof sc);
+            sc.slot = 7; sc.note = 60; sc.velocity = 100;
+            if (pass == 0) {                                // each sound: three notes, page two neutral and pushed
+                int p = a / 6;
+                memcpy(sc.values, SOUND_VALUES[p], sizeof sc.values);
+                sc.note = NOTES[(a % 6) % 3];
+                sc.pushed = (a % 6) / 3;
+                snprintf(sc.name, sizeof sc.name, "sound %-13s note%d %s", SOUND_NAME[p], sc.note, sc.pushed ? "pushed" : "neutral");
+            } else if (pass == 1) {                         // the ring swept: WAVE every 6 values, the first sound's others
+                memcpy(sc.values, SOUND_VALUES[0], sizeof sc.values);
+                sc.values[P_WAVE] = a * 6 + (a == 16 ? 4 : 0);
+                sc.values[P_BEND] = 100;
+                snprintf(sc.name, sizeof sc.name, "ring wave%d", sc.values[P_WAVE]);
+            } else if (pass == 2) {                         // every render over the guard: the economy way throughout
+                memcpy(sc.values, SOUND_VALUES[a], sizeof sc.values);
+                sc.values[P_CHORUS] = 100;
+                sc.cost = 100000;
+                snprintf(sc.name, sizeof sc.name, "economy %s", SOUND_NAME[a]);
+            } else {                                        // the extremes: everything up, everything down, velocity low
+                for (int i = 0; i < 8; ++i) sc.values[i] = a == 0 ? 100 : a == 1 ? 0 : 50;
+                sc.velocity = a == 2 ? 1 : 127;
+                sc.pushed = a != 1;
+                snprintf(sc.name, sizeof sc.name, "extreme %d", a);
+            }
+            FILE* raw = 0;
+            if (raw_dir) {
+                char path[512];
+                snprintf(path, sizeof path, "%s/%03d.raw", raw_dir, count);
+                raw = fopen(path, "wb");
+            }
+            Result r = play(sc, raw);
+            if (raw) fclose(raw);
+            if (r.peak > worst_peak) worst_peak = r.peak;
+            printf("%03d %016llx peak %5d clip %4d %s\n", count++, r.hash, r.peak, r.clipped, sc.name);
+            all = fnv(all, (const int*)&r.hash, 2);
         }
-        FILE* raw = 0;
-        if (raw_dir) {
-            char path[512];
-            snprintf(path, sizeof path, "%s/%03d.raw", raw_dir, count);
-            raw = fopen(path, "wb");
-        }
-        unsigned long long h = play(sc, raw);
-        if (raw) fclose(raw);
-        printf("%03d %016llx %s\n", count++, h, sc.name);
-        all = fnv(all, (const int*)&h, 2);
     }
-    printf("all %016llx\n", all);
+    printf("all %016llx (worst peak %d)\n", all, worst_peak);
     return 0;
 }

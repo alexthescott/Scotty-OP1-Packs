@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cz (not faithful): cz two pages</title>
+<style>
+:root{--ink:#e8eef0;--silk:#8fb0ba;--faint:#33565e}
+*{box-sizing:border-box}
+body{margin:0;background:#101518;color:var(--ink);font:15px/1.5 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:0 0 4px}p{color:var(--silk);margin:0 0 12px;max-width:70ch}
+.grid{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:1/-1}}
+.card h2{font-size:18px;margin:0 0 6px;color:var(--silk);font-weight:600}
+.screen{background:#0b0e10;border:1px solid #1c2a2f;border-radius:10px;padding:8px}
+.screen svg{display:block;width:100%;height:auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+button,select{font:600 15px "Barlow Semi Condensed",sans-serif;background:#161d21;color:var(--ink);border:1px solid var(--faint);border-radius:6px;height:40px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:#e52817;color:#fff;box-shadow:inset 0 0 0 1px #e52817}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.k{background:#12181b;border:1px solid #1c2a2f;border-radius:8px;padding:6px 10px}
+.k label{display:flex;justify-content:space-between;font-weight:600;font-size:13px;color:var(--silk)}
+.k input{width:100%;height:28px;margin:0}
+@media(max-width:720px){.knobs{grid-template-columns:repeat(2,1fr)}}
+.g2{display:grid;gap:14px;grid-template-columns:1fr}@media(min-width:900px){.g2{grid-template-columns:1fr 1fr}}.cap{font-weight:600;color:var(--silk);font-size:14px;margin:0 0 4px}</style></head><body><main>
+<h1>cz: two pages</h1>
+<p>Press any encoder to flip between the pages. Top row, page 1 (the eight saved values); bottom row, page 2 (a press away). Left column is the turn layer, right is shift. Page 2's values are session-only, so they start neutral: touch a slider and its corner word lights up.</p>
+<div class="g2">
+<div class="card"><div class="cap">PAGE 1 · turn</div><div class="screen"><svg id="s00" viewBox="0 0 480 220"></svg></div></div>
+<div class="card"><div class="cap">PAGE 1 · shift</div><div class="screen"><svg id="s01" viewBox="0 0 480 220"></svg></div></div>
+<div class="card"><div class="cap">PAGE 2 · turn</div><div class="screen"><svg id="s10" viewBox="0 0 480 220"></svg></div></div>
+<div class="card"><div class="cap">PAGE 2 · shift</div><div class="screen"><svg id="s11" viewBox="0 0 480 220"></svg></div></div>
+</div>
+<div class="bar"><select id="preset" aria-label="Sound"></select><button id="pgb" aria-pressed="false">Show page 2 knobs</button></div>
+<div class="knobs" id="knobs"></div>
+</main><script>
+"use strict";
+
+"use strict";
+const C={bg:"#0B0E10",silk:"#8FB0BA",lcd:"#C3D6DC",faint:"#33565E",box:"#54707A",blue:"#4C7DA8",ochre:"#B0824A",grey:"#A2A4A6",red:"#E52817",teal:"#6FA39A"};
+const NAMES=["BEND","WAVE","SWEEP","KEY","DETUNE","DOUBLE","CHORUS","VIB"];   // value index order
+const TURN=[0,2,4,6], SHIFTV=[1,3,5,7], COLS=[C.blue,C.ochre,C.grey,C.red];
+const AW={instant:.01,short:.08,med:.3,long:.8}, DW={short:.25,med:.55,long:1.2}, SW={zero:0,low:.25,mid:.55,high:.85}, RW={short:.15,med:.4,long:1.0};
+// name, BEND WAVE SWEEP KEY DETUNE DOUBLE CHORUS VIB, A D S R
+const P=[
+["glass keys",[70,0,78,55,57,60,40,10],"short","med","mid","med"],
+["hollow pad",[55,12,40,50,58,70,55,8],"long","long","high","long"],
+["res reed",[90,62,70,40,50,20,25,12],"short","med","high","short"],
+["warm strings",[50,0,45,45,62,80,60,10],"med","long","high","long"],
+["glass bass",[75,37,85,20,50,0,0,0],"instant","short","low","short"],
+["res bell",[95,75,82,55,56,40,30,6],"instant","long","zero","long"],
+["hollow square",[60,12,55,50,54,50,26,6],"short","short","high","short"],
+["dusty lead",[66,50,65,45,55,50,30,28],"short","med","high","med"],
+["velvet choir",[46,37,35,50,63,75,58,10],"long","long","high","long"],
+["brittle pluck",[85,0,90,60,50,30,12,0],"instant","short","zero","short"],
+["deep reso",[88,87,60,30,50,25,20,8],"short","long","mid","med"],
+["chorus pad",[52,0,50,50,68,90,85,12],"long","long","high","long"],
+["tape keys",[48,25,66,50,54,50,46,20],"short","med","mid","med"],
+["sine choir",[26,37,30,55,65,75,52,8],"long","long","high","long"],
+["swell brass",[80,50,25,45,52,40,22,18],"med","short","high","med"]];
+let cur=0, v=P[0][1].slice(), env={}, shift=false, loop=true, t0=performance.now(), manual=null;
+const GATE=1.6;
+function loadPreset(i){cur=i;v=P[i][1].slice();const p=P[i];env={A:AW[p[2]],D:DW[p[3]],S:SW[p[4]],R:RW[p[5]]};syncKnobs();}
+function pre(t){const e=env;return t<e.A?t/e.A:t<e.A+e.D?1-(1-e.S)*(t-e.A)/e.D:e.S}
+function lvl(t){return t<GATE?pre(t):pre(GATE)*Math.max(0,1-(t-GATE)/env.R)}
+function cycleLen(){return GATE+env.R+0.5}
+// DCW as a fraction of BEND at time t (SWEEP 50 = none)
+function dcwFrac(t,sweep){const s=(sweep-50)/50,a=Math.abs(s);
+  if(s>=0)return (1-a)+a*lvl(t);
+  const tt=Math.min(t,GATE);return (1-a)+a*(1-Math.exp(-tt*3));}
+/* ------- phase maps (display approximations of the real ones) ------- */
+const lerp=(a,b,t)=>a+(b-a)*t, cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const WNAME=["SAW","SQR","PULSE","DBL","S-P","RES1","RES2","RES3"];
+function phiSaw(x,d){const a=.5-.47*d;return x<a?x*.5/a:.5+(x-a)*.5/(1-a)}
+function phiSqr(x,d){const h=.5*(1-.94*d);return x<.5?.5*Math.min(x/h,1):.5+.5*Math.min((x-.5)/h,1)}
+function phiPulse(x,d){return Math.min(x/(1-.85*d),1)}
+function phiDbl(x,d){return lerp(x,(2*x)%1,d)}
+function phiSP(x,d){return x<.5?.5*phiSaw(2*x,d):.5+.5*phiPulse(2*x-1,d)}
+const PHI=[phiSaw,phiSqr,phiPulse,phiDbl,phiSP];
+const RESN=[5,8,11], RESW=[x=>1-x,x=>1-Math.abs(2*x-1),x=>Math.min(1,x/.2,(1-x)/.2*1.0+.0)];
+function waveVal(k,x,d){x=((x%1)+1)%1;if(k<5)return Math.cos(2*Math.PI*PHI[k](x,d));
+  const n=1+d*RESN[k-5];return RESW[k-5](x)*Math.cos(2*Math.PI*n*x)}
+function morphVal(pos,x,d){const i=Math.floor(pos)%8,j=(i+1)%8,f=pos-Math.floor(pos);return lerp(waveVal(i,x,d),waveVal(j,x,d),f)}
+function mapPhi(k,x,d){return k<5?PHI[k](x,d):(1+d*RESN[k-5])*x}
+
+
+const PAL={bg:"#0B0E10",white:"#F2F6F7",dim:"#2A3A40",mid:"#4A6068",blue:"#4C9BE0",ochre:"#F0A640",grey:"#C8CCCE",red:"#FF4B2B"};
+const KC=[PAL.blue,PAL.ochre,PAL.grey,PAL.red];
+const NAMES2=["CURVE","PARTNER","SWEEP TIME","VELOCITY","SPAN","SPREAD","CH RATE","VIB RATE"];
+const SEQ=[0,4,2,6,1,5,3,7];
+let v2=[50,0,50,0,50,0,50,50],touched={pg:0,n:0,at:-1e9},showPg2=false;
+const pth=(d,s,w=2,f="none",x="")=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const txt=(x,y,s,t,f,a="start",w=600,x2="")=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="${a}" font-weight="${w}" ${x2} font-family="Barlow Semi Condensed,Arial Narrow,sans-serif" letter-spacing=".6">${t}</text>`;
+const pl=a=>"M"+a.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
+const chHz=()=>.15*Math.pow(40,v2[6]/100), vibHz=()=>2+v2[7]/100*8;
+const gam=()=>Math.pow(2,(v2[0]-50)/25);            // CURVE: <1 soft/early, >1 hard/late
+const tScale=()=>Math.pow(2,(50-v2[2])/25);         // SWEEP TIME: higher = slower sweep
+const vel=note=>.4+.6*note/7;                       // the note's velocity, rising with the sequence
+function sceneState(){const el=(performance.now()-t0)/1000,cl_=cycleLen()/tScale()*.9+.4,loopN=Math.floor(el/cl_),T=el-loopN*cl_;
+  const note=SEQ[loopN%8],pitch=note/7,Tt=T*tScale()*1.0;
+  const L=lvl(Math.min(Tt,cycleLen()));
+  let d=Math.pow(v[0]/100,gam())*dcwFrac(Math.min(Tt,cycleLen()),v[2]);
+  d*=1+(v[3]-50)/50*(pitch-.5)*1.3;d*=1+v2[3]/100*(vel(note)-.7)*1.6;d=cl(d,0,1);
+  return {el,T,Tt,note,pitch,L,d,pos:v[1]/100*8,cl:cl_};}
+function dBar(note){let d=Math.pow(v[0]/100,gam())*.8;d*=1+v2[3]/100*(vel(note)-.7)*1.6;return cl(d,0,1)}
+function drawScene(svg,pg,layer,S){
+  const o=[`<rect width="480" height="220" fill="${PAL.bg}"/>`];
+  const age=(performance.now()-touched.at)/1000,hot=n=>age<1.4&&touched.pg===pg&&touched.n===n;
+  const on=n=>(SHIFTV.includes(n)?1:0)===layer,dm=n=>on(n)?1:.35;
+  const NM=pg?NAMES2:NAMES;
+  o.push(txt(240,16,10,P[cur][0].toUpperCase()+(pg?"  ·  2":""),PAL.mid,"middle",600));
+  [[20,24,"start",0],[460,24,"end",2],[20,212,"start",1],[460,212,"end",3]].forEach(([x,y,a,i])=>{const n=layer?SHIFTV[i]:TURN[i];o.push(txt(x,y,11,NM[n],hot(n)?PAL.white:KC[i],a,700,`opacity="${hot(n)?1:.8}"`));});
+  if(layer)o.push(`<circle cx="${240+(P[cur][0].length+(pg?5:0))*3.2+10}" cy="12.5" r="2.6" fill="${PAL.red}"><animate attributeName="opacity" values="1;.25;1" dur="1s" repeatCount="indefinite"/></circle>`);
+  const mid=100,amp=46,x0=34,x1=446;
+  o.push(pth(`M${x0-8} ${mid}H${x1+8}`,PAL.dim,1.2),pth(`M${x1+2} ${mid-3.5}L${x1+8} ${mid}L${x1+2} ${mid+3.5}`,PAL.dim,1.2));
+  const cyc=1.6+S.pitch*2.2,sc=S.el*.18*(1+S.pitch),span=Math.pow(4,(v2[4]-50)/50),det=(v[4]-50)/50*span,dbl=v[5]/100,cho=v[6]/100,vib=v[7]/100,amp_=amp*Math.max(S.L,.05);
+  const partner=(v[1]/100*8+v2[1]/100*3)%8;
+  const chPh=.5+.5*Math.sin(2*Math.PI*chHz()*S.el);
+  const ghost=[],w1=[],w2=[],w3=[];
+  for(let i=0;i<=240;i++){const f=i/240,X=x0+(x1-x0)*f,x=f*cyc+sc;
+    const q=Math.sin(f*30+S.el*2*Math.PI*vibHz())*vib*2.6*Math.min(1,S.T/.4);
+    ghost.push([X,mid-amp*.3*Math.cos(2*Math.PI*x)]);
+    w1.push([X,mid-amp_*morphVal(S.pos,x,S.d)+q]);
+    w2.push([X,mid-amp_*morphVal(partner,x+det*S.el*.35,S.d)*(.55+.45*dbl)+q]);
+    w3.push([X+cho*(4+14*chPh),mid-amp_*morphVal(S.pos,x,S.d)+q]);}
+  o.push(pth(pl(ghost),PAL.dim,1.6),pth(pl(w2),PAL.grey,.8+dbl*4,"none",`opacity="${(.12+.8*dbl)*dm(5)}"`));
+  if(cho>.02)o.push(pth(pl(w3),PAL.red,2.4,"none",`opacity="${(.15+.6*cho)*dm(6)}"`));
+  o.push(pth(pl(w1),PAL.white,5.2));
+  // handle on the knee
+  const win=Math.max(20,Math.round(240/cyc));let bi=120,by=-1e9;for(let i=Math.round(120-win/2);i<=Math.round(120+win/2);i++)if(w1[i][1]>by){by=w1[i][1];bi=i}
+  const hx=w1[bi][0],hy=w1[bi][1],hb=pg===0?dm(0):.5;
+  o.push(pth(`M${hx} ${mid}V${hy}`,PAL.blue,1.2,"none",`stroke-dasharray="3 3" opacity="${.9*hb}"`),`<circle cx="${hx}" cy="${hy}" r="${hot(0)&&pg===0?9:6.5}" fill="${PAL.blue}" opacity="${pg?.7:1}"/>`);
+  // WAVE ladder (both pages); page 2 adds the partner marker
+  const gx=pg?100:20,gy=32,gw=13,gp=5;if(pg===0||true){
+    for(let k=0;k<8;k++){const pts=[];for(let i=0;i<=12;i++)pts.push([gx+k*(gw+gp)+gw*i/12,gy+5-5*waveVal(k,i/12,.75)]);
+      const near=Math.abs(((S.pos-k+4)%8+8)%8-4),lit=Math.max(0,1-near);
+      o.push(pth(pl(pts),lit>.5?PAL.blue:PAL.mid,lit>.5?1.8:1.2,"none",`opacity="${(lit>.05?.5+lit*.5:.65)*(pg===0?(layer?1:.85):.7)}"`));}
+    const tx=gx+(S.pos%8)*(gw+gp)+gw/2;o.push(`<path d="M${tx-4} ${gy+16}L${tx+4} ${gy+16}L${tx} ${gy+11}z" fill="${PAL.blue}" opacity="${pg?.6:(layer?1:.75)}"/>`);
+    if(pg===1){const px_=gx+(partner%8)*(gw+gp)+gw/2;o.push(`<path d="M${px_-4} ${gy+16}L${px_+4} ${gy+16}L${px_} ${gy+11}z" fill="none" stroke="${hot(1)?PAL.white:PAL.grey}" stroke-width="1.4"/>`);}}
+  if(pg===0){
+    // SWEEP curve with riding dot; KEY keyboard
+    const sx=20,sy=170,sw=96,sh=26,cl2=cycleLen(),sp=[];
+    for(let i=0;i<=60;i++)sp.push([sx+sw*i/60,sy+sh-sh*cl(dcwFrac(cl2*i/60,v[2]),0,1)]);
+    o.push(pth(pl(sp),PAL.ochre,2,"none",`opacity="${dm(2)}"`),`<circle cx="${sx}" cy="${sp[0][1]}" r="2.4" fill="${PAL.ochre}" opacity="${dm(2)}"/><circle cx="${sx+sw}" cy="${sp[60][1]}" r="2.4" fill="${PAL.ochre}" opacity="${dm(2)}"/>`,
+      `<circle cx="${sx+sw*Math.min(S.Tt,cl2)/cl2}" cy="${sy+sh-sh*cl(dcwFrac(Math.min(S.Tt,cl2),v[2]),0,1)}" r="${hot(2)?5.5:4}" fill="${PAL.white}"/>`);
+    for(let k=0;k<8;k++){const br=cl(.55+(v[3]-50)/50*(k/7-.5)*1.5,.1,1),pl_=k===S.note;
+      o.push(`<rect x="${170+k*20}" y="${176+24-24*br}" width="17" height="${24*br}" rx="2.5" fill="${pl_?PAL.white:PAL.ochre}" opacity="${pl_?1:.55*dm(3)+.15}"/>`);}
+  }else{
+    // SWEEP TIME: the same curve, with tick marks whose spacing is the time scale; the dot rides at the new speed
+    const sx=20,sy=170,sw=96,sh=26,cl2=cycleLen(),sp=[];
+    for(let i=0;i<=60;i++)sp.push([sx+sw*i/60,sy+sh-sh*cl(dcwFrac(cl2*i/60,v[2]),0,1)]);
+    o.push(pth(pl(sp),PAL.ochre,1.4,"none",'opacity=".45"'));
+    const tick=14/tScale();for(let x=sx;x<=sx+sw+.1;x+=tick)o.push(pth(`M${x} ${sy+sh+2}V${sy+sh+6}`,PAL.ochre,1.4,"none",`opacity="${dm(2)}"`));
+    o.push(`<circle cx="${sx+sw*Math.min(S.Tt,cl2)/cl2}" cy="${sy+sh-sh*cl(dcwFrac(Math.min(S.Tt,cl2),v[2]),0,1)}" r="${hot(2)?5.5:4}" fill="${PAL.white}"/>`);
+    // VELOCITY: eight strikes, tallest = hardest; the bend each makes is the bar
+    for(let k=0;k<8;k++){const b=dBar(k),pl_=k===S.note;
+      o.push(`<rect x="${170+k*20}" y="${176+24-24*b}" width="17" height="${24*b}" rx="2.5" fill="${pl_?PAL.white:PAL.ochre}" opacity="${pl_?1:.55*dm(3)+.15}"/>`);
+      o.push(`<circle cx="${178.5+k*20}" cy="${168}" r="${1.5+2.2*vel(k)}" fill="${PAL.ochre}" opacity="${.5*dm(3)+.2}"/>`);}
+    // grey: SPAN as a bracket on a ruler; SPREAD as two dots
+    const rx=330,rw=130,ry=44;o.push(pth(`M${rx} ${ry}H${rx+rw}`,PAL.dim,1.2));
+    for(let i=0;i<=10;i++)o.push(pth(`M${rx+rw*i/10} ${ry-(i%5?2:4)}V${ry}`,PAL.mid,1));
+    const half=rw/2*cl(Math.pow(4,(v2[4]-50)/50)/4,.05,1);o.push(pth(`M${rx+rw/2-half} ${ry+6}H${rx+rw/2+half}`,PAL.grey,2.4,"none",`opacity="${dm(4)}"`),`<circle cx="${rx+rw/2+(v[4]-50)/50*half}" cy="${ry}" r="3.4" fill="${hot(4)?PAL.white:PAL.grey}"/>`);
+    const spr=v2[5]/100*rw/2-0;o.push(`<circle cx="${rx+rw/2}" cy="${ry+18}" r="3.4" fill="${PAL.white}"/><circle cx="${rx+rw/2-spr}" cy="${ry+18}" r="3" fill="none" stroke="${PAL.grey}" stroke-width="1.4" opacity="${.35+.65*dm(5)}"/><circle cx="${rx+rw/2+spr}" cy="${ry+18}" r="3" fill="${PAL.grey}" opacity="${.35+.65*dm(5)}"/>`);
+    // red: CH RATE a pendulum, VIB RATE a zigzag at its true rate
+    const pxm=376,pym=170,ang=Math.sin(2*Math.PI*chHz()*S.el)*.8;
+    o.push(pth(`M${pxm} ${pym}L${pxm+Math.sin(ang)*26} ${pym+Math.cos(ang)*26}`,PAL.red,1.4,"none",`opacity="${dm(6)}"`),`<circle cx="${pxm+Math.sin(ang)*26}" cy="${pym+Math.cos(ang)*26}" r="${hot(6)?6:4.5}" fill="${PAL.red}" opacity="${.35+.65*dm(6)}"/>`);
+    const zx=420,zp=[];for(let i=0;i<=24;i++)zp.push([zx+i*1.6,184+Math.sin(i/24*2*Math.PI*(vibHz()/2)+S.el*2*Math.PI*vibHz()*.4)*7]);
+    o.push(pth(pl(zp),PAL.red,1.8,"none",`opacity="${dm(7)}"`));
+  }
+  svg.innerHTML=o.join("");}
+function frame(){const S=sceneState();[[0,0],[0,1],[1,0],[1,1]].forEach(([pg,ly])=>drawScene(document.getElementById("s"+pg+ly),pg,ly,S));requestAnimationFrame(frame);}
+const kn=document.getElementById("knobs"),sel=document.getElementById("preset");
+P.forEach((p,i)=>sel.add(new Option((i+1)+". "+p[0],i)));
+function build(){kn.innerHTML="";for(let i=0;i<4;i++){const d=document.createElement("div");d.className="k";d.style.borderTop="3px solid "+KC[i];
+  const NM=showPg2?NAMES2:NAMES;
+  d.innerHTML=[TURN[i],SHIFTV[i]].map(n=>`<div><label for="s${n}"><span>${NM[n]}</span><span id="o${n}"></span></label><input id="s${n}" type="range" min="0" max="100" style="accent-color:${KC[i]}"></div>`).join("");kn.appendChild(d);}
+  for(let n=0;n<8;n++)document.getElementById("s"+n).oninput=e=>{(showPg2?v2:v)[n]=+e.target.value;touched={pg:showPg2?1:0,n,at:performance.now()};sync()};sync();}
+function sync(){const a=showPg2?v2:v;for(let n=0;n<8;n++){document.getElementById("s"+n).value=a[n];document.getElementById("o"+n).textContent=a[n];}sel.value=cur;}
+function syncKnobs(){if(document.getElementById('s0'))sync()}
+sel.onchange=()=>{loadPreset(+sel.value);v2=[50,0,50,0,50,0,50,50];sync()};
+document.getElementById("pgb").onclick=e=>{showPg2=!showPg2;e.target.setAttribute("aria-pressed",showPg2);e.target.textContent=showPg2?"Showing page 2 knobs":"Show page 2 knobs";build()};
+loadPreset(0);build();requestAnimationFrame(frame);
+</script></body></html>

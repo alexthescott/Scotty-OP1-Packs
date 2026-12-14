@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cz (not faithful): three low-text mocks</title>
+<style>
+:root{--ink:#e8eef0;--silk:#8fb0ba;--faint:#33565e}
+*{box-sizing:border-box}
+body{margin:0;background:#101518;color:var(--ink);font:15px/1.5 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:0 0 4px}p{color:var(--silk);margin:0 0 12px;max-width:70ch}
+.grid{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:1/-1}}
+.card h2{font-size:18px;margin:0 0 6px;color:var(--silk);font-weight:600}
+.screen{background:#0b0e10;border:1px solid #1c2a2f;border-radius:10px;padding:8px}
+.screen svg{display:block;width:100%;height:auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+button,select{font:600 15px "Barlow Semi Condensed",sans-serif;background:#161d21;color:var(--ink);border:1px solid var(--faint);border-radius:6px;height:40px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:#e52817;color:#fff;box-shadow:inset 0 0 0 1px #e52817}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.k{background:#12181b;border:1px solid #1c2a2f;border-radius:8px;padding:6px 10px}
+.k label{display:flex;justify-content:space-between;font-weight:600;font-size:13px;color:var(--silk)}
+.k input{width:100%;height:28px;margin:0}
+@media(max-width:720px){.knobs{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main>
+<h1>cz: three low-text mocks</h1>
+<p>Same sound, same eight values, three faces. Only the sound's name is ever written on screen; a knob's name and number appear for a moment when you touch it. Use the sliders below (they stand in for the knobs), or hold <b>Shift</b>.</p>
+<div class="grid">
+<div class="card"><h2>A · Squiggle</h2><div class="screen"><svg id="a" viewBox="0 0 480 220" role="img" aria-label="Mock A"></svg></div></div>
+<div class="card"><h2>B · Blob</h2><div class="screen"><svg id="b" viewBox="0 0 480 220" role="img" aria-label="Mock B"></svg></div></div>
+<div class="card wide"><h2>C · Bars</h2><div class="screen"><svg id="c" viewBox="0 0 480 220" role="img" aria-label="Mock C" style="max-width:480px;margin:0 auto"></svg></div></div>
+</div>
+<div class="bar"><select id="preset" aria-label="Sound"></select><button id="shift" aria-pressed="false">Shift layer</button></div>
+<div class="knobs" id="knobs"></div>
+</main><script>
+"use strict";
+const C={bg:"#0B0E10",silk:"#8FB0BA",lcd:"#C3D6DC",faint:"#33565E",box:"#54707A",blue:"#4C7DA8",ochre:"#B0824A",grey:"#A2A4A6",red:"#E52817",teal:"#6FA39A"};
+const NAMES=["BEND","WAVE","SWEEP","KEY","DETUNE","DOUBLE","CHORUS","VIB"];   // value index order
+const TURN=[0,2,4,6], SHIFTV=[1,3,5,7], COLS=[C.blue,C.ochre,C.grey,C.red];
+const AW={instant:.01,short:.08,med:.3,long:.8}, DW={short:.25,med:.55,long:1.2}, SW={zero:0,low:.25,mid:.55,high:.85}, RW={short:.15,med:.4,long:1.0};
+// name, BEND WAVE SWEEP KEY DETUNE DOUBLE CHORUS VIB, A D S R
+const P=[
+["glass keys",[70,0,78,55,57,60,40,10],"short","med","mid","med"],
+["hollow pad",[55,12,40,50,58,70,55,8],"long","long","high","long"],
+["res reed",[90,62,70,40,50,20,25,12],"short","med","high","short"],
+["warm strings",[50,0,45,45,62,80,60,10],"med","long","high","long"],
+["glass bass",[75,37,85,20,50,0,0,0],"instant","short","low","short"],
+["res bell",[95,75,82,55,56,40,30,6],"instant","long","zero","long"],
+["hollow square",[60,12,55,50,54,50,26,6],"short","short","high","short"],
+["dusty lead",[66,50,65,45,55,50,30,28],"short","med","high","med"],
+["velvet choir",[46,37,35,50,63,75,58,10],"long","long","high","long"],
+["brittle pluck",[85,0,90,60,50,30,12,0],"instant","short","zero","short"],
+["deep reso",[88,87,60,30,50,25,20,8],"short","long","mid","med"],
+["chorus pad",[52,0,50,50,68,90,85,12],"long","long","high","long"],
+["tape keys",[48,25,66,50,54,50,46,20],"short","med","mid","med"],
+["sine choir",[26,37,30,55,65,75,52,8],"long","long","high","long"],
+["swell brass",[80,50,25,45,52,40,22,18],"med","short","high","med"]];
+let cur=0, v=P[0][1].slice(), env={}, shift=false, loop=true, t0=performance.now(), manual=null;
+const GATE=1.6;
+function loadPreset(i){cur=i;v=P[i][1].slice();const p=P[i];env={A:AW[p[2]],D:DW[p[3]],S:SW[p[4]],R:RW[p[5]]};syncKnobs();}
+function pre(t){const e=env;return t<e.A?t/e.A:t<e.A+e.D?1-(1-e.S)*(t-e.A)/e.D:e.S}
+function lvl(t){return t<GATE?pre(t):pre(GATE)*Math.max(0,1-(t-GATE)/env.R)}
+function cycleLen(){return GATE+env.R+0.5}
+// DCW as a fraction of BEND at time t (SWEEP 50 = none)
+function dcwFrac(t,sweep){const s=(sweep-50)/50,a=Math.abs(s);
+  if(s>=0)return (1-a)+a*lvl(t);
+  const tt=Math.min(t,GATE);return (1-a)+a*(1-Math.exp(-tt*3));}
+/* ------- phase maps (display approximations of the real ones) ------- */
+const lerp=(a,b,t)=>a+(b-a)*t, cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const WNAME=["SAW","SQR","PULSE","DBL","S-P","RES1","RES2","RES3"];
+function phiSaw(x,d){const a=.5-.47*d;return x<a?x*.5/a:.5+(x-a)*.5/(1-a)}
+function phiSqr(x,d){const h=.5*(1-.94*d);return x<.5?.5*Math.min(x/h,1):.5+.5*Math.min((x-.5)/h,1)}
+function phiPulse(x,d){return Math.min(x/(1-.85*d),1)}
+function phiDbl(x,d){return lerp(x,(2*x)%1,d)}
+function phiSP(x,d){return x<.5?.5*phiSaw(2*x,d):.5+.5*phiPulse(2*x-1,d)}
+const PHI=[phiSaw,phiSqr,phiPulse,phiDbl,phiSP];
+const RESN=[5,8,11], RESW=[x=>1-x,x=>1-Math.abs(2*x-1),x=>Math.min(1,x/.2,(1-x)/.2*1.0+.0)];
+function waveVal(k,x,d){x=((x%1)+1)%1;if(k<5)return Math.cos(2*Math.PI*PHI[k](x,d));
+  const n=1+d*RESN[k-5];return RESW[k-5](x)*Math.cos(2*Math.PI*n*x)}
+function morphVal(pos,x,d){const i=Math.floor(pos)%8,j=(i+1)%8,f=pos-Math.floor(pos);return lerp(waveVal(i,x,d),waveVal(j,x,d),f)}
+function mapPhi(k,x,d){return k<5?PHI[k](x,d):(1+d*RESN[k-5])*x}
+function spec(pos,d){const N=128,H=20,out=[];const w=[];for(let i=0;i<N;i++)w.push(morphVal(pos,i/N,d));
+  for(let k=1;k<=H;k++){let re=0,im=0;for(let i=0;i<N;i++){const a=2*Math.PI*k*i/N;re+=w[i]*Math.cos(a);im+=w[i]*Math.sin(a);}
+    out.push(re*re+im*im);}
+  const m=Math.sqrt(out[0])*2/N||1; // fundamental of a pure cosine = 1
+  return out.map(p=>cl((20*Math.log10(Math.max(Math.sqrt(p)*2/N,1e-5))+60)/60,0,1));}
+let ribbon=false;
+function spec(pos,d){const N=128,H=20,out=[];const w=[];for(let i=0;i<N;i++)w.push(morphVal(pos,i/N,d));
+  for(let k=1;k<=H;k++){let re=0,im=0;for(let i=0;i<N;i++){const a=2*Math.PI*k*i/N;re+=w[i]*Math.cos(a);im+=w[i]*Math.sin(a);}
+    out.push(re*re+im*im);}
+  const m=Math.sqrt(out[0])*2/N||1; // fundamental of a pure cosine = 1
+  return out.map(p=>cl((20*Math.log10(Math.max(Math.sqrt(p)*2/N,1e-5))+60)/60,0,1));}
+
+const PAL={bg:"#0B0E10",white:"#F2F6F7",dim:"#2A3A40",blue:"#4C9BE0",ochre:"#F0A640",grey:"#C8CCCE",red:"#FF4B2B"};
+const KC=[PAL.blue,PAL.ochre,PAL.grey,PAL.red];
+let touched={n:0,at:-1e9};
+/* ---- helpers ---- */
+const el={a:document.getElementById("a"),b:document.getElementById("b"),c:document.getElementById("c")};
+const pth=(d,s,w=2,f="none",x="")=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const txt=(x,y,s,t,f,a="middle",w=700)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="${a}" font-weight="${w}" font-family="Barlow Semi Condensed,Arial Narrow,sans-serif">${t}</text>`;
+const pl=a=>"M"+a.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
+function arc(cx,cy,r,f0,f1){const a0=(135+270*f0)*Math.PI/180,a1=(135+270*f1)*Math.PI/180;
+  const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${(f1-f0)*270>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;}
+/* tiny icons, drawn about (0,0) in a 16 box */
+const ICON=[
+ c=>pth("M-7 7L-3 -4L7 -7",c,2),                                        // 0 BEND: a bent line
+ c=>[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<circle cx="${6*Math.cos(a)}" cy="${6*Math.sin(a)}" r="${i==1?2:1.2}" fill="${c}"/>`}).join(""), // 1 WAVE: ring of dots
+ c=>pth("M-7 -6C0 -6 0 6 7 6",c,2)+`<circle cx="-7" cy="-6" r="2" fill="${c}"/>`, // 2 SWEEP: falling curve
+ c=>`<rect x="-7" y="-6" width="4" height="12" rx="1" fill="${c}"/><rect x="-2" y="-6" width="4" height="12" rx="1" fill="none" stroke="${c}" stroke-width="1.4"/><rect x="3" y="-6" width="4" height="12" rx="1" fill="${c}"/>`, // 3 KEY: keys
+ c=>pth("M-8 -2Q-4 -7 0 -2T8 -2",c,1.8)+pth("M-8 3Q-4 -2 0 3T8 3",c,1.8,"none",'opacity=".6"'), // 4 DETUNE: two squiggles
+ c=>`<circle cx="-3" cy="0" r="5" fill="none" stroke="${c}" stroke-width="1.8"/><circle cx="3" cy="0" r="5" fill="${c}" fill-opacity=".5" stroke="${c}" stroke-width="1.8"/>`, // 5 DOUBLE
+ c=>pth("M-2 -6Q3 0 -2 6",c,1.8)+pth("M2 -8Q8 0 2 8",c,1.8)+pth("M-6 -4Q-3 0 -6 4",c,1.8), // 6 CHORUS: arcs
+ c=>pth("M-8 0L-5 -5L-2 5L1 -5L4 5L7 0",c,1.8)];                        // 7 VIB: zigzag
+function foot(o){ // four knob icons with value arcs; the one just touched grows and says its name
+  const now=performance.now(),age=(now-touched.at)/1000;
+  for(let i=0;i<4;i++){const n=shift?SHIFTV[i]:TURN[i],cx=60+i*120,cy=192,hot=age<1.4&&touched.n===n;
+    const k=KC[i],f=v[n]/100,s=hot?1.18:1;
+    o.push(`<g transform="translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})">`,
+      pth(arc(cx,cy,15,0,1),PAL.dim,3),pth(arc(cx,cy,15,0,Math.max(f,.012)),k,3),
+      `<g transform="translate(${cx} ${cy})">${ICON[n](hot?PAL.white:k)}</g></g>`);}
+  if(age<1.4){const n=touched.n,i=shift?SHIFTV.indexOf(n):TURN.indexOf(n); if(i>=0){ /* only the touched knob's layer */ }
+    o.push(txt(460,28,26,v[touched.n],KC[Math.floor(touched.n===undefined?0:(SHIFTV.includes(touched.n)?SHIFTV.indexOf(touched.n):TURN.indexOf(touched.n)))],"end"),
+      txt(460,40,9,NAMES[touched.n],PAL.grey,"end",600));}
+}
+function head(o,L){o.push(txt(20,24,12,P[cur][0].toUpperCase(),PAL.grey,"start",600));
+  if(shift)o.push(`<circle cx="${20+P[cur][0].length*7.6+14}" cy="20" r="3.5" fill="${PAL.red}"><animate attributeName="opacity" values="1;.3;1" dur="1s" repeatCount="indefinite"/></circle>`);}
+function state(){const T=((performance.now()-t0)/1000)%cycleLen();const L=lvl(T),pos=v[1]/100*8,bend=v[0]/100,dcw=cl(bend*dcwFrac(T,v[2]),0,1);return {T,L,pos,bend,dcw};}
+/* ---- A: squiggle: the wave is the hero ---- */
+function drawA(S){const o=[`<rect width="480" height="220" fill="${PAL.bg}"/>`];head(o);
+  const mid=94,amp=52,sc=performance.now()/1000*.4,det=(v[4]-50)/50,dbl=v[5]/100,cho=v[6]/100;
+  const g=[],w1=[],w2=[];
+  for(let i=0;i<=240;i++){const X=20+440*i/240,x=i/120+sc;
+    g.push([X,mid-amp*.35*Math.cos(2*Math.PI*x)]);
+    const y=morphVal(S.pos,x,S.dcw);w1.push([X,mid-amp*Math.max(S.L,.06)*y]);
+    w2.push([X,mid-amp*Math.max(S.L,.06)*dbl*morphVal(S.pos,x+det*.06*Math.sin(performance.now()/900)+det*.04,S.dcw)]);}
+  o.push(pth(pl(g),PAL.dim,2));
+  if(shift||dbl>.05)o.push(pth(pl(w2),PAL.grey,3,"none",`opacity="${shift?.9:.35}" stroke-dasharray="1 7"`));
+  // chorus echo
+  if(cho>.03)o.push(pth(pl(w1.map(p=>[p[0]+cho*9,p[1]])),PAL.red,2,"none",`opacity="${.2+cho*.4}"`));
+  o.push(pth(pl(w1),PAL.white,6));
+  // the ball rides the note: height = level, ring = bend
+  const bx=20+440*Math.min(S.T/cycleLen(),1);
+  o.push(`<circle cx="${bx}" cy="${mid+68-S.L*18}" r="${3+S.dcw*7}" fill="${PAL.blue}"/>`);
+  foot(o);el.a.innerHTML=o.join("");}
+/* ---- B: blob: phase-bent circle, wave ring as dots ---- */
+function drawB(S){const o=[`<rect width="480" height="220" fill="${PAL.bg}"/>`];head(o);
+  const cx=240,cy=94,R=70;
+  // ring of eight waves, current one lit
+  for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,x=cx+108*Math.cos(a),y=cy+84*Math.sin(a);
+    const near=Math.abs(((S.pos-i+4)%8+8)%8-4),k=Math.max(0,1-near);
+    o.push(`<circle cx="${x}" cy="${y}" r="${2.2+k*3.2*(shift?1.4:1)}" fill="${k>.05?PAL.red:PAL.dim}" opacity="${k>.05?.4+k*.6:1}"/>`);}
+  const pts=[],rot=performance.now()/4000,wob=v[7]/100;
+  for(let i=0;i<=180;i++){const th=i/180,w=morphVal(S.pos,th,S.dcw);
+    const r=R*(0.45+0.55*Math.max(S.L,.1))*(0.72+0.28*w)+Math.sin(th*2*Math.PI*3+performance.now()/300)*wob*2;
+    const a=th*2*Math.PI+rot;pts.push([cx+r*Math.cos(a)*1.25,cy+r*Math.sin(a)*.95]);}
+  o.push(pth(pl(pts)+"z",PAL.blue,0,PAL.blue,'fill-opacity=".85"'),pth(pl(pts)+"z",PAL.white,3));
+  // line 2: ghost outline, offset by detune
+  const dbl=v[5]/100;if(dbl>.05){const p2=pts.map(p=>[cx+(p[0]-cx)*(1+.1*dbl),cy+(p[1]-cy)*(1+.1*dbl)]);o.push(pth(pl(p2)+"z",PAL.grey,1.5,"none",`stroke-dasharray="2 5" opacity="${shift?.9:.4}"`));}
+  // two eyes: whimsy, they look at the level
+  const ey=cy-8,ex=22;o.push(`<circle cx="${cx-ex*.5}" cy="${ey}" r="5" fill="${PAL.bg}"/><circle cx="${cx+ex*.5}" cy="${ey}" r="5" fill="${PAL.bg}"/>`,
+    `<circle cx="${cx-ex*.5}" cy="${ey+1.5-S.L*2}" r="2" fill="${PAL.white}"/><circle cx="${cx+ex*.5}" cy="${ey+1.5-S.L*2}" r="2" fill="${PAL.white}"/>`);
+  foot(o);el.b.innerHTML=o.join("");}
+/* ---- C: bars: segmented LEDs, harmonics ---- */
+function drawC(S){const o=[`<rect width="480" height="220" fill="${PAL.bg}"/>`];head(o);
+  const NH=16,rows=9,cw=22,gap=5.2,x0=(480-(NH*cw+(NH-1)*gap))/2,top=40,ch=11,vg=2.6;
+  const rm=a=>a.map(x=>cl((x-.3)/.7,0,1)),cur=rm(spec(S.pos,S.dcw)),ceil=rm(spec(S.pos,S.bend)),dblv=v[5]/100,s2=shift?rm(spec(S.pos,cl(S.dcw*.8,0,1))):null;
+  for(let k=0;k<NH;k++){const lit=Math.round(cur[k]*rows),cap=Math.round(ceil[k]*rows),x=x0+k*(cw+gap);
+    for(let r=0;r<rows;r++){const y=top+(rows-1-r)*(ch+vg);
+      let fill=PAL.dim,op=.55;
+      if(r<lit){fill=r>=rows-2?PAL.red:(r>=rows-4?PAL.ochre:PAL.blue);op=1;}
+      else if(r===cap-1&&cap>lit){fill=PAL.white;op=.8}
+      o.push(`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="3" fill="${fill}" opacity="${op}"/>`);
+      if(s2&&r===Math.round(s2[k]*rows)-1)o.push(`<rect x="${x+4}" y="${y+3}" width="${cw-8}" height="${ch-6}" rx="2" fill="${PAL.grey}"/>`);}}
+  foot(o);el.c.innerHTML=o.join("");}
+function frame(){const S=state();drawA(S);drawB(S);drawC(S);requestAnimationFrame(frame);}
+/* ---- controls ---- */
+const kn=document.getElementById("knobs"),sel=document.getElementById("preset");
+P.forEach((p,i)=>sel.add(new Option((i+1)+". "+p[0],i)));
+for(let i=0;i<4;i++){const d=document.createElement("div");d.className="k";d.style.borderTop="3px solid "+KC[i];
+  d.innerHTML=[TURN[i],SHIFTV[i]].map(n=>`<div data-n="${n}"><label for="s${n}"><span>${NAMES[n]}</span><span id="o${n}"></span></label><input id="s${n}" type="range" min="0" max="100" style="accent-color:${KC[i]}"></div>`).join("");kn.appendChild(d);}
+for(let n=0;n<8;n++)document.getElementById("s"+n).oninput=e=>{v[n]=+e.target.value;touched={n,at:performance.now()};if(SHIFTV.includes(n)!==shift)setShift(SHIFTV.includes(n));syncKnobs()};
+function syncKnobs(){for(let n=0;n<8;n++){document.getElementById("s"+n).value=v[n];document.getElementById("o"+n).textContent=v[n];
+  document.querySelector(`[data-n="${n}"]`).style.opacity=(SHIFTV.includes(n)===shift)?1:.5;}sel.value=cur;}
+sel.onchange=()=>loadPreset(+sel.value);
+const sb=document.getElementById("shift");function setShift(s){shift=s;sb.setAttribute("aria-pressed",s);syncKnobs();}
+sb.onclick=()=>setShift(!shift);
+addEventListener("keydown",e=>{if(e.key==="Shift")setShift(true)});addEventListener("keyup",e=>{if(e.key==="Shift")setShift(false)});
+loadPreset(0);if(location.hash==='#shift'){setShift(true);touched={n:5,at:performance.now()+1e6}}requestAnimationFrame(frame);
+</script></body></html>

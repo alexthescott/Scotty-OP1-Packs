@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cz (not faithful): squiggle, in the stock language</title>
+<style>
+:root{--ink:#e8eef0;--silk:#8fb0ba;--faint:#33565e}
+*{box-sizing:border-box}
+body{margin:0;background:#101518;color:var(--ink);font:15px/1.5 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:0 0 4px}p{color:var(--silk);margin:0 0 12px;max-width:70ch}
+.grid{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:1/-1}}
+.card h2{font-size:18px;margin:0 0 6px;color:var(--silk);font-weight:600}
+.screen{background:#0b0e10;border:1px solid #1c2a2f;border-radius:10px;padding:8px}
+.screen svg{display:block;width:100%;height:auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+button,select{font:600 15px "Barlow Semi Condensed",sans-serif;background:#161d21;color:var(--ink);border:1px solid var(--faint);border-radius:6px;height:40px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:#e52817;color:#fff;box-shadow:inset 0 0 0 1px #e52817}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.k{background:#12181b;border:1px solid #1c2a2f;border-radius:8px;padding:6px 10px}
+.k label{display:flex;justify-content:space-between;font-weight:600;font-size:13px;color:var(--silk)}
+.k input{width:100%;height:28px;margin:0}
+@media(max-width:720px){.knobs{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main>
+<h1>cz: the squiggle, stock-style</h1>
+<p>Left, the turn layer; right, the same moment with shift held. No numbers: each knob lives in the picture. <b>Blue</b> BEND is the handle on the wave's knee; WAVE is the row of glyphs and its slider. <b>Ochre</b> SWEEP is the little curve the dot rides; KEY is the keyboard's tilt. <b>Grey</b> DETUNE is the second line slipping away; DOUBLE is how solid it is. <b>Red</b> CHORUS is the echo; VIB is the quiver. Touch a knob and its corner word lights white.</p>
+<div class="grid"><div class="card"><div class="screen"><svg id="a" viewBox="0 0 480 220" role="img" aria-label="Turn layer"></svg></div></div>
+<div class="card"><div class="screen"><svg id="b" viewBox="0 0 480 220" role="img" aria-label="Shift layer"></svg></div></div></div>
+<div class="bar"><select id="preset" aria-label="Sound"></select></div>
+<div class="knobs" id="knobs"></div>
+</main><script>
+"use strict";
+const C={bg:"#0B0E10",silk:"#8FB0BA",lcd:"#C3D6DC",faint:"#33565E",box:"#54707A",blue:"#4C7DA8",ochre:"#B0824A",grey:"#A2A4A6",red:"#E52817",teal:"#6FA39A"};
+const NAMES=["BEND","WAVE","SWEEP","KEY","DETUNE","DOUBLE","CHORUS","VIB"];   // value index order
+const TURN=[0,2,4,6], SHIFTV=[1,3,5,7], COLS=[C.blue,C.ochre,C.grey,C.red];
+const AW={instant:.01,short:.08,med:.3,long:.8}, DW={short:.25,med:.55,long:1.2}, SW={zero:0,low:.25,mid:.55,high:.85}, RW={short:.15,med:.4,long:1.0};
+// name, BEND WAVE SWEEP KEY DETUNE DOUBLE CHORUS VIB, A D S R
+const P=[
+["glass keys",[70,0,78,55,57,60,40,10],"short","med","mid","med"],
+["hollow pad",[55,12,40,50,58,70,55,8],"long","long","high","long"],
+["res reed",[90,62,70,40,50,20,25,12],"short","med","high","short"],
+["warm strings",[50,0,45,45,62,80,60,10],"med","long","high","long"],
+["glass bass",[75,37,85,20,50,0,0,0],"instant","short","low","short"],
+["res bell",[95,75,82,55,56,40,30,6],"instant","long","zero","long"],
+["hollow square",[60,12,55,50,54,50,26,6],"short","short","high","short"],
+["dusty lead",[66,50,65,45,55,50,30,28],"short","med","high","med"],
+["velvet choir",[46,37,35,50,63,75,58,10],"long","long","high","long"],
+["brittle pluck",[85,0,90,60,50,30,12,0],"instant","short","zero","short"],
+["deep reso",[88,87,60,30,50,25,20,8],"short","long","mid","med"],
+["chorus pad",[52,0,50,50,68,90,85,12],"long","long","high","long"],
+["tape keys",[48,25,66,50,54,50,46,20],"short","med","mid","med"],
+["sine choir",[26,37,30,55,65,75,52,8],"long","long","high","long"],
+["swell brass",[80,50,25,45,52,40,22,18],"med","short","high","med"]];
+let cur=0, v=P[0][1].slice(), env={}, shift=false, loop=true, t0=performance.now(), manual=null;
+const GATE=1.6;
+function loadPreset(i){cur=i;v=P[i][1].slice();const p=P[i];env={A:AW[p[2]],D:DW[p[3]],S:SW[p[4]],R:RW[p[5]]};syncKnobs();}
+function pre(t){const e=env;return t<e.A?t/e.A:t<e.A+e.D?1-(1-e.S)*(t-e.A)/e.D:e.S}
+function lvl(t){return t<GATE?pre(t):pre(GATE)*Math.max(0,1-(t-GATE)/env.R)}
+function cycleLen(){return GATE+env.R+0.5}
+// DCW as a fraction of BEND at time t (SWEEP 50 = none)
+function dcwFrac(t,sweep){const s=(sweep-50)/50,a=Math.abs(s);
+  if(s>=0)return (1-a)+a*lvl(t);
+  const tt=Math.min(t,GATE);return (1-a)+a*(1-Math.exp(-tt*3));}
+/* ------- phase maps (display approximations of the real ones) ------- */
+const lerp=(a,b,t)=>a+(b-a)*t, cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const WNAME=["SAW","SQR","PULSE","DBL","S-P","RES1","RES2","RES3"];
+function phiSaw(x,d){const a=.5-.47*d;return x<a?x*.5/a:.5+(x-a)*.5/(1-a)}
+function phiSqr(x,d){const h=.5*(1-.94*d);return x<.5?.5*Math.min(x/h,1):.5+.5*Math.min((x-.5)/h,1)}
+function phiPulse(x,d){return Math.min(x/(1-.85*d),1)}
+function phiDbl(x,d){return lerp(x,(2*x)%1,d)}
+function phiSP(x,d){return x<.5?.5*phiSaw(2*x,d):.5+.5*phiPulse(2*x-1,d)}
+const PHI=[phiSaw,phiSqr,phiPulse,phiDbl,phiSP];
+const RESN=[5,8,11], RESW=[x=>1-x,x=>1-Math.abs(2*x-1),x=>Math.min(1,x/.2,(1-x)/.2*1.0+.0)];
+function waveVal(k,x,d){x=((x%1)+1)%1;if(k<5)return Math.cos(2*Math.PI*PHI[k](x,d));
+  const n=1+d*RESN[k-5];return RESW[k-5](x)*Math.cos(2*Math.PI*n*x)}
+function morphVal(pos,x,d){const i=Math.floor(pos)%8,j=(i+1)%8,f=pos-Math.floor(pos);return lerp(waveVal(i,x,d),waveVal(j,x,d),f)}
+function mapPhi(k,x,d){return k<5?PHI[k](x,d):(1+d*RESN[k-5])*x}
+
+const PAL={bg:"#0B0E10",white:"#F2F6F7",dim:"#2A3A40",mid:"#4A6068",blue:"#4C9BE0",ochre:"#F0A640",grey:"#C8CCCE",red:"#FF4B2B"};
+const KC=[PAL.blue,PAL.ochre,PAL.grey,PAL.red];
+const SEQ=[0,4,2,6,1,5,3,7];
+let touched={n:0,at:-1e9};
+const pth=(d,s,w=2,f="none",x="")=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const txt=(x,y,s,t,f,a="start",w=600,x2="")=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="${a}" font-weight="${w}" ${x2} font-family="Barlow Semi Condensed,Arial Narrow,sans-serif" letter-spacing=".6">${t}</text>`;
+const pl=a=>"M"+a.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
+function sceneState(){const el=(performance.now()-t0)/1000,cl_=cycleLen(),loopN=Math.floor(el/cl_),T=el-loopN*cl_;
+  const note=SEQ[loopN%8],pitch=note/7,L=lvl(T);
+  let d=v[0]/100*dcwFrac(T,v[2]);d*=1+(v[3]-50)/50*(pitch-.5)*1.3;d=cl(d,0,1);
+  return {el,T,note,pitch,L,d,pos:v[1]/100*8};}
+function drawScene(svg,layer,S){
+  const o=[`<rect width="480" height="220" fill="${PAL.bg}"/>`];
+  const age=(performance.now()-touched.at)/1000,hot=n=>age<1.4&&touched.n===n;
+  const on=n=>(SHIFTV.includes(n)?1:0)===layer;                 // this knob's layer is the live one
+  const dm=n=>on(n)?1:.35;                                    // objects of the other layer step back
+  // sound name, small, top centre
+  o.push(txt(240,16,10,P[cur][0].toUpperCase(),PAL.mid,"middle",600));
+  // corner words: stock places them TL blue, TR grey, BL ochre, BR red
+  const corner=[[20,24,"start",0],[460,24,"end",2],[20,212,"start",1],[460,212,"end",3]];
+  corner.forEach(([x,y,a,i])=>{const n=layer?SHIFTV[i]:TURN[i];o.push(txt(x,y,11,NAMES[n],hot(n)?PAL.white:KC[i],a,700,`opacity="${hot(n)?1:.8}"`));});
+  if(layer)o.push(`<circle cx="${240+P[cur][0].length*3.2+10}" cy="12.5" r="2.6" fill="${PAL.red}"><animate attributeName="opacity" values="1;.25;1" dur="1s" repeatCount="indefinite"/></circle>`);
+  // axis with arrowhead, as the stock PD screen
+  const mid=100,amp=46,x0=34,x1=446;
+  o.push(pth(`M${x0-8} ${mid}H${x1+8}`,PAL.dim,1.2),pth(`M${x1+2} ${mid-3.5}L${x1+8} ${mid}L${x1+2} ${mid+3.5}`,PAL.dim,1.2));
+  // the wave: cycles on screen follow the note's pitch
+  const cyc=1.6+S.pitch*2.2,sc=S.el*.18*(1+S.pitch),det=(v[4]-50)/50,dbl=v[5]/100,cho=v[6]/100,vib=v[7]/100,amp_=amp*Math.max(S.L,.05);
+  const ghost=[],w1=[],w2=[],w3=[];
+  for(let i=0;i<=240;i++){const f=i/240,X=x0+(x1-x0)*f,x=f*cyc+sc;
+    const q=Math.sin(f*38+S.el*26)*vib*2.6*Math.min(1,S.el%cycleLen()/.4);
+    ghost.push([X,mid-amp*.3*Math.cos(2*Math.PI*x)]);
+    w1.push([X,mid-amp_*morphVal(S.pos,x,S.d)+q]);
+    const slip=det*S.el*.35;
+    w2.push([X,mid-amp_*morphVal(S.pos,x+slip,S.d)*(.55+.45*dbl)+q]);
+    w3.push([X+cho*11,mid-amp_*morphVal(S.pos,x,S.d)+q]);}
+  o.push(pth(pl(ghost),PAL.dim,1.6));
+  // grey: the second line; solid-ness is DOUBLE, slipping is DETUNE
+  o.push(pth(pl(w2),PAL.grey,.8+dbl*4,"none",`opacity="${(.12+.8*dbl)*dm(5)*(layer?1:1)}"`));
+  // red: chorus echo
+  if(cho>.02)o.push(pth(pl(w3),PAL.red,2.4,"none",`opacity="${(.15+.6*cho)*dm(6)}"`));
+  o.push(pth(pl(w1),PAL.white,5.2));
+  // blue handle: sits at the knee (the deepest point of the first cycle), dashed guide to the axis, as pd.svg
+  const win=Math.max(20,Math.round(240/cyc));let bi=60,by=-1e9;
+  for(let i=Math.round(120-win/2);i<=Math.round(120+win/2);i++)if(w1[i][1]>by){by=w1[i][1];bi=i}
+  const hxv=w1[bi][0],hy=w1[bi][1];
+  o.push(pth(`M${hxv} ${mid}V${hy}`,PAL.blue,1.2,"none",`stroke-dasharray="3 3" opacity="${.9*dm(0)}"`),
+    `<circle cx="${hxv}" cy="${hy}" r="${hot(0)?9:6.5}" fill="${PAL.blue}"/><circle cx="${hxv}" cy="${hy}" r="${11+Math.sin(S.el*4)*1.5}" fill="none" stroke="${PAL.blue}" stroke-width="1.2" opacity="${(.5+(layer?0:.3))*dm(0)}"/>`);
+  // WAVE: a ladder of eight glyphs with a slider, as the stock synth's oscillator column (top-left, under its word)
+  const gx=20,gy=32,gw=13,gp=5;
+  for(let k=0;k<8;k++){const pts=[];for(let i=0;i<=12;i++)pts.push([gx+k*(gw+gp)+gw*i/12,gy+5-5*waveVal(k,i/12,.75)]);
+    const near=Math.abs(((S.pos-k+4)%8+8)%8-4),lit=Math.max(0,1-near);
+    o.push(pth(pl(pts),lit>.5?PAL.blue:PAL.mid,lit>.5?1.8:1.2,"none",`opacity="${(lit>.05?.5+lit*.5:.65)*(layer?1:.85)}"`));}
+  const tx=gx+S.pos%8*(gw+gp)+gw/2;o.push(`<path d="M${tx-4} ${gy+16}L${tx+4} ${gy+16}L${tx} ${gy+11}z" fill="${hot(1)?PAL.white:PAL.blue}" opacity="${layer?1:.75}"/>`);
+  // OCHRE: SWEEP is the curve the bend travels along; the dot is the note now (bottom-left, above its word)
+  const sx=20,sy=170,sw=96,sh=26,cl2=cycleLen(),sp=[];
+  for(let i=0;i<=60;i++)sp.push([sx+sw*i/60,sy+sh-sh*cl(dcwFrac(cl2*i/60,v[2]),0,1)]);
+  o.push(pth(pl(sp),PAL.ochre,2,"none",`opacity="${dm(2)}"`),
+    `<circle cx="${sx}" cy="${sp[0][1]}" r="2.4" fill="${PAL.ochre}" opacity="${dm(2)}"/><circle cx="${sx+sw}" cy="${sp[60][1]}" r="2.4" fill="${PAL.ochre}" opacity="${dm(2)}"/>`,
+    `<circle cx="${sx+sw*S.T/cl2}" cy="${sy+sh-sh*cl(dcwFrac(S.T,v[2]),0,1)}" r="${hot(2)?5.5:4}" fill="${PAL.white}"/>`);
+  // OCHRE: KEY is the keyboard's tilt; the key being played lights
+  const kx0=170,ky=176,kw=17,kh=24;
+  for(let k=0;k<8;k++){const br=cl(.55+(v[3]-50)/50*(k/7-.5)*1.5,.1,1),played=k===S.note;
+    o.push(`<rect x="${kx0+k*(kw+3)}" y="${ky+kh-kh*br}" width="${kw}" height="${kh*br}" rx="2.5" fill="${played?PAL.white:PAL.ochre}" opacity="${played?1:.55*dm(3)+.15}"/>`);}
+  svg.innerHTML=o.join("");}
+function frame(){const S=sceneState();drawScene(document.getElementById("a"),0,S);drawScene(document.getElementById("b"),1,S);requestAnimationFrame(frame);}
+const kn=document.getElementById("knobs"),sel=document.getElementById("preset");
+P.forEach((p,i)=>sel.add(new Option((i+1)+". "+p[0],i)));
+for(let i=0;i<4;i++){const d=document.createElement("div");d.className="k";d.style.borderTop="3px solid "+KC[i];
+  d.innerHTML=[TURN[i],SHIFTV[i]].map(n=>`<div><label for="s${n}"><span>${NAMES[n]}</span><span id="o${n}"></span></label><input id="s${n}" type="range" min="0" max="100" style="accent-color:${KC[i]}"></div>`).join("");kn.appendChild(d);}
+for(let n=0;n<8;n++)document.getElementById("s"+n).oninput=e=>{v[n]=+e.target.value;touched={n,at:performance.now()};syncKnobs()};
+function syncKnobs(){for(let n=0;n<8;n++){document.getElementById("s"+n).value=v[n];document.getElementById("o"+n).textContent=v[n];}sel.value=cur;}
+sel.onchange=()=>loadPreset(+sel.value);
+loadPreset(0);requestAnimationFrame(frame);
+</script></body></html>

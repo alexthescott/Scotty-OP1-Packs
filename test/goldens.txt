@@ -1,349 +1,161 @@
-000 54777cc93182942f factory p00 note36 rate0
-001 f667fb782b5aed9c factory p00 note60 rate0
-002 5e94a67148b2a67a factory p00 note96 rate0
-003 7185cf8a72418122 factory p00 note36 rate50
-004 b119c5404fa0471b factory p00 note60 rate50
-005 8a423ebf1adff671 factory p00 note96 rate50
-006 50af9225024ff095 factory p00 note36 rate100
-007 9897854cde7c6d93 factory p00 note60 rate100
-008 6573df121e78b42f factory p00 note96 rate100
-009 ef8d71713f729ba7 factory p01 note36 rate0
-010 a9ee7b96527cc210 factory p01 note60 rate0
-011 6947840abdacc95c factory p01 note96 rate0
-012 3d2df9a7ca762f36 factory p01 note36 rate50
-013 f44c61e37eaf0f40 factory p01 note60 rate50
-014 88ed6abbc725916e factory p01 note96 rate50
-015 00370b386be035f5 factory p01 note36 rate100
-016 3a7df9b060c046bd factory p01 note60 rate100
-017 c276c0bd1891c43b factory p01 note96 rate100
-018 da64f0fe7205ea6a factory p02 note36 rate0
-019 8988c0cf3e56c886 factory p02 note60 rate0
-020 d85a6a80c9142ff9 factory p02 note96 rate0
-021 554a67b1854340a8 factory p02 note36 rate50
-022 40ef369db892c2f4 factory p02 note60 rate50
-023 94fd073b31ffe05f factory p02 note96 rate50
-024 706dc4e5b291e087 factory p02 note36 rate100
-025 55d107ad1e5d5fb4 factory p02 note60 rate100
-026 f8c7e8997d4e4136 factory p02 note96 rate100
-027 1b357fa461987c53 factory p03 note36 rate0
-028 456ec1455c3675ea factory p03 note60 rate0
-029 8a9e8fadb991ab5e factory p03 note96 rate0
-030 a3051f1b55fe18bb factory p03 note36 rate50
-031 d03a0074d1b1f06a factory p03 note60 rate50
-032 18c53d84f5bb0aa1 factory p03 note96 rate50
-033 1b2198e52690086a factory p03 note36 rate100
-034 be28da83022f4b20 factory p03 note60 rate100
-035 a659074571a8e894 factory p03 note96 rate100
-036 50b7ecbc47207b4d factory p04 note36 rate0
-037 6098a29f5c4ba4c5 factory p04 note60 rate0
-038 9cde75ced337baf5 factory p04 note96 rate0
-039 8df60200efc71381 factory p04 note36 rate50
-040 12ef7088740327a5 factory p04 note60 rate50
-041 2c9d2bda4681e99d factory p04 note96 rate50
-042 adbcffc19718c639 factory p04 note36 rate100
-043 e1a046929391e2b5 factory p04 note60 rate100
-044 dd4625d2438a0b19 factory p04 note96 rate100
-045 2ea12253077e9d85 factory p05 note36 rate0
-046 b1dbc1b588238407 factory p05 note60 rate0
-047 7a1ad2918e58f5a9 factory p05 note96 rate0
-048 0c462e91078ea88b factory p05 note36 rate50
-049 d0d84a49c51a530b factory p05 note60 rate50
-050 9e3d108808ec0a8e factory p05 note96 rate50
-051 0a3dcab0a3cdc5a6 factory p05 note36 rate100
-052 116ed5ff3df59b9b factory p05 note60 rate100
-053 a279dc07c7c4e949 factory p05 note96 rate100
-054 bde2ca9c3e3901cc factory p06 note36 rate0
-055 d413129f63cbd495 factory p06 note60 rate0
-056 639213aab381f262 factory p06 note96 rate0
-057 c6ef27b704806ac1 factory p06 note36 rate50
-058 62c68e19001ce2ac factory p06 note60 rate50
-059 6487ebe274fb3d55 factory p06 note96 rate50
-060 ccc7eb560abe948b factory p06 note36 rate100
-061 38a7de426ae9b054 factory p06 note60 rate100
-062 7e8c8c5f41654d26 factory p06 note96 rate100
-063 a3518e4fe5fb803d factory p07 note36 rate0
-064 47e232dfb7cf7925 factory p07 note60 rate0
-065 f0fa38db29a75ace factory p07 note96 rate0
-066 fb8682886f6b8daf factory p07 note36 rate50
-067 77c3fab7973521b8 factory p07 note60 rate50
-068 c9782128b0130b40 factory p07 note96 rate50
-069 49f107c525774e30 factory p07 note36 rate100
-070 e6b416516ea9bec4 factory p07 note60 rate100
-071 6124daadcb2b1cc4 factory p07 note96 rate100
-072 b2e311cf28d7d5c2 factory p08 note36 rate0
-073 988550c57a5c1c8e factory p08 note60 rate0
-074 31ba73ae294e9bb3 factory p08 note96 rate0
-075 e872a4f3a34eeadf factory p08 note36 rate50
-076 a3301bca7ef4e55c factory p08 note60 rate50
-077 8b1f945cf48d3b72 factory p08 note96 rate50
-078 8cff0f26cb56b4e3 factory p08 note36 rate100
-079 bfa2a2b86b9486b8 factory p08 note60 rate100
-080 58eeb8165436270b factory p08 note96 rate100
-081 d3448a79d666295d factory p09 note36 rate0
-082 e06b163a04059d6e factory p09 note60 rate0
-083 72f76cc6863221e5 factory p09 note96 rate0
-084 f36ee132ef9c83cb factory p09 note36 rate50
-085 bbba7a8b29b29786 factory p09 note60 rate50
-086 66b7f1a9e06301ea factory p09 note96 rate50
-087 bce6077b5d8e10a8 factory p09 note36 rate100
-088 7bec01090c8b7bdb factory p09 note60 rate100
-089 f3a8677bbd62b860 factory p09 note96 rate100
-090 347eaade2eb65afb factory p10 note36 rate0
-091 e7de4dd65b9e4d08 factory p10 note60 rate0
-092 a1ce3278a454391c factory p10 note96 rate0
-093 a3a70ed715ebb6d8 factory p10 note36 rate50
-094 67ddcf0c1bb93dd8 factory p10 note60 rate50
-095 f5d5845f57c66343 factory p10 note96 rate50
-096 33c71acb7c981e42 factory p10 note36 rate100
-097 419d1ef36f9e3c28 factory p10 note60 rate100
-098 42ef5eee3a3f0a30 factory p10 note96 rate100
-099 ba5f678e551045e8 factory p11 note36 rate0
-100 9db1fe3adafadf84 factory p11 note60 rate0
-101 5c528409cf7ee5c8 factory p11 note96 rate0
-102 fa17f077e008c290 factory p11 note36 rate50
-103 f2b27d301bbb091f factory p11 note60 rate50
-104 96e21fed9cd2a7b5 factory p11 note96 rate50
-105 bff6484a1c556cd1 factory p11 note36 rate100
-106 5e33187b6b7f4442 factory p11 note60 rate100
-107 d32ae393c571e957 factory p11 note96 rate100
-108 e7f3aec1213f6de0 factory p12 note36 rate0
-109 1e4d8559c6638cdc factory p12 note60 rate0
-110 9130232a40ab2c72 factory p12 note96 rate0
-111 62f59a5374c77a2d factory p12 note36 rate50
-112 83f9265f17ce0e87 factory p12 note60 rate50
-113 b0115bc46e8d8a24 factory p12 note96 rate50
-114 96958e4d0498bf57 factory p12 note36 rate100
-115 6d7eda219fd44b57 factory p12 note60 rate100
-116 0fdcecd5afde3464 factory p12 note96 rate100
-117 1cfafb90181192f6 factory p13 note36 rate0
-118 e64690b06db47a91 factory p13 note60 rate0
-119 c5a368ed01fedbaf factory p13 note96 rate0
-120 104599cc8a49f4c7 factory p13 note36 rate50
-121 51c7eef572b2b0ba factory p13 note60 rate50
-122 ee7d85337d388406 factory p13 note96 rate50
-123 cdc32f9291fb38e6 factory p13 note36 rate100
-124 681c03c7852d167d factory p13 note60 rate100
-125 3867cf68001eaeff factory p13 note96 rate100
-126 e7c155d6319cbc0e factory p14 note36 rate0
-127 30643ea126725949 factory p14 note60 rate0
-128 3b19ecd4d399436b factory p14 note96 rate0
-129 f9219ba52e43caa5 factory p14 note36 rate50
-130 27c7a21b1e43f36a factory p14 note60 rate50
-131 4958209b5ba73b32 factory p14 note96 rate50
-132 46710cf2791f6c30 factory p14 note36 rate100
-133 ec055669f3e2baf5 factory p14 note60 rate100
-134 2efcf0572207959c factory p14 note96 rate100
-135 91f6f3abfd32cc31 edited  p00 mode0 chorus0
-136 feb51b980882b7c1 edited  p00 mode1 chorus0
-137 63a5fc280e633b49 edited  p00 mode2 chorus0
-138 886445a9c323209d edited  p00 mode3 chorus0
-139 d361fce01b97c124 edited  p00 mode0 chorus1
-140 248dcf601cf1bb11 edited  p00 mode1 chorus1
-141 dfd3cce1659a9270 edited  p00 mode2 chorus1
-142 935ca4e8fab175c0 edited  p00 mode3 chorus1
-143 dd9e00ca56a8066f edited  p00 mode0 chorus2
-144 60d8c56bbf46ec6d edited  p00 mode1 chorus2
-145 c41eb58cefda88ac edited  p00 mode2 chorus2
-146 a3029d2c22d6c649 edited  p00 mode3 chorus2
-147 3d0ca290c93cdc91 edited  p01 mode0 chorus0
-148 5b8cd70776a0be79 edited  p01 mode1 chorus0
-149 4b89fb7e80eb965d edited  p01 mode2 chorus0
-150 a14f028c0ca0a3c1 edited  p01 mode3 chorus0
-151 289063c207a44969 edited  p01 mode0 chorus1
-152 75358268b1f0e205 edited  p01 mode1 chorus1
-153 25be14c1ce419080 edited  p01 mode2 chorus1
-154 83864b531ebcd50a edited  p01 mode3 chorus1
-155 efc6d4137bc3fae9 edited  p01 mode0 chorus2
-156 84555e05ca119ae7 edited  p01 mode1 chorus2
-157 5b80e851cefddf34 edited  p01 mode2 chorus2
-158 aeffe3cd6390686e edited  p01 mode3 chorus2
-159 f499d6ca14d4297d edited  p02 mode0 chorus0
-160 1da4a5bbd770ad09 edited  p02 mode1 chorus0
-161 9547881aaf27a639 edited  p02 mode2 chorus0
-162 7a6dd0f005ddd461 edited  p02 mode3 chorus0
-163 76c6cfc196b5ecec edited  p02 mode0 chorus1
-164 6867c00fcd52ad82 edited  p02 mode1 chorus1
-165 2ed2c34f54b16fbf edited  p02 mode2 chorus1
-166 b58ac53fad85bb8b edited  p02 mode3 chorus1
-167 f0d33898d7d9f001 edited  p02 mode0 chorus2
-168 3946c3941b03d149 edited  p02 mode1 chorus2
-169 54686653a31a0e89 edited  p02 mode2 chorus2
-170 fdee31e9c1e45c70 edited  p02 mode3 chorus2
-171 8bee1e59f18e9ef5 edited  p03 mode0 chorus0
-172 5ae455b31e8eac81 edited  p03 mode1 chorus0
-173 4bb9b2567a3165a5 edited  p03 mode2 chorus0
-174 8a38534e535f68bd edited  p03 mode3 chorus0
-175 db30f883ed390545 edited  p03 mode0 chorus1
-176 44a2c0bb9f0f3812 edited  p03 mode1 chorus1
-177 08a7cc3aa7c72474 edited  p03 mode2 chorus1
-178 8c61bcbced3db87f edited  p03 mode3 chorus1
-179 134807dbe49b3628 edited  p03 mode0 chorus2
-180 58c518f89b0fae3c edited  p03 mode1 chorus2
-181 4518d05f19c8313e edited  p03 mode2 chorus2
-182 0210a48d8e249eec edited  p03 mode3 chorus2
-183 03d0d08958481b45 edited  p04 mode0 chorus0
-184 90aecce470f89e4d edited  p04 mode1 chorus0
-185 83306e2a5872a0b1 edited  p04 mode2 chorus0
-186 6e6cc0b9cba579d9 edited  p04 mode3 chorus0
-187 8b0d05449f3f9b61 edited  p04 mode0 chorus1
-188 164e6b6701dd7f85 edited  p04 mode1 chorus1
-189 2cc630b576cec441 edited  p04 mode2 chorus1
-190 4279161757413ea5 edited  p04 mode3 chorus1
-191 8b0d05449f3f9b61 edited  p04 mode0 chorus2
-192 164e6b6701dd7f85 edited  p04 mode1 chorus2
-193 2cc630b576cec441 edited  p04 mode2 chorus2
-194 4279161757413ea5 edited  p04 mode3 chorus2
-195 3a0ae2a8d9d165a1 edited  p05 mode0 chorus0
-196 8c951fc534046651 edited  p05 mode1 chorus0
-197 9cf12c74619b3df5 edited  p05 mode2 chorus0
-198 673c2941d9efbc55 edited  p05 mode3 chorus0
-199 e09b0cb0c3b11354 edited  p05 mode0 chorus1
-200 84206ca1db1ab9ce edited  p05 mode1 chorus1
-201 353b53b89306323e edited  p05 mode2 chorus1
-202 f7d028baf3857008 edited  p05 mode3 chorus1
-203 d8e9e9c6b1896e5b edited  p05 mode0 chorus2
-204 62f92d54b00078ca edited  p05 mode1 chorus2
-205 e9b58f2e0118eb5d edited  p05 mode2 chorus2
-206 8a948c88b5e21dcc edited  p05 mode3 chorus2
-207 6ca974004433ae79 edited  p06 mode0 chorus0
-208 97e456341eda1985 edited  p06 mode1 chorus0
-209 304a16c56f8114f5 edited  p06 mode2 chorus0
-210 61a3a61219a6bccd edited  p06 mode3 chorus0
-211 c35587a108b015e8 edited  p06 mode0 chorus1
-212 8baa90ef7845987a edited  p06 mode1 chorus1
-213 916203a8e72f1500 edited  p06 mode2 chorus1
-214 fe281eb432c6e591 edited  p06 mode3 chorus1
-215 902cd7355f45db85 edited  p06 mode0 chorus2
-216 e6e93534f6024b23 edited  p06 mode1 chorus2
-217 8f040e9f074ec908 edited  p06 mode2 chorus2
-218 b3ded886c607eab3 edited  p06 mode3 chorus2
-219 ebc0668f4239e905 edited  p07 mode0 chorus0
-220 b7d2bfa33e9205a9 edited  p07 mode1 chorus0
-221 f11070488c961ef9 edited  p07 mode2 chorus0
-222 dba46933ba426805 edited  p07 mode3 chorus0
-223 024e99cb0310491b edited  p07 mode0 chorus1
-224 2fdea5236264a1c7 edited  p07 mode1 chorus1
-225 49af3885774bfd42 edited  p07 mode2 chorus1
-226 008f7aff5a8176d1 edited  p07 mode3 chorus1
-227 4cd1ea96d95efb0d edited  p07 mode0 chorus2
-228 663f1b438c5b3ee5 edited  p07 mode1 chorus2
-229 4d796f4d320acb73 edited  p07 mode2 chorus2
-230 8fe0a398dfaa6676 edited  p07 mode3 chorus2
-231 662de617c8f80cb1 edited  p08 mode0 chorus0
-232 5d753b122b9da9a5 edited  p08 mode1 chorus0
-233 dd4898d3d395afbd edited  p08 mode2 chorus0
-234 549ad7d54dce7d0d edited  p08 mode3 chorus0
-235 1cf805eceebb43cf edited  p08 mode0 chorus1
-236 b8e91a2115d97bfb edited  p08 mode1 chorus1
-237 92db5b50738dc3dc edited  p08 mode2 chorus1
-238 6b6b7a94975d88d8 edited  p08 mode3 chorus1
-239 703f9a54016221eb edited  p08 mode0 chorus2
-240 934d751c9f1ed74b edited  p08 mode1 chorus2
-241 1181d1d28e5ae687 edited  p08 mode2 chorus2
-242 f0cce43971a653a6 edited  p08 mode3 chorus2
-243 f2cec9f3be3b1fa9 edited  p09 mode0 chorus0
-244 9776c6a02b8c6869 edited  p09 mode1 chorus0
-245 37a7ca1b0228c605 edited  p09 mode2 chorus0
-246 ed4c4eb7af43651d edited  p09 mode3 chorus0
-247 e659967308e18b07 edited  p09 mode0 chorus1
-248 fcc3ccd797118578 edited  p09 mode1 chorus1
-249 020338eb323f1781 edited  p09 mode2 chorus1
-250 90a5ff212399dfd2 edited  p09 mode3 chorus1
-251 c6dc897b3c71731a edited  p09 mode0 chorus2
-252 e2ff7214f7ef46c0 edited  p09 mode1 chorus2
-253 0273cfb150519b1b edited  p09 mode2 chorus2
-254 700b83320971ec3e edited  p09 mode3 chorus2
-255 a6456aafb36d6b21 edited  p10 mode0 chorus0
-256 767b4082a684301d edited  p10 mode1 chorus0
-257 7d8c18cf6b2f72c9 edited  p10 mode2 chorus0
-258 979d9899c961f05d edited  p10 mode3 chorus0
-259 0c2974fa2054e52b edited  p10 mode0 chorus1
-260 321ebe20c2fdeab6 edited  p10 mode1 chorus1
-261 0217425ecdca876c edited  p10 mode2 chorus1
-262 4aa658f4ba6d0f75 edited  p10 mode3 chorus1
-263 39d1b5041fa2c61a edited  p10 mode0 chorus2
-264 914f0eba34be7de5 edited  p10 mode1 chorus2
-265 df4a57038670dcf8 edited  p10 mode2 chorus2
-266 1428e246ac37c19a edited  p10 mode3 chorus2
-267 70cb1839054f21bd edited  p11 mode0 chorus0
-268 ca8099bd8bd0f659 edited  p11 mode1 chorus0
-269 2832254f1fee9965 edited  p11 mode2 chorus0
-270 e684cbb0ddb0e401 edited  p11 mode3 chorus0
-271 368c4839aae93d53 edited  p11 mode0 chorus1
-272 c23018b45dec596c edited  p11 mode1 chorus1
-273 9586d8f70c0eaeb6 edited  p11 mode2 chorus1
-274 2c9dd1ab2f32fa33 edited  p11 mode3 chorus1
-275 0e8dd8c01f29a1b2 edited  p11 mode0 chorus2
-276 913de1de8680a365 edited  p11 mode1 chorus2
-277 7ff5e848dcd88798 edited  p11 mode2 chorus2
-278 d1241327bab0b66c edited  p11 mode3 chorus2
-279 e66624d50dc31391 edited  p12 mode0 chorus0
-280 a91d73be934831d9 edited  p12 mode1 chorus0
-281 b74230e5dd510925 edited  p12 mode2 chorus0
-282 a5f0e5f0e6a99219 edited  p12 mode3 chorus0
-283 2da9a155ea6a6f2f edited  p12 mode0 chorus1
-284 6b09922ff0170f8c edited  p12 mode1 chorus1
-285 40aa90e2c4dc21b7 edited  p12 mode2 chorus1
-286 7d8944a936173ad6 edited  p12 mode3 chorus1
-287 b7d5f62e511e789d edited  p12 mode0 chorus2
-288 27dfeeb9c4dd93ff edited  p12 mode1 chorus2
-289 a70e868b88a13f06 edited  p12 mode2 chorus2
-290 9d6535effa6438a5 edited  p12 mode3 chorus2
-291 0c03c358dce60605 edited  p13 mode0 chorus0
-292 2a576db0fa14b749 edited  p13 mode1 chorus0
-293 d543eeaa5b951369 edited  p13 mode2 chorus0
-294 b28933c7f9f745e1 edited  p13 mode3 chorus0
-295 79b5599952f5b44b edited  p13 mode0 chorus1
-296 abf0461df27c1483 edited  p13 mode1 chorus1
-297 dc7548792c25ff87 edited  p13 mode2 chorus1
-298 29632b554cc30da8 edited  p13 mode3 chorus1
-299 7012b8901943a2ea edited  p13 mode0 chorus2
-300 74e4d47cd9310383 edited  p13 mode1 chorus2
-301 d27a89cf3f4e05ad edited  p13 mode2 chorus2
-302 08bc081f5571071f edited  p13 mode3 chorus2
-303 f677231b1d410979 edited  p14 mode0 chorus0
-304 a4d7f3e51a7f0a35 edited  p14 mode1 chorus0
-305 a6d99b9855bdc049 edited  p14 mode2 chorus0
-306 6ed9e40e018da1c5 edited  p14 mode3 chorus0
-307 965dbfb8f9e8787e edited  p14 mode0 chorus1
-308 3334a6b66d6c59cf edited  p14 mode1 chorus1
-309 d93544dd017b5157 edited  p14 mode2 chorus1
-310 0ad324db96e47940 edited  p14 mode3 chorus1
-311 51b4140da3bbfe3f edited  p14 mode0 chorus2
-312 fb7d9f3541bda262 edited  p14 mode1 chorus2
-313 b35e4130d82bba3b edited  p14 mode2 chorus2
-314 550a55d1142b88fc edited  p14 mode3 chorus2
-315 e310e324be2aaa81 economy p00
-316 8ba91b280f329e49 economy p01
-317 1161e659725356c5 economy p02
-318 c9d283ff15495c85 economy p03
-319 dc2c4e3f8861c44d economy p04
-320 6f4e388033ee477d economy p05
-321 a837bac8cb9ca115 economy p06
-322 f924e9c0243e13f1 economy p07
-323 c7e73d53ccd35335 economy p08
-324 ebd46e208ac32b15 economy p09
-325 cbb37076c40908bd economy p10
-326 77bcc2298cb2b91d economy p11
-327 d517a6c0b8990611 economy p12
-328 3ef5a1a380eafea1 economy p13
-329 7438d13fb02d5b75 economy p14
-330 6df3abb675ec9b6e factory p15 note36 rate0
-331 1a72317035826b19 factory p15 note60 rate0
-332 6716b5038801a0bb factory p15 note96 rate0
-333 d9158b830fa4015f factory p15 note36 rate50
-334 a93d7ece8f2ae0ec factory p15 note60 rate50
-335 9b598517836c6f18 factory p15 note96 rate50
-336 baa67d08db2be2d0 factory p15 note36 rate100
-337 842f8f9612a26093 factory p15 note60 rate100
-338 6b9fa02cc3c80fb0 factory p15 note96 rate100
-339 bd6ba9c4247ef17e factory p16 note36 rate0
-340 c373a628d0e4b14a factory p16 note60 rate0
-341 c371e2c251c0d504 factory p16 note96 rate0
-342 98183c8aa595d634 factory p16 note36 rate50
-343 4d895e22979979af factory p16 note60 rate50
-344 ec5dd0e701976f78 factory p16 note96 rate50
-345 5fb85a54cb1bd116 factory p16 note36 rate100
-346 55fa2a0b20f41287 factory p16 note60 rate100
-347 a215cd39495bdf7e factory p16 note96 rate100
-all aff11303aaecbc8d
+000 e9c024c927df53d4 peak 23887 clip    0 sound neon brass    note36 neutral
+001 61c46e27ec1cdc24 peak 23903 clip    0 sound neon brass    note60 neutral
+002 061395ded4662849 peak 23900 clip    0 sound neon brass    note96 neutral
+003 a3d11e7fc86c8d59 peak 19152 clip    0 sound neon brass    note36 pushed
+004 8dc452ad1f6a96a5 peak 19003 clip    0 sound neon brass    note60 pushed
+005 159b5d35d8026b19 peak 19288 clip    0 sound neon brass    note96 pushed
+006 cd85a960e43f0f67 peak 20630 clip    0 sound dx bell keys  note36 neutral
+007 5a652ba50f33450c peak 19580 clip    0 sound dx bell keys  note60 neutral
+008 fc9e224971b9d759 peak 21027 clip    0 sound dx bell keys  note96 neutral
+009 96ad2a8a4a69b726 peak 17459 clip    0 sound dx bell keys  note36 pushed
+010 6c74c7b9f00381dc peak 17643 clip    0 sound dx bell keys  note60 pushed
+011 a6bbf942e40747b3 peak 18120 clip    0 sound dx bell keys  note96 pushed
+012 c3c4b11b28092c3f peak 27165 clip    0 sound synthwave pad note36 neutral
+013 fe6fcaa351a15188 peak 28729 clip    0 sound synthwave pad note60 neutral
+014 74a4430a6b1cc852 peak 28154 clip    0 sound synthwave pad note96 neutral
+015 0b9b7413414ea3f5 peak 19998 clip    0 sound synthwave pad note36 pushed
+016 251db62011eb9127 peak 20208 clip    0 sound synthwave pad note60 pushed
+017 97ee2809a192142d peak 20066 clip    0 sound synthwave pad note96 pushed
+018 be1307f7594453c1 peak 25567 clip    0 sound pop lead      note36 neutral
+019 0dc091a5db1a371f peak 25735 clip    0 sound pop lead      note60 neutral
+020 fd662a673aefb41c peak 25731 clip    0 sound pop lead      note96 neutral
+021 7f36a7d514fe92f2 peak 19614 clip    0 sound pop lead      note36 pushed
+022 66f9cff070dfccad peak 19860 clip    0 sound pop lead      note60 pushed
+023 4c0dc347c40bfbc1 peak 19805 clip    0 sound pop lead      note96 pushed
+024 946ec97cfc4b9279 peak 20594 clip    0 sound marimba       note36 neutral
+025 025a124806f2cdde peak 20600 clip    0 sound marimba       note60 neutral
+026 dc2ef430b09382da peak 20600 clip    0 sound marimba       note96 neutral
+027 3dd3c5f75f7c84b0 peak 18598 clip    0 sound marimba       note36 pushed
+028 09ec5b35dbf057d3 peak 18642 clip    0 sound marimba       note60 pushed
+029 986f7a2f57ea9d16 peak 18644 clip    0 sound marimba       note96 pushed
+030 0dc1163baf9d6263 peak 24532 clip    0 sound wobble keys   note36 neutral
+031 ed340aab3096a544 peak 24590 clip    0 sound wobble keys   note60 neutral
+032 60dd38ec91421977 peak 24592 clip    0 sound wobble keys   note96 neutral
+033 000b440ccf9cc00e peak 19550 clip    0 sound wobble keys   note36 pushed
+034 be916579f5117670 peak 19639 clip    0 sound wobble keys   note60 pushed
+035 4f0b29608a1ba7e2 peak 19565 clip    0 sound wobble keys   note96 pushed
+036 26919232a36b0a93 peak 24475 clip    0 sound bedroom lead  note36 neutral
+037 15e04cf0da640c9d peak 24500 clip    0 sound bedroom lead  note60 neutral
+038 aa1c65d345686b7c peak 24473 clip    0 sound bedroom lead  note96 neutral
+039 9cc478600fcccf07 peak 19333 clip    0 sound bedroom lead  note36 pushed
+040 a15ce5c9d47204bb peak 19137 clip    0 sound bedroom lead  note60 pushed
+041 11683a053d1f6d8c peak 19338 clip    0 sound bedroom lead  note96 pushed
+042 1e09cad269170fbc peak 25914 clip    0 sound hazy pad      note36 neutral
+043 1b21fa997756a061 peak 27702 clip    0 sound hazy pad      note60 neutral
+044 ef57ca87e7bf1909 peak 27055 clip    0 sound hazy pad      note96 neutral
+045 55378c0644cc9d4b peak 19353 clip    0 sound hazy pad      note36 pushed
+046 d5c850849acd4721 peak 19511 clip    0 sound hazy pad      note60 pushed
+047 c924421dde131df3 peak 20043 clip    0 sound hazy pad      note96 pushed
+048 c7a0a2c7123a72be peak 18614 clip    0 sound toy glock     note36 neutral
+049 c415afea9e8016fe peak 18622 clip    0 sound toy glock     note60 neutral
+050 793610a64643241b peak 18675 clip    0 sound toy glock     note96 neutral
+051 b253d27fb9f6875f peak 17603 clip    0 sound toy glock     note36 pushed
+052 60d3056ce980f7cd peak 17578 clip    0 sound toy glock     note60 pushed
+053 c6abf1c5f90812bc peak 17590 clip    0 sound toy glock     note96 pushed
+054 ff0ed1921b7e744e peak 22997 clip    0 sound lofi pluck    note36 neutral
+055 fae408ce1ffd43e3 peak 23123 clip    0 sound lofi pluck    note60 neutral
+056 d19412bd79bbd75a peak 23065 clip    0 sound lofi pluck    note96 neutral
+057 6c2a243aaa16ca16 peak 18962 clip    0 sound lofi pluck    note36 pushed
+058 e847dec582872ad3 peak 18921 clip    0 sound lofi pluck    note60 pushed
+059 cda1ba88b7cfa65f peak 18975 clip    0 sound lofi pluck    note96 pushed
+060 2878ebe263357cb5 peak 18020 clip    0 sound sub sine      note36 neutral
+061 80f53c845bd858b9 peak 18020 clip    0 sound sub sine      note60 neutral
+062 0ace115f4efc5ad9 peak 18020 clip    0 sound sub sine      note96 neutral
+063 6fd91225b9d2f172 peak 18021 clip    0 sound sub sine      note36 pushed
+064 369ba058ef0f688d peak 18021 clip    0 sound sub sine      note60 pushed
+065 e6c1edc81df5ce37 peak 18021 clip    0 sound sub sine      note96 pushed
+066 c98abb180d161479 peak 18021 clip    0 sound pluck bass    note36 neutral
+067 1a25cd98be6fd389 peak 18021 clip    0 sound pluck bass    note60 neutral
+068 28f71f97c3bb038d peak 18021 clip    0 sound pluck bass    note96 neutral
+069 2bafb72480f8e5bd peak 18022 clip    0 sound pluck bass    note36 pushed
+070 67c9937f3915c533 peak 18022 clip    0 sound pluck bass    note60 pushed
+071 778d4d23ad987bfb peak 18022 clip    0 sound pluck bass    note96 pushed
+072 ef098164cc5b1833 peak 20550 clip    0 sound reso bass     note36 neutral
+073 f98dc5089bea84fb peak 20524 clip    0 sound reso bass     note60 neutral
+074 e32a41f802787dd8 peak 20533 clip    0 sound reso bass     note96 neutral
+075 2b8f10981b955e2a peak 18481 clip    0 sound reso bass     note36 pushed
+076 f1876bb76b26fde6 peak 18375 clip    0 sound reso bass     note60 pushed
+077 ffd8705e3e87718f peak 18420 clip    0 sound reso bass     note96 pushed
+078 2d2e29d2c7084bb1 peak 18018 clip    0 sound square bass   note36 neutral
+079 3ef3d33ceda1a509 peak 18018 clip    0 sound square bass   note60 neutral
+080 0a8930049462f089 peak 18018 clip    0 sound square bass   note96 neutral
+081 db5be4d3e8a977ab peak 18018 clip    0 sound square bass   note36 pushed
+082 f3bb3a5b734ae0c0 peak 18018 clip    0 sound square bass   note60 pushed
+083 fffb9ce1efd9284b peak 18018 clip    0 sound square bass   note96 pushed
+084 3a39816f531f3c99 peak 19788 clip    0 sound reed lead     note36 neutral
+085 3067aa4cb29d3326 peak 20436 clip    0 sound reed lead     note60 neutral
+086 46de127484d9e70c peak 20453 clip    0 sound reed lead     note96 neutral
+087 fe8f69eef807f5d4 peak 17953 clip    0 sound reed lead     note36 pushed
+088 5db7659b7bcccd2d peak 18122 clip    0 sound reed lead     note60 pushed
+089 17d3d179c8e2ece1 peak 18084 clip    0 sound reed lead     note96 pushed
+090 86b957c584393d3a peak 22064 clip    0 sound sync lead     note36 neutral
+091 a3cc00435e18ea6a peak 21651 clip    0 sound sync lead     note60 neutral
+092 d886242a98163d57 peak 22593 clip    0 sound sync lead     note96 neutral
+093 beea9e1c765e6716 peak 18302 clip    0 sound sync lead     note36 pushed
+094 e611cfad29ef244c peak 18207 clip    0 sound sync lead     note60 pushed
+095 985645fa4b7d3ac5 peak 18292 clip    0 sound sync lead     note96 pushed
+096 7aad7aa18edf22d9 peak 26055 clip    0 sound velvet choir  note36 neutral
+097 39e2baf6b2a08470 peak 27390 clip    0 sound velvet choir  note60 neutral
+098 6bba344c358608a9 peak 27229 clip    0 sound velvet choir  note96 neutral
+099 a47899612554d40a peak 19439 clip    0 sound velvet choir  note36 pushed
+100 89e7301eff45dec3 peak 19922 clip    0 sound velvet choir  note60 pushed
+101 e96838fa49fff742 peak 19586 clip    0 sound velvet choir  note96 pushed
+102 7e5c2cbb737e3ea3 peak 23284 clip    0 sound glass pad     note36 neutral
+103 770245f1d2b847bf peak 23467 clip    0 sound glass pad     note60 neutral
+104 04c1e72617589f9e peak 24944 clip    0 sound glass pad     note96 neutral
+105 20febd8443334fbc peak 17319 clip    0 sound glass pad     note36 pushed
+106 82d9815d7d2703ce peak 18955 clip    0 sound glass pad     note60 pushed
+107 6676fa65ba2c72a6 peak 18326 clip    0 sound glass pad     note96 pushed
+108 51f8f8187b89b4b7 peak 21745 clip    0 sound brittle pluck note36 neutral
+109 a42225a65ad5bbbc peak 21815 clip    0 sound brittle pluck note60 neutral
+110 fd70137b89c1abd8 peak 21815 clip    0 sound brittle pluck note96 neutral
+111 5e86e5ea74bbabd4 peak 18782 clip    0 sound brittle pluck note36 pushed
+112 f99d76f112fa9362 peak 18910 clip    0 sound brittle pluck note60 pushed
+113 8454c610fab23ebc peak 18912 clip    0 sound brittle pluck note96 pushed
+114 d49acb325e39ae53 peak 22446 clip    0 sound koto          note36 neutral
+115 48fdba9660156b4e peak 22468 clip    0 sound koto          note60 neutral
+116 53181458feeda76a peak 22469 clip    0 sound koto          note96 neutral
+117 c4dc1794e48b5939 peak 18926 clip    0 sound koto          note36 pushed
+118 3e8f42e3ca5e4e35 peak 18736 clip    0 sound koto          note60 pushed
+119 004f53f5c9a70f26 peak 18919 clip    0 sound koto          note96 pushed
+120 7ef2a980d7c92539 peak 23883 clip    0 ring wave0
+121 0fdfef29740195b0 peak 23708 clip    0 ring wave6
+122 d3c9570777ec43e2 peak 23887 clip    0 ring wave12
+123 80409e662f2fbe01 peak 23895 clip    0 ring wave18
+124 643baf895ffba625 peak 23889 clip    0 ring wave24
+125 871033fcc49624e0 peak 23870 clip    0 ring wave30
+126 4943ff21ea541d5b peak 23874 clip    0 ring wave36
+127 e3118bc09ecfea28 peak 23723 clip    0 ring wave42
+128 e0f57342413b5a4f peak 23554 clip    0 ring wave48
+129 df681185a2908a65 peak 22561 clip    0 ring wave54
+130 27dd53f43fab32f0 peak 21987 clip    0 ring wave60
+131 d19674db980f66ae peak 19205 clip    0 ring wave66
+132 357027279a79380a peak 20825 clip    0 ring wave72
+133 8215d7c6d3badabc peak 22356 clip    0 ring wave78
+134 c6d71a1070f7aa55 peak 22814 clip    0 ring wave84
+135 305d33fec56ce452 peak 21173 clip    0 ring wave90
+136 7ef2a980d7c92539 peak 23883 clip    0 ring wave100
+137 a1e60d2e302edf21 peak 23187 clip    0 economy neon brass
+138 3c120e9af1481ef5 peak 21007 clip    0 economy dx bell keys
+139 52c815f4d00acbd5 peak 28353 clip    0 economy synthwave pad
+140 31a77070b16782ed peak 24909 clip    0 economy pop lead
+141 c14113c1774b52f5 peak 20317 clip    0 economy marimba
+142 34eed7806109b47d peak 23761 clip    0 economy wobble keys
+143 e8d2994ea11200a5 peak 23761 clip    0 economy bedroom lead
+144 40a5c37c42c7ee8d peak 27205 clip    0 economy hazy pad
+145 69f4a97034950149 peak 18567 clip    0 economy toy glock
+146 3d96b207504562cd peak 22613 clip    0 economy lofi pluck
+147 327e54477935efc5 peak 18021 clip    0 economy sub sine
+148 432d73922e2c6ec5 peak 18021 clip    0 economy pluck bass
+149 b2ef4ff3748f0c3d peak 20315 clip    0 economy reso bass
+150 6a85bf3b0fb27fd9 peak 18021 clip    0 economy square bass
+151 8e38189b557fa91d peak 19994 clip    0 economy reed lead
+152 92762e47f7025ec1 peak 23204 clip    0 economy sync lead
+153 dc70eff5bbec5085 peak 26630 clip    0 economy velvet choir
+154 83319ea09a310779 peak 24872 clip    0 economy glass pad
+155 21ef08252fe010bd peak 21465 clip    0 economy brittle pluck
+156 56ac339008db683d peak 22039 clip    0 economy koto
+157 4f838c0baf55e4d7 peak 20308 clip    0 extreme 0
+158 e9a405263c82dac1 peak 18021 clip    0 extreme 1
+159 6f4b44e966c25a6f peak 19619 clip    0 extreme 2
+all 28d9b737f8c5539e (worst peak 28729)
