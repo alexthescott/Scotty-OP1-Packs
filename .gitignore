@@ -2,3 +2,5 @@ __pycache__/
 *.pack
 test/build/
 .DS_Store
+cosmo_card.s
+cosmo_pictures.s

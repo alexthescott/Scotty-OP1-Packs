@@ -4,13 +4,20 @@ An OP-1 Field synth-engine pack (open-field). Phase distortion is the draw: a co
 waves in a ring, a second detuned line, chorus and vibrato. The unit's own ADSR shapes the note; Cosmo adds a
 shadow "bend over a note" (SWEEP) so the timbre moves with the envelope instead of a second envelope editor.
 
+![Cosmo's main page running in the op1emu emulator](docs/screens/1-squiggle.png)
+![Cosmo's second page running in the op1emu emulator](docs/screens/3-page-two.png)
+
+*Page one and page two, captured from the op1emu emulator.*
+
 Eight knob values (the sound's saved values), page one. Press any encoder for page two: eight more settings
 (curve, settle (sweep time), span, spread, velocity, partner, chorus and vibrato rates). Page two is session-only: it is
 not saved with the sound and resets when the slot leaves Cosmo.
 
 ## Build
     OPEN_FIELD=/path/to/open-field tools/build.sh [out.pack]
-Needs open-field's toolchain; makes `cosmo_card.s` and `cosmo.pack`.
+Needs open-field's toolchain; makes `cosmo.pack` (and the generated `cosmo_card.s`, `cosmo_pictures.s`).
+
+Sounds live in `presets/`; `gen_cosmo.py` writes them.
 
 ## Tests
     cd test && make check      # host render against goldens.txt

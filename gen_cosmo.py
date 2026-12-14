@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Generates cosmo's tables (cosmo_tables.inc) and its sound files. Run from anywhere; writes next to
-itself. Not part of the pack build: after changing the sounds, re-run it, then build the pack."""
+"""Generates cosmo's tables (cosmo_tables.inc) its sound files (presets/) and the list of them. Run from
+anywhere. Not part of the pack build: after changing the sounds, re-run it, then build the pack."""
 import json, math, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+PRESETS = os.path.join(HERE, "presets")
 RATE = 88200
 FRAMES = 128
 
@@ -106,12 +107,11 @@ def knob_word(idx, value):
 
 def write_sounds():
     assert len(SOUNDS) == 20 and len({s[0] for s in SOUNDS}) == 20 and all(len(s[0]) <= 15 for s in SOUNDS)
+    os.makedirs(PRESETS, exist_ok=True)
     keep = {s[0].replace(" ", "-") + ".json" for s in SOUNDS}
-    for fn in os.listdir(HERE):                     # the earlier set's files go
-        if fn.endswith(".json") and fn != "recipe.json" and fn not in keep:
-            with open(os.path.join(HERE, fn)) as f:
-                if json.load(f).get("op1f_engine") == "cosmo":
-                    os.remove(os.path.join(HERE, fn))
+    for fn in os.listdir(PRESETS):                  # the earlier set's files go
+        if fn.endswith(".json") and fn not in keep:
+            os.remove(os.path.join(PRESETS, fn))
     for s in SOUNDS:
         name = s[0]
         vals = list(s[1:9])
@@ -125,7 +125,7 @@ def write_sounds():
                "name": name, "octave": 0, "synth_version": 3, "type": "dsynth"}
         text = json.dumps(doc, sort_keys=True)
         assert len(text) <= 2048, (name, len(text))
-        with open(os.path.join(HERE, name.replace(" ", "-") + ".json"), "w") as f:
+        with open(os.path.join(PRESETS, name.replace(" ", "-") + ".json"), "w") as f:
             f.write(text + "\n")
     # the same values for the host tests, in the card's order
     with open(os.path.join(HERE, "test", "host", "sounds.inc"), "w") as f:
