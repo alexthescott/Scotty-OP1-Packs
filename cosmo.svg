@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="224" viewBox="0 0 480 224">
-<path d="M0 0 H480 V224 H0 z" fill="#000000"/>
-<g id="cosWord0"><path d="M20 8 V21" fill="none" stroke="#4C9BE0" stroke-width="1"/></g>
-<g id="cosWord1"><path d="M20 198 V211" fill="none" stroke="#F0A640" stroke-width="1"/></g>
-<g id="cosWord2"><path d="M460 8 V21" fill="none" stroke="#C8CCCE" stroke-width="1"/></g>
-<g id="cosWord3"><path d="M460 198 V211" fill="none" stroke="#FF4B2B" stroke-width="1"/></g>
-<g id="cosHot0"><path d="M20 8 V21" fill="none" stroke="#F2F6F7" stroke-width="1"/></g>
-<g id="cosHot1"><path d="M20 198 V211" fill="none" stroke="#F2F6F7" stroke-width="1"/></g>
-<g id="cosHot2"><path d="M460 8 V21" fill="none" stroke="#F2F6F7" stroke-width="1"/></g>
-<g id="cosHot3"><path d="M460 198 V211" fill="none" stroke="#F2F6F7" stroke-width="1"/></g>
-<g id="cosOff"><path d="M240 103 V116" fill="none" stroke="#CC1F00" stroke-width="1"/></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="224" viewBox="0 0 480 224"><path fill="#000" d="M0 0 H480 V224 H0 z"/><g id="cosWord0"><path fill="none" stroke="#4C9BE0" stroke-width="1" d="M20 8 V21"/></g><g id="cosWord1"><path fill="none" stroke="#F0A640" stroke-width="1" d="M20 198 V211"/></g><g id="cosWord2"><path fill="none" stroke="#C8CCCE" stroke-width="1" d="M460 8 V21"/></g><g id="cosWord3"><path fill="none" stroke="#FF4B2B" stroke-width="1" d="M460 198 V211"/></g><g id="cosHot0"><path fill="none" stroke="#F2F6F7" stroke-width="1" d="M20 8 V21"/></g><g id="cosHot1"><path fill="none" stroke="#F2F6F7" stroke-width="1" d="M20 198 V211"/></g><g id="cosHot2"><path fill="none" stroke="#F2F6F7" stroke-width="1" d="M460 8 V21"/></g><g id="cosHot3"><path fill="none" stroke="#F2F6F7" stroke-width="1" d="M460 198 V211"/></g><g id="cosOff"><path fill="none" stroke="#CC1F00" stroke-width="1" d="M240 103 V116"/></g></svg>
