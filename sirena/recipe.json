@@ -1,0 +1,139 @@
+{
+ "about": "An original synth engine of levels 9 and 10 (docs/level-9.md, docs/level-10.md): an engine in the unit's own list of engines (shift and T1 on a synth sound), among the unit's own engines by name. Five core sounds in chord and lead pairs on one FM-with-feedback core, with filtered distortion (drive before a resonant lowpass), a pump, pitch-shifted self-layers, and a feedback echo whose return re-enters before the drive so the echoes are damaged too. Eight values and no more: open (the filter), tear (drive and feedback), swell (the modulation) and fog (the space) on the four knobs, each anchored at the value its factory sound was voiced at; with shift voice, pump, wow and echo. No deep pages. The factory sounds ship with the unit's own value LFO engaged. 73,728 bytes of working memory a voice, cleared by its reset on the display thread. Ten sounds of its own (prism, refract, tilt, signal, drift, perch, hollow, cold, ember, flare) in the .json files beside this recipe, written into a folder sirena of the unit's sound list where the unit has room for them and 20 more. T1 shows its page, its header set in the firmware's own letters as cz sets its header, the solid painted on the canvas over the picture: a sirenaed wireframe solid in the unit's own line language, with no labels and no values \u2014 open folds the sirenas around a core, tear fractures them, swell wobbles the tumble, fog leaves ghost solids trailing, shift thickens the outline, pressing a knob freezes the tumble and shift+press shatters the solid and raises the echo. It changes no place of the firmware and needs the base. tools/build_all.py builds it into out/examples/.",
+ "name": "sirena",
+ "version": 3,
+ "interface": 1,
+ "build": "build_r6e_sirena",
+ "sources": [
+  "examples/sirena/sirena.cpp",
+  "examples/sirena/sirena_page.cpp",
+  "examples/sirena/sirena_card.s",
+  "examples/sirena/sirena_pictures.s"
+ ],
+ "works_with": [],
+ "serves": [],
+ "exports": [],
+ "pictures": [
+  {
+   "file": "examples/sirena/sirena.svg",
+   "name": "sirena.svg"
+  }
+ ],
+ "card": {
+  "level": 10,
+  "frame": "sirena_frame",
+  "pick": null,
+  "pictures": true,
+  "input": "sirena_input",
+  "folders": [],
+  "asks": [
+   {
+    "kind": "engine",
+    "name": "sirena",
+    "stereo": true,
+    "cycles": 40000,
+    "voice_bytes": 73728,
+    "voice_align": 32,
+    "render": "sirena_render",
+    "reset": "sirena_reset",
+    "shown": "sirena_shown",
+    "params": [
+     {
+      "name": "open",
+      "low": 0,
+      "high": 100,
+      "start": 72
+     },
+     {
+      "name": "tear",
+      "low": 0,
+      "high": 100,
+      "start": 38
+     },
+     {
+      "name": "swell",
+      "low": 0,
+      "high": 100,
+      "start": 46
+     },
+     {
+      "name": "fog",
+      "low": 0,
+      "high": 100,
+      "start": 34
+     },
+     {
+      "name": "voice",
+      "low": 0,
+      "high": 9,
+      "start": 0
+     },
+     {
+      "name": "pump",
+      "low": 0,
+      "high": 100,
+      "start": 30
+     },
+     {
+      "name": "wow",
+      "low": 0,
+      "high": 100,
+      "start": 50
+     },
+     {
+      "name": "echo",
+      "low": 0,
+      "high": 100,
+      "start": 20
+     }
+    ],
+    "sounds": [
+     {
+      "name": "prism",
+      "file": "prism.json"
+     },
+     {
+      "name": "refract",
+      "file": "refract.json"
+     },
+     {
+      "name": "tilt",
+      "file": "tilt.json"
+     },
+     {
+      "name": "signal",
+      "file": "signal.json"
+     },
+     {
+      "name": "drift",
+      "file": "drift.json"
+     },
+     {
+      "name": "perch",
+      "file": "perch.json"
+     },
+     {
+      "name": "hollow",
+      "file": "hollow.json"
+     },
+     {
+      "name": "cold",
+      "file": "cold.json"
+     },
+     {
+      "name": "ember",
+      "file": "ember.json"
+     },
+     {
+      "name": "flare",
+      "file": "flare.json"
+     }
+    ]
+   }
+  ]
+ },
+ "marks": [],
+ "named": true,
+ "sum": true,
+ "path": null
+}

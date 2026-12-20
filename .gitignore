@@ -1,6 +1,9 @@
+# What a build or a test run makes.
 __pycache__/
-*.pack
-test/build/
+*.pyc
+**/test/build/
 .DS_Store
-cosmo_card.s
-cosmo_pictures.s
+
+# Firmware never goes into this repository, in any form.
+*.ldr
+*.tfw

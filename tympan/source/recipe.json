@@ -1,0 +1,109 @@
+{
+ "about": "TYMPAN v16.1 (pack version 17; v15.1/v16 sound unchanged; seeder battery fixes: marker only after a validated 30/30 recount with zero failures, corrupt/truncated kit files repaired but valid user kits never touched, writes chunked 8 KiB a frame with a bottom progress line; the pack seeds its 30 named drum kits into user/drum_presets/tympan itself on first run, folder visible after the next restart) (audit fix pass on v15 B-drive, hot law unchanged: age x drive bias capped at the clean-drive-100 dose so high age no longer rectifies into DC/half-wave, bass 1-5 exact C2-E2 instead of 10-16 cents flat, voice-end threshold follows drive so d100 tails are not cut ~9 dB loud, sub-detent remainders cleared on slot switch; anchors bit-exact except bass pitch): synthesized drum engine that sounds (open-field base 63 drum voices + base 65 more values), in the drum engine list beside the sampler and dbox. Five rhythm-box lineages 1966-1978, thirty internal kits (kit navigation loads anchor macros; thirty matching kits are seeded into the drum browser by the pack), stock 24-key drum layout one to one, eight voices, explicit key, velocity, own choke plus CUT fade, saved macros/kit/vintage lock, T4 LFO can move one more value. v15: DRIVE replaces SPACE in the UI (shift+grey; drive is appended saved value 9, the old space slot 6 is kept but dead, including in the T4 list), output trim +2.28 dB vs v14.4, drive anchors 20 clean / 12 COSMOS-PARLOUR-SOUL-LEAK / 16 TEMPLE, vintage lock clamps drive to 20 or below, encoders 2 units per detent on the anchor lattice. Anchors are hot at velocity 127 by choice; TEMPLE is dry (no internal echo). Click blue next engine, shift+click previous, shift+turn blue kits within engine, press other knobs choke, shift+press lock. Pure black page, 1-bit dithered simplex blob. Nothing sampled. Needs base 65 or later (Alex unit recorded base 76); on base 76 pick a drum kit first, not dbox. It patches no place of the firmware; kit seeding calls the firmware file functions documented in firmware-interfaces.md, OS 1.7.3. Needs the base.",
+ "name": "tympan",
+ "version": 17,
+ "interface": 1,
+ "build": "build_r6e_tympan",
+ "sources": [
+  "examples/tympanv14/tympan.cpp",
+  "examples/tympanv14/tympan_page.cpp",
+  "examples/tympanv14/tympan_card.s",
+  "examples/tympanv14/tympan_pictures.s"
+ ],
+ "works_with": [],
+ "serves": [],
+ "exports": [],
+ "pictures": [
+  {
+   "file": "examples/tympanv14/tympan.svg",
+   "name": "tympan.svg"
+  }
+ ],
+ "card": {
+  "level": 10,
+  "frame": "tympan_frame",
+  "pick": null,
+  "pictures": true,
+  "input": "tympan_input",
+  "folders": [],
+  "asks": [
+   {
+    "kind": "drum engine",
+    "name": "tympan",
+    "shown": "tympan_shown",
+    "render": "tympan_render",
+    "reset": "tympan_reset",
+    "cycles": 40000,
+    "voice_bytes": 33280,
+    "voice_align": 32,
+    "stereo": true,
+    "more": [
+     {
+      "name": "transient",
+      "low": 0,
+      "high": 100,
+      "start": 38
+     },
+     {
+      "name": "decay",
+      "low": 0,
+      "high": 100,
+      "start": 36
+     },
+     {
+      "name": "body",
+      "low": 0,
+      "high": 100,
+      "start": 44
+     },
+     {
+      "name": "age",
+      "low": 0,
+      "high": 100,
+      "start": 20
+     },
+     {
+      "name": "kit",
+      "low": 0,
+      "high": 29,
+      "start": 24
+     },
+     {
+      "name": "metal",
+      "low": 0,
+      "high": 100,
+      "start": 10
+     },
+     {
+      "name": "space",
+      "low": 0,
+      "high": 100,
+      "start": 2
+     },
+     {
+      "name": "human",
+      "low": 0,
+      "high": 100,
+      "start": 24
+     },
+     {
+      "name": "lock",
+      "low": 0,
+      "high": 1,
+      "start": 0
+     },
+     {
+      "name": "drive",
+      "low": 0,
+      "high": 100,
+      "start": 20
+     }
+    ]
+   }
+  ]
+ },
+ "marks": [],
+ "named": true,
+ "sum": true,
+ "path": null
+}

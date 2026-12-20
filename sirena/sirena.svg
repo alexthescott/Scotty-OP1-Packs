@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="220" viewBox="0 0 480 220">
+<path d="M0 0 H480 V220 H0 z" fill="#0B0E10"/>
+<g id="sirenaBrand"><path d="M20 25 V12" fill="none" stroke="#8FB0BA" stroke-width="1"/></g>
+<g id="sirenaPresetName"><path d="M240 26 V11" fill="none" stroke="#C3D6DC" stroke-width="1"/></g>
+<path d="M20 34 H460" fill="none" stroke="#33565E" stroke-width="1"/>
+</svg>

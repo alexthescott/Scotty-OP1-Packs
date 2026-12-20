@@ -5,7 +5,7 @@
 #   Writes cosmo_card.s first (generated from recipe.json), then the pack. The pack file must not exist.
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
-of=${OPEN_FIELD:-$(cd "$(dirname "$0")/../.." && pwd)/open-field}
+of=${OPEN_FIELD:-$(cd "$(dirname "$0")/../../.." && pwd)/open-field}
 out=${1:-$here/cosmo.pack}
 [ -e "$of/examples/cosmo" ] && { echo "$of/examples/cosmo exists: remove it first" >&2; exit 1; }
 ln -s "$here" "$of/examples/cosmo"
