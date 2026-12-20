@@ -11,13 +11,44 @@ My packs for [open-field](https://github.com/LaP0573/open-field), for an OP-1 Fi
 > [!IMPORTANT]
 > **Treat every pack here as untested on a real OP-1 Field.** `cosmo`, `cz`, `tympan` and `middle-finger` say so in their notes; the checks so far are the op1emu emulator and host renders. Each pack's notes say what was and wasn't checked. Do not take Teenage Engineering's OS 1.7.6.
 
-| | Pack | What it is | Manual |
-| --- | --- | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/pack-cosmo-dark.svg"><img src="readme/pack-cosmo-light.svg" alt="" width="90"></picture> | [cosmo.pack](cosmo.pack) | A phase distortion synth engine. A cosine at a bent phase, eight waves, a detuned second line, chorus and vibrato. 20 sounds. | [cosmo/README.md](cosmo/README.md) |
-|  | [sirena.pack](sirena.pack) | A synth engine that blends FM, feedback and phase distortion, with a generation-loss chain of drive, pump, pitch-shifted layers and echo. | [sirena/README.md](sirena/README.md) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/pack-cz-dark.svg"><img src="readme/pack-cz-light.svg" alt="" width="90"></picture> | [cz.pack](cz.pack) | A Casio CZ-5000-style phase distortion synth engine, two lines per voice. 17 sounds, two fitted to a CZ-5000 recording. | [cz/README.md](cz/README.md) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/pack-tympan-dark.svg"><img src="readme/pack-tympan-light.svg" alt="" width="90"></picture> | [tympan.pack](tympan.pack) | A drum engine in five rhythm-box lineages, with 30 kits that the pack writes itself on first run. | [tympan/INSTALL.md](tympan/INSTALL.md) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="readme/pack-middle-finger-dark.svg"><img src="readme/pack-middle-finger-light.svg" alt="" width="90"></picture> | [middle-finger.pack](middle-finger.pack) | 24 held pattern keys in the stock FINGER sequencer: black keys play patterns like white keys. | [middle-finger/README.md](middle-finger/README.md) |
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="readme/pack-cosmo-dark.svg"><img src="readme/pack-cosmo-light.svg" alt="" width="150"></picture><br>
+      <b>cosmo</b><br>
+      <sub>A phase distortion synth engine, with 20 sounds.</sub><br>
+      <a href="cosmo/README.md">manual</a>
+    </td>
+    <td align="center" width="33%">
+      <br><br><br><br>
+      <b>sirena</b><br>
+      <sub>A synth engine that blends FM, feedback and phase distortion.</sub><br>
+      <a href="sirena/README.md">manual</a>
+    </td>
+    <td align="center" width="33%">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="readme/pack-cz-dark.svg"><img src="readme/pack-cz-light.svg" alt="" width="150"></picture><br>
+      <b>cz</b><br>
+      <sub>A Casio CZ-5000-style phase distortion synth, with 17 sounds.</sub><br>
+      <a href="cz/README.md">manual</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="readme/pack-tympan-dark.svg"><img src="readme/pack-tympan-light.svg" alt="" width="150"></picture><br>
+      <b>tympan</b><br>
+      <sub>A drum engine in five rhythm-box lineages, with 30 kits.</sub><br>
+      <a href="tympan/INSTALL.md">manual</a>
+    </td>
+    <td align="center" width="33%">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="readme/pack-middle-finger-dark.svg"><img src="readme/pack-middle-finger-light.svg" alt="" width="150"></picture><br>
+      <b>middle finger</b><br>
+      <sub>24 held pattern keys in the stock FINGER sequencer.</sub><br>
+      <a href="middle-finger/README.md">manual</a>
+    </td>
+  </tr>
+</table>
+</div>
 
 `cosmo` and `cz` are close relatives: `cosmo` is the reworked successor of `cz`, with different sounds and pages. Both stay here.
 
