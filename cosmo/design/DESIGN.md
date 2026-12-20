@@ -28,16 +28,16 @@ bent, where one number (the bend) sweeps from sine to a rich wave.
 
 ## Principles
 
-1. **Amplitude belongs to the ADSR.** The engine has no DCA. Output level
+1. Amplitude belongs to the ADSR. The engine has no DCA. Output level
    follows the unit's ADSR, as for every other engine.
-2. **Bend is the instrument.** The main page is a picture of the bend:
+2. Bend is the instrument. The main page is a picture of the bend:
    the phase map, the wave it makes, and where the bend sits over the note.
-3. **A sound is its eight knobs.** No scenes, no edit buffer, no voice
+3. A sound is its eight knobs. No scenes, no edit buffer, no voice
    number. Everything a sound is lives in the eight values, so a saved
    sound is the whole sound.
-4. **One page, two layers.** No scene hopping. Shift only swaps which four
+4. One page, two layers. No scene hopping. Shift only swaps which four
    values the knobs turn; the pictures follow what you touch.
-5. **Fewer parts, same family.** The wave families, the resonant windows
+5. Fewer parts, same family. The wave families, the resonant windows
    (cycle count follows the bend), the detuned second line, chorus and
    vibrato stay. Ring mod, noise mod and the two-wave alternation are cut.
 
@@ -62,10 +62,10 @@ The base's voice block today gives the engine begin and end events and
 velocity (`OP1F_VOICE_BEGINS`, `OP1F_VOICE_ENDS`), not the ADSR's stage or
 level. Two ways to make "DCW follows the ADSR" true:
 
-- **A. Read the ADSR.** If the base can hand the engine the sound's ADSR
+- A. Read the ADSR. If the base can hand the engine the sound's ADSR
   numbers or its current level per block, DCW is `bend * (1 - |s| + |s| *
   adsr_level)`, with `s` the signed SWEEP depth. Exact and free.
-- **B. Mirror it.** If not, the engine runs one tiny shadow envelope with
+- B. Mirror it. If not, the engine runs one tiny shadow envelope with
   four fixed-shape stages whose times are copied from the sound's ADSR at
   load (the sound file already carries them), driven by the same events.
   One envelope instead of 64 points, and it stays in step unless the owner

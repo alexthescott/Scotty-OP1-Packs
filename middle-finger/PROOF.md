@@ -13,10 +13,10 @@ untouched. Steady frame in emulator ~187-191 us least / ~456-564 us most per
 
 ## The eight battery escapes
 
-1. **Borrowed white dead second — fixed (guests).** `proof/t_anytwo.py`,
+1. Borrowed white dead second: fixed (guests). `proof/t_anytwo.py`,
    full page, every pattern a distinct pitch, JOIN: every black first then
    the white it borrows (10/10), black 0 then every white (14/14), whites
-   first sample, black+black sample — both pitches present every pair,
+   first sample, black+black sample, both pitches present every pair,
    files exact, silence clean. `t_guest.py`: release either key first,
    BB+borrowed white enters as third, guest chain (B0, W0 guest, W1 guest),
    selection sync (shift insert lands in W0, guest slot unchanged). One
@@ -27,7 +27,7 @@ untouched. Steady frame in emulator ~187-191 us least / ~456-564 us most per
    REPLACE/FILL-IN (`t_modes62.py`, battery t_modes 0/2): colliding white
    enters and stock mode governs; two continuous patterns is JOIN only,
    stock's rule.
-2. **HOLD — works, stock's own latch.** Stock HOLD measured first
+2. HOLD: works, stock's own latch. Stock HOLD measured first
    (`probe_hold*`): plain orange turn cw on / ccw off, click 57 toggles,
    re-tap stops, third evicts joiner, HOLD off stops held keys, instrument
    switch kills it, empty keys occupy a voice. `t_hold62.py` all pass:
@@ -39,7 +39,7 @@ untouched. Steady frame in emulator ~187-191 us least / ~456-564 us most per
    (`t_journal.py`): HOLD-latched black+guest, op1.json then contaminated
    exactly as a stock autosave under HOLD would, reboot puts both whites
    back exact and clears the journal.
-3. **Shift races — fixed.** `t_shift62.py`: shift 2/8/20 ms after black,
+3. Shift races: fixed. `t_shift62.py`: shift 2/8/20 ms after black,
    replay+shift 15/40/60 ms, normal replay 20/40/70 ms, empty black edited
    under shift = exactly the two user inserts, no phantom in B0/W0. Battery
    t_follow replay+shift files exact, edits 0. Battery t_shift itself ends
@@ -49,18 +49,18 @@ untouched. Steady frame in emulator ~187-191 us least / ~456-564 us most per
    written; segments and live object show no phantom notes). The
    swallowed-down queue-backlog path is code-reviewed, not directly
    triggered in the emulator.
-4. **Legacy bank — fixed.** `t_data62.py` + battery t_corrupt: legacy
+4. Legacy bank: fixed. `t_data62.py` + battery t_corrupt: legacy
    white-only LOAD and missing bbank both keep and sound the black layer.
-5. **Redo depth 16.** Battery t_undo: 12 edits, 12 undos, 1 redo = length
+5. Redo depth 16. Battery t_undo: 12 edits, 12 undos, 1 redo = length
    17 (v6.1: 21). Host test walks all 16 states both ways.
-6. **Stale redo — fixed.** Battery t_undo2: final length 21, correct
+6. Stale redo: fixed. Battery t_undo2: final length 21, correct
    (stale-redo would be 18).
-7. **Swing / invalid white.** Swing 100000 clamped to 80 and the page plays
+7. Swing / invalid white. Swing 100000 clamped to 80 and the page plays
    white+black; garbage white page byte-exact (240 B) after switch-away.
    Caveat: 20..80 is the documented sequencer knob range; FINGER's exact
    knob range was not independently measured. A real edit to an unreadable
    page replaces its bytes, by design.
-8. **Seqbank HELP shadow — documented** in README, source head and recipe:
+8. Seqbank HELP shadow: documented in README, source head and recipe:
    Middle Finger HELP wins on FINGER; seqbank HELP genres unreachable there.
 
 ## Whole battery + regressions

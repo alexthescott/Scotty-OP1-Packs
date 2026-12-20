@@ -2,7 +2,7 @@
 
 An original synth engine (levels 9 and 10) for the OP-1 Field. Not a
 recreation of any existing hardware: one box of interesting sounds for
-modern production — futuristic and ancient at once. Five core sounds in
+modern production, futuristic and ancient at once. Five core sounds in
 chord and lead pairs on one core that blends FM with feedback and phase
 distortion (the modulator bends the carrier, the carrier bends itself,
 and its own sine bends its phase; each family mixes the two in its own
@@ -26,18 +26,18 @@ picture that carries only the header: the brand and the sound's name
 set into `sirena.svg`'s placeholders with `op1f_text_set`, in the
 firmware's own letters exactly as cz sets its header. The solid is
 drawn in the unit's own line language (palette ramps, flat fills, no
-gradients). Nothing on it reads as a labeled control — no parameter
+gradients). Nothing on it reads as a labeled control, no parameter
 names, no values, no bars; the four encoder colours sit as dots under
 the solid. The knobs deform the
 object and the animation is the modulation readout:
 
-- **open** folds the facets around a core: closed, the solid contracts
+- open folds the facets around a core: closed, the solid contracts
   and the core dims down the blue ramp; open, it unfolds and brightens.
-- **tear** fractures it: vertices drift off their corners, edges jitter
+- tear fractures it: vertices drift off their corners, edges jitter
   and some turn red.
-- **swell** wobbles the tumble: speed and axis wander with the
+- swell wobbles the tumble: speed and axis wander with the
   modulation, so its rate is legible.
-- **fog** leaves ghost solids trailing the rotation.
+- fog leaves ghost solids trailing the rotation.
 - Shift held thickens the outline and inverts the core. The pump
   breathes in the solid's scale. Pressing a knob freezes the tumble;
   shift+press is **shatter**: the facets blow outward and the echo
@@ -49,7 +49,7 @@ tetrahedron, ember/flare a jagged solid.
 
 Attacks are voiced per sound, not uniform: leads fast and present,
 chords blooming, drift slow. The engine keeps a fast attack round
-rather than stabby — the amp attack is eased, the brightness (index,
+rather than stabby, the amp attack is eased, the brightness (index,
 feedback, phase distortion, drive) blooms in behind it instead of
 peaking on the loudest sample, oscillator phases start scattered
 rather than aligned, and the bend into a lead note is a slow scoop.
@@ -91,7 +91,7 @@ line and the tables have to move to faster memory (not tried).
 
 The stock LFO ships engaged in the preset JSONs (destination word 1024,
 the engine's first knob, open); engagement is verified at the
-JSON/loader level — emulator captures select voices by knob and do not
+JSON/loader level, emulator captures select voices by knob and do not
 load preset JSONs, so it was not audibly exercised there. Resonance is
 preset-defined and rises slightly as the aperture closes, voice having
 taken the shift+blue slot.

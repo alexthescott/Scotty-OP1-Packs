@@ -14,22 +14,22 @@ Pick `cz` in the synth slot's engine list (shift + T1, turn to CZ). The
 page is a silkscreen panel in five scenes. Three rules hold in every
 scene:
 
-- **A press goes to that knob's scene**: blue WAVE, ochre ENV, grey
+- A press goes to that knob's scene: blue WAVE, ochre ENV, grey
   LINES, red CHORUS. Pressing the knob of the scene you are in comes
   home to the PANEL. A press never edits anything.
 - **A turn edits one of four values; a turn with shift held edits one of
   four more**, as the unit's own engines do.
-- **The legend at the foot names what each knob turns.** It flips to
+- The legend at the foot names what each knob turns. It flips to
   the shift layer, and the header shows SHIFT, while shift is held.
   Values that no scene draws elsewhere follow their names.
 
 | Scene | blue | ochre | grey | red |
 |---|---|---|---|---|
 | PANEL | DCW / voice | rate / vib | detune / balance | chorus / level |
-| WAVE | first wave / key follow | second wave / pitch env | bend preview / line | DCW amount / — |
+| WAVE | first wave / key follow | second wave / pitch env | bend preview / line | DCW amount / n/a |
 | ENV | step level / sustain | step / end | step rate / line | env rate / DCW·DCA |
-| LINES | line 1 level / balance | line 2 level / level | detune / — | mode / — |
-| CHORUS | rate / vib rate | depth / vib delay | vib depth / — | mix / type |
+| LINES | line 1 level / balance | line 2 level / level | detune / n/a | mode / n/a |
+| CHORUS | rate / vib rate | depth / vib delay | vib depth / n/a | mix / type |
 
 (turn / shift-turn)
 
@@ -46,8 +46,8 @@ scene:
   moves the sustain point (none, 1..8) and shift + ochre the end point;
   each pushes the other so the sustain never falls after the end. Shift
   + red switches DCW and DCA.
-- LINES: the two lines drawn as traces — detune drift, ring braid,
-  noise freckle, single ghost — over the mode row (single / dual / ring
+- LINES: the two lines drawn as traces, detune drift, ring braid,
+  noise freckle, single ghost, over the mode row (single / dual / ring
   / noise).
 - CHORUS: the left and right wave copies sliding against each other,
   the gap showing the depth. Shift + red chooses off / type 1 / type 2.
@@ -64,7 +64,7 @@ or the unit restarts.
 
 glass keys, hollow pad, res reed, warm strings, glass bass, res bell,
 noise keys, dusty lead, velvet choir, hollow square, tape keys, sine
-choir, brittle pluck, deep reso, chorus pad, hazy chords, low lead —
+choir, brittle pluck, deep reso, chorus pad, hazy chords, low lead,
 written by the engine into
 user/synth_presets/cz on first boot, each with the full two-line state
 folded into its voice number and macro values.

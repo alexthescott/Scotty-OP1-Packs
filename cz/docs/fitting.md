@@ -22,10 +22,10 @@ play along with the record, tune the OP-1 by the amounts above.
 
 ## How the voices were fitted
 
-1. **Steady-state spectra from the engine itself.** `tools/fit/spectra.cpp` links cz.cpp and uses
+1. Steady-state spectra from the engine itself. `tools/fit/spectra.cpp` links cz.cpp and uses
    `cz_display_trace` to tabulate the harmonic spectrum of every waveform and every allowed pair, at 65
    bends. A pair is traced over two cycles, so its octave-below energy shows up.
-2. **Search.** `tools/fit/fit.py` scores every entry against the targets above:
+2. Search. `tools/fit/fit.py` scores every entry against the targets above:
    - for the lead, the weighted RMS dB error of h2–h12;
    - for the intro, the band tilt when the intro's chord tones are played through it;
    - it also tries two-line blends.
@@ -33,7 +33,7 @@ play along with the record, tune the OP-1 by the amounts above.
    The lead is a saw at a bend of about 84 (2.9 dB), well ahead of everything else: square misses by
    74 dB because it has no even harmonics. For the intro, anything near a sine fits; saw + saw-pulse at
    a bend of about 28 fits best (1.3 dB).
-3. **Render and measure.** The voices were written into gen_cz.py and rendered through cz_render with
+3. Render and measure. The voices were written into gen_cz.py and rendered through cz_render with
    `test/build/render_wav`. The renders were measured with the same code as the recording, and the line-2
    settings and the lead's DCW envelope were swept.
 
@@ -59,10 +59,10 @@ play along with the record, tune the OP-1 by the amounts above.
 
 ## Limits
 
-- **Measured in a mix.** Bass, guitar, reverb and the master all colour these figures. The fit gets the
+- Measured in a mix. Bass, guitar, reverb and the master all colour these figures. The fit gets the
   timbre's shape right; the last few dB are for your ears.
-- **Stereo width.** The cz chorus mixes in at most half wet. At full mix the lead's side-to-mid ratio
+- Stereo width. The cz chorus mixes in at most half wet. At full mix the lead's side-to-mid ratio
   reaches about 0.37. The record's lead passage measures 0.6–0.78, and part of that is the rest of the
   mix. For more width, add an OP-1 effect after cz.
-- **Steady-state search.** The search used steady states. Envelope rates were matched by measurement and
+- Steady-state search. The search used steady states. Envelope rates were matched by measurement and
   ear, not searched.
