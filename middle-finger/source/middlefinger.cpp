@@ -1,4 +1,4 @@
-// Middle Finger v6.2: 24 held FINGER pattern keys, any two at once, in the
+// Middle Finger v6.4: 24 held FINGER pattern keys, any two at once, in the
 // stock sequencer itself (OS 1.7.3, base 76+). No patch site, no own clock,
 // no own player.
 //
@@ -58,13 +58,12 @@
 // swap is never an edit. Page unknown (invalid state.mfs): blacks inert,
 // switches refused, as v5.1.
 //
-// Visual: v5.1 edge rulers, plus a black-key tick row in the verified-blank
-// strip y158-165 (dim empty, bone pattern, red sounding, ochre underline
-// selected, red underline unsaved), a dot edit strip while shift is held
-// with a black slot selected, and the HELP overlay (SVG text in the
-// firmware's letters) naming ops, black patterns and stock basics. The
-// monkey stock lights is the borrowed white's; the red tick says which
-// black key is really sounding.
+// Visual: v5.1 edge rulers, a dot edit strip while shift is held with a
+// black slot selected, and the HELP overlay (SVG text in the firmware's
+// letters) naming ops, black patterns and stock basics. The highlighted
+// pattern is stock's own keyboard highlight, black keys included (v6.3
+// below); the monkeys and grid stay stock's, showing the borrowed slot
+// the pattern is sounding in.
 //
 // v6.1, the borrowed-key release window: a physical white press on a
 // borrowed slot used to be refused and dropped, so releasing a black key
@@ -146,6 +145,78 @@
 // wins on the FINGER screen, so seqbank's HELP genres are unreachable
 // there (documented, not fixable from one side).
 //
+// v6.3, the stock keyboard highlight (Alex, hardware: "why reinvent the
+// indicator ... we should do what is already done for the white keys").
+// The v6.2 tick row is gone, and with it the glance at which blacks are
+// empty, which are sounding together, and whether a black edit is still
+// unsaved. In its place exactly one pattern is highlighted in stock's
+// language: a white key's pill filled bone, a black key's own ellipse
+// recoloured bone, and stock's half dot on the side the key is on. Stock
+// was measured first, stock-only: one pill lit always, the last key down
+// wins, held and released pixel-identical, no blink, an empty key lights,
+// releasing the lit key while another is held reverts to the other, and
+// the keyboard is otherwise static (synth and drum pixel-identical, rail
+// constant in every state shot). So the pack does not need to know which
+// pill stock lit -- borrowed, guest, latched, boot or reverted, it cannot
+// always know -- it repaints the dynamic pixels every finger frame from
+// templates measured off stock screenshots (mf_stock_keys.h): all seven
+// pills, the other dot place black, then the one ellipse if black and
+// the one dot. Pills and dots are stock pixels verbatim; the ellipse is
+// stock's geometry and anti-aliased fringe recoloured, so a fringe pixel
+// may sit one 565 step from the firmware rasteriser's own bone ellipse.
+// Painting only while the gate is open on the finger screen leaves the
+// seq-off notice, popups and an unknown page stock's exactly.
+//
+// Display key, per side, in the input: the last pattern key down, and on
+// releasing it the most recent key still held, if any -- stock's rule for
+// the one or two keys stock actually plays. The selection is that key,
+// because stock's is: measured stock-only, a shift insert after a
+// release-revert lands in the reverted slot, not the last key touched, so
+// a highlight that reverted while the shift/op target stayed behind would
+// lie about what an edit hits. That is the one behaviour change from
+// v6.2 (selection was last-touched); the player, borrows, guests, HOLD,
+// files and every op are untouched, and a white selection stock's own
+// last down no longer names simply takes the guest divergence path --
+// edits refused while keys are held, one blanked tap resyncs when idle.
+// Stated deviations from stock: with three or more keys held, releasing
+// the last reverts to the most recent remaining, where stock skips the
+// evicted joiner and reverts to the first key; re-tapping a HOLD-latched
+// key to stop it highlights (and selects) that key, where stock keeps the
+// previous highlight; a carried white (v6.1's invisible release) is not
+// in the held set, so releasing a later key does not revert to it. VARY,
+// the one op that moves the
+// selection without a key, moves the highlight with it. Boot highlights
+// the first white a side, stock's measured boot key; the first key down
+// takes over. A black highlighted on one side does not follow to the
+// other: each side keeps its own key, as it keeps its own selection.
+//
+// v6.4, both held keys lit (Alex, on seeing v6.3's both-held shot:
+// "Light both held keys"). Selection is v6.3's exactly -- last down,
+// release-revert, edit/op target untouched -- and at rest it is the one
+// key lit, as stock. While patterns are engaged the lit set is stock's
+// player, measured in the emulator before building (held-keys/
+// probe_modes.txt), not a clock scrape: JOIN is primary + latest joiner
+// (a third key evicts the joiner, the evicted key does not return on
+// release, releasing the primary promotes the joiner); REPLACE is the
+// last key down alone (releasing it is silence, no return); FILL-IN is
+// primary + the fill key while it is held (lit = engaged: the fill
+// sounds one loop and the pack does not know the loop boundary, so it
+// stays lit until released). HOLD latches that set -- re-tap un-latches
+// (joiner promoted), HOLD off clears it, a FILL-IN joiner is never
+// latched past its release, measured. Empty whites engage stock's
+// player and count; an empty black is never posted to stock, so it
+// lights while held without evicting anything. A carried white (release
+// invisible) cannot enter the set; alone it still lights as selection.
+// The stock keyboard folds two halves onto seven pills / five ellipses,
+// so a cross-half pair lights both positions and BOTH stock half dots:
+// exact when the positions coincide, and when they differ it says both
+// halves and both positions but not which key is in which half. No new
+// glyph, no colour but stock bone; held and selected are not told apart
+// while playing. Mode is the object's own play-mode word, published by
+// the frame; changing mode or page mid-hold, ops that stop borrows, and
+// a key stock never got (slot exhaustion) can leave the set describing
+// the keys as pressed until they are released.
+//
 // Recovery: Help-key safe start and delete the pack; white patterns live in
 // the unit's own op1.json, black files are orphans stock ignores.
 
@@ -153,6 +224,7 @@
 #include "mf_core.h"
 #include "mf_factory.h"
 #include "mf_factory_black.h"
+#include "mf_stock_keys.h"
 
 typedef unsigned int u32;
 typedef unsigned char u8;
@@ -218,11 +290,70 @@ static volatile u32 in_stock_sel[2];               // last white slot+1 stock wa
 static volatile int in_cursor_turn, in_grey_turn;
 static volatile u32 in_erase;
 static volatile u32 in_ins_ring[32], in_ins_head, in_ins_tail;  // chrom | vel<<8
+static volatile u32 in_disp[2];                   // highlighted pattern 0..23 a side; boot = first white
+static volatile u32 in_disp_held, in_disp_ctr;    // pattern keys physically held (24 bits) / press order
+static volatile u32 in_disp_seq[24];              // press order | side<<31
+static volatile u32 in_pair[2];                   // engaged patterns: primary+1 | (joiner+1)<<8
+static volatile u32 in_playmode[2] = { 1, 1 };    // object's play-mode word (0 replace 1 join 2 fill)
+static volatile u32 in_blk_empty[2];              // empty blacks a side: never posted to stock
 
 static int white_of(u32 key) { for (int i = 0; i < 14; ++i) if (key == WHITE_KEYS[i]) return i; return -1; }
 static int black_of(u32 key) { for (int i = 0; i < 10; ++i) if (key == BLACK_KEYS[i]) return i; return -1; }
 static int chrom_of(u32 key) { for (int i = 0; i < 24; ++i) if (key == CHROM_KEYS[i]) return i; return -1; }
 
+// The highlighted key (v6.3, display only): last pattern key down wins;
+// releasing it reverts to the most recent key still held on that side,
+// stock's measured rule for the keys stock plays. A carried white is
+// down but untracked -- its release is invisible here (v6.1), so it must
+// not sit in the held set reverting later keys to a key long let go.
+static void pair_remove(u32 side, u32 slot) {
+    u32 pr = in_pair[side] & 0xffu, jo = (in_pair[side] >> 8) & 0xffu;
+    if (pr == slot + 1) { pr = jo; jo = 0; }        // joiner promoted, measured
+    else if (jo == slot + 1) jo = 0;
+    in_pair[side] = pr | (jo << 8);
+}
+static void disp_down(u32 slot, u32 tracked) {
+    u32 side = in_gate_side;
+    u32 was_held = (in_disp_held >> slot) & 1u;
+    in_disp_ctr = (in_disp_ctr + 1) & 0x3fffffffu;
+    if (!in_disp_ctr) in_disp_ctr = 1;
+    in_disp_seq[slot] = in_disp_ctr | (side << 31);
+    in_disp[side] = slot;
+    if (tracked) in_disp_held |= 1u << slot; else in_disp_held &= ~(1u << slot);
+    // The engaged set (v6.4 head). A carried white's release is invisible
+    // and an empty black never reaches stock: neither may enter it.
+    if (!tracked) return;
+    if (slot >= 14 && ((in_blk_empty[side] >> (slot - 14)) & 1u)) return;
+    u32 pr = in_pair[side] & 0xffu, jo = (in_pair[side] >> 8) & 0xffu;
+    if (((in_hold_mask >> side) & 1u) && !was_held && (pr == slot + 1 || jo == slot + 1)) {
+        pair_remove(side, slot);                    // HOLD re-tap un-latches, at the down
+        return;
+    }
+    if (in_playmode[side] == 0) in_pair[side] = slot + 1;          // REPLACE: last down alone
+    else if (!pr) in_pair[side] = slot + 1;                        // primary
+    else if (pr != slot + 1) in_pair[side] = pr | ((slot + 1) << 8);  // joiner/fill, third evicts
+}
+static void disp_up(u32 slot) {
+    if (!((in_disp_held >> slot) & 1u)) return;   // shift insert, op, synthetic: not a pattern key
+    in_disp_held &= ~(1u << slot);
+    u32 side = in_disp_seq[slot] >> 31;
+    // HOLD keeps the set latched, except a FILL-IN joiner, which stock
+    // never latches past its release (measured). An evicted key is not
+    // in the set, so its release changes nothing and it never returns.
+    if ((in_hold_mask >> side) & 1u) {
+        if (in_playmode[side] == 2 && ((in_pair[side] >> 8) & 0xffu) == slot + 1)
+            in_pair[side] &= 0xffu;
+    } else pair_remove(side, slot);
+    if (in_disp[side] != slot) return;
+    u32 best = 24, best_seq = 0;
+    for (u32 i = 0; i < 24; ++i) {
+        u32 q = in_disp_seq[i];
+        if (((in_disp_held >> i) & 1u) && (q >> 31) == side && (q & 0x7fffffffu) > best_seq) {
+            best = i; best_seq = q & 0x7fffffffu;
+        }
+    }
+    if (best < 24) in_disp[side] = best;          // else the released key stays lit, as stock
+}
 extern "C" int middlefinger_input(const Op1fInput* e) OP1F_NAMED("middlefinger_input");
 extern "C" int middlefinger_input(const Op1fInput* e) {
     if (e->bytes < (u32)INPUT_LEVEL_2) return 0;
@@ -242,6 +373,7 @@ extern "C" int middlefinger_input(const Op1fInput* e) {
             }
             if (b + 1 == ACT_RESTORE) in_restore_held = 0;
             in_black_held &= ~(1u << b);
+            disp_up(14 + (u32)b);
             return 0;
         }
         int w = white_of(e->key);
@@ -256,8 +388,9 @@ extern "C" int middlefinger_input(const Op1fInput* e) {
             else if ((in_white_taken >> w) & 1u) {
                 in_white_taken &= ~(1u << w);
                 in_white_owed &= ~(1u << w);
+                disp_up((u32)w);
                 return 1;   // press never reached stock as itself
-            } else { in_white_phys &= ~(1u << w); in_carried &= ~(1u << w); }
+            } else { in_white_phys &= ~(1u << w); in_carried &= ~(1u << w); disp_up((u32)w); }
         }
         return 0;   // other ups go on to stock
     }
@@ -268,7 +401,7 @@ extern "C" int middlefinger_input(const Op1fInput* e) {
         // eviction stay stock's exactly.
         if (in_finger && e->key == 3 && !e->shift && e->turn) {
             if (e->turn > 0) in_hold_mask |= 1u << in_gate_side;
-            else in_hold_mask &= ~(1u << in_gate_side);
+            else { in_hold_mask &= ~(1u << in_gate_side); in_pair[in_gate_side] = 0; }  // HOLD off stops all
         }
         if (!in_finger || in_help) return 0;
         if (in_black_sel && e->key == 0 && e->shift) { in_cursor_turn += e->turn; return 1; }
@@ -282,7 +415,10 @@ extern "C" int middlefinger_input(const Op1fInput* e) {
     if (e->what != (u32)OP1F_DOWN && e->what != (u32)OP1F_DOWN_SHIFT) return 0;
     int shifted = e->what == (u32)OP1F_DOWN_SHIFT;
     if (!shifted && e->key == (u32)KEY_SHIFT) { in_shift_held = 1; return OP1F_SEEN; }   // watched, or its up never comes here
-    if (!shifted && e->key == 57 && in_finger) in_hold_mask ^= 1u << in_gate_side;  // orange click toggles HOLD
+    if (!shifted && e->key == 57 && in_finger) {  // orange click toggles HOLD
+        in_hold_mask ^= 1u << in_gate_side;
+        if (!((in_hold_mask >> in_gate_side) & 1u)) in_pair[in_gate_side] = 0;
+    }
     if (!shifted && e->key == (u32)KEY_HELP && (e->screen == (u32)SCREEN_FINGER || e->mine)) {
         in_help = 1; return 1;   // plain help on finger: overlay. Shift+help stays TE's guide.
     }
@@ -355,6 +491,7 @@ extern "C" int middlefinger_input(const Op1fInput* e) {
                     // restore itself (v6.1, measured). Not taken-held:
                     // its physical up goes to stock, never here.
                     in_carried |= 1u << w;
+                    disp_down((u32)w, 0);   // release invisible: lit, never reverted to
                     in_select = (u32)(w + 1);
                     return 1;
                 }
@@ -363,10 +500,12 @@ extern "C" int middlefinger_input(const Op1fInput* e) {
                 in_white_owed |= 1u << w;
             }
             in_white_taken |= 1u << w;   // guest, debt, or a kept guest/replay re-pressed
+            disp_down((u32)w, 1);
             in_select = (u32)(w + 1);
             return 1;
         }
         in_white_phys |= 1u << w;
+        disp_down((u32)w, 1);
         in_stock_sel[in_gate_side] = (u32)(w + 1);
         if ((in_hold_mask >> in_gate_side) & 1u) in_hold_maybe[in_gate_side] |= 1u << w;
         in_select = (u32)(w + 1);
@@ -376,6 +515,7 @@ extern "C" int middlefinger_input(const Op1fInput* e) {
         u32 vel = e->record ? e->record[1] : 127;
         in_black_vel[b] = (!vel || vel > 127) ? 127 : vel;
         in_black_held |= 1u << b;
+        disp_down(14 + (u32)b, 1);
         in_select = (u32)(14 + b + 1);
         return 1;
     }
@@ -433,7 +573,7 @@ static int interfaces_ok() {
     u32 w = mf_crc32((const u8*)(u32)WAKE_AT, 32);
     state.checked = (g == (u32)GETTER_CRC && p == (u32)POST_CRC && w == (u32)WAKE_CRC) ? 1 : 2;
     op1f_log(state.checked == 1 ? 3 : 2, LOG_FILE, 1,
-             "middle finger v6.1: interface check %s (getter %08x queue %08x wake %08x); %s",
+             "middle finger v6.4: interface check %s (getter %08x queue %08x wake %08x); %s",
              state.checked == 1 ? "passed" : "FAILED", g, p, w,
              state.checked == 1 ? "24 keys live" : "pack inert, nothing will be written");
     return state.checked == 1;
@@ -1107,6 +1247,7 @@ static void apply(u32 action, u8* object, u32 disk, u32 now_ms) {
             black_touch(now_ms);
         }
         state.slot[state.side] = target;
+        in_disp[state.side] = target;   // the one selection move with no key down
         seen_now(object); ++state.varies;
         break; }
     case ACT_RESTORE:
@@ -1258,16 +1399,45 @@ static void paint_rulers(void* canvas, u32 now_ms) {
     }
     if (now_ms < state.flash_until_ms && state.flash_action)
         op1f_paint_box(canvas, 1, 60, 9, 5, RED);
-    // Black tick row, physical 3-2-3-2 spacing, in the blank strip.
-    if (state.black_loaded[state.side])
-        for (u32 i = 0; i < 10; ++i) {
-            int x = 162 + (int)i * 15 + (i >= 3 ? 9 : 0) + (i >= 5 ? 9 : 0) + (i >= 8 ? 9 : 0);
-            u32 notes = mf_cells_notes(mf_blk_slot_c(state.black[state.side], i));
-            unsigned col = state.bor[i].active ? RED : notes ? INK : DIM;
-            op1f_paint_box(canvas, x, 158, 8, 4, col);
-            if (state.slot[state.side] == 14 + i)
-                op1f_paint_box(canvas, x, 163, 8, 2, state.black_dirty[state.side] ? RED : OCHRE);
-        }
+}
+// Stock's keyboard highlight, repainted whole from measured stock pixels
+// (mf_stock_keys.h) so the pill stock lit for a borrowed, guest, latched
+// or boot slot never has to be known: all seven pills, both dot places
+// black, then the engaged keys bone (v6.4: both, or the selection at
+// rest) and the half dot(s) (low = right, high = left, as stock). The screen
+// is drawn whole each frame, so stock's black ellipses need no restoring.
+// ~2,300 pixels in ten blocks at most; the tick row it replaces scanned ten
+// patterns a frame.
+static void paint_keyboard(void* canvas) {
+    u32 side = state.side, mask = 0;
+    u32 pr = in_pair[side] & 0xffu, jo = (in_pair[side] >> 8) & 0xffu;
+    if (pr && pr <= 24) mask |= 1u << (pr - 1);
+    if (jo && jo <= 24) mask |= 1u << (jo - 1);
+    for (u32 b = 0; b < 10; ++b)   // a held empty black lights, evicting nothing
+        if (((in_disp_held >> (14 + b)) & 1u) && (in_disp_seq[14 + b] >> 31) == side
+            && ((in_blk_empty[side] >> b) & 1u)) mask |= 1u << (14 + b);
+    if (!mask) { u32 d = in_disp[side]; mask = 1u << (d > 23 ? 0 : d); }  // rest: selection, as stock
+    u32 pills = 0, ells = 0, halves = 0;   // halves: bit0 low, bit1 high
+    for (u32 d = 0; d < 24; ++d) {
+        if (!((mask >> d) & 1u)) continue;
+        u32 hi = d < 14 ? d >= 7 : d >= 19;
+        halves |= hi ? 2u : 1u;
+        if (d < 14) pills |= 1u << (hi ? d - 7 : d);
+        else ells |= 1u << (hi ? d - 19 : d - 14);   // no %: no modulo helper to link
+    }
+    for (u32 i = 0; i < 7; ++i)
+        op1f_paint_block(canvas, 189 + (int)i * 15, 191, 11, 25,
+                         ((pills >> i) & 1u) ? MF_PILL_LIT : MF_PILL_UNLIT, 11, -1);
+    for (u32 e = 0; e < 5; ++e)
+        if ((ells >> e) & 1u)
+            op1f_paint_block(canvas, 128 + MF_ELL_X[e], 176, 11, 10,
+                             MF_ELL_B[e] ? MF_ELL_BONE_B : MF_ELL_A, 11, -1);
+    // Both dots when the pair spans the halves: the folded keyboard can
+    // say both positions and both halves, no more (v6.4 head).
+    op1f_paint_box(canvas, 167, 193, 11, 11, BLACK);
+    op1f_paint_box(canvas, 302, 193, 11, 11, BLACK);
+    if (halves & 2u) op1f_paint_block(canvas, 167, 193, 11, 11, MF_DOT_LEFT, 11, -1);
+    if (halves & 1u) op1f_paint_block(canvas, 302, 193, 11, 11, MF_DOT_RIGHT, 11, -1);
 }
 static void paint_edit_strip(void* canvas) {
     u32 slot = state.slot[state.side];
@@ -1449,6 +1619,33 @@ static void queue_op(u32 action, u8* object, u32 disk, u32 now_ms) {
     else apply(action, object, disk, now_ms);
 }
 
+// Selection is v6.3's key (head): stock's edit target reverts with its
+// highlight, measured, so this one does too. v6.4 lights the engaged
+// pair around it without moving it.
+static void selection_sync(u32 side) {
+    u32 d = in_disp[side];
+    if (d > 23 || state.slot[side] == d) return;
+    state.slot[side] = d;
+    if (d >= 14) state.cursor[side] = 0;
+    state.cursor_acc = 0; state.grey_acc = 0;
+}
+
+// What the input needs of the object and layer, published each frame it
+// sees them: the play mode the engaged set follows, and which blacks are
+// empty (never posted to stock, so never in that set).
+static void disp_frame_state(u8* object) {
+    in_playmode[state.side] = mf_word(object, MF_PLAYMODE_AT);
+    if (!state.black_loaded[state.side]) return;
+    u32 empty = 0;
+    for (u32 b = 0; b < 10; ++b) {
+        const u8* c = mf_blk_slot_c(state.black[state.side], b);
+        u32 i = 0;
+        while (i < (u32)MF_CELLS && c[i * 2] == (u8)MF_EMPTY) ++i;   // first note decides
+        if (i == (u32)MF_CELLS) empty |= 1u << b;
+    }
+    in_blk_empty[state.side] = empty;
+}
+
 extern "C" void middlefinger_frame(const Op1fFrame* now) OP1F_NAMED("middlefinger_frame");
 extern "C" void middlefinger_frame(const Op1fFrame* now) {
     if (now->bytes < (u32)FRAME_LEVEL_4) return;
@@ -1476,8 +1673,8 @@ extern "C" void middlefinger_frame(const Op1fFrame* now) {
     in_gate = raw_gate && state.black_loaded[side] && state.page_known == 1;
     // An instrument switch kills stock HOLD (measured); so does the
     // sequencer going off or changing. A popup or disk mode does not.
-    if (state.have_prev_side && side != state.prev_side) in_hold_mask = 0;
-    if (type != (u32)TYPE_FINGER || !onb || changing) in_hold_mask &= ~(1u << side);
+    if (state.have_prev_side && side != state.prev_side) { in_hold_mask = 0; in_pair[0] = in_pair[1] = 0; }
+    if (type != (u32)TYPE_FINGER || !onb || changing) { in_hold_mask &= ~(1u << side); in_pair[side] = 0; }
     state.prev_side = side; state.have_prev_side = 1;
     hold_frame();
     for (u32 i = 0; i < 24; ++i) {
@@ -1506,9 +1703,11 @@ extern "C" void middlefinger_frame(const Op1fFrame* now) {
             if (object && mf_object_sane(object) && (object[MF_SYNTH_AT] ? 1u : 0u) == side) {
                 u32 sel = in_select; in_select = 0;
                 if (sel) state.slot[side] = sel - 1;
+                disp_frame_state(object);
                 player_frame(object, 0);
             }
         }
+        selection_sync(side);
         in_black_sel = state.slot[side] >= 14;
         flush_black(now->ms, now->disk);
         if (!now->disk && !recording())
@@ -1528,6 +1727,7 @@ extern "C" void middlefinger_frame(const Op1fFrame* now) {
     if (!state.page_known) page_state_load();
     if (state.page_known == 1 && !state.journal_checked[state.side]) journal_restore(object);
     if (!state.live_checked[state.side]) live_seed(object);
+    disp_frame_state(object);
     in_gate = raw_gate && state.black_loaded[state.side] && state.page_known == 1;
     MfHistory* h = &state.hist[state.side];
     if (!state.on_screen) {
@@ -1545,6 +1745,7 @@ extern "C" void middlefinger_frame(const Op1fFrame* now) {
         if (sel - 1 >= 14) state.cursor[state.side] = 0;
         state.cursor_acc = 0; state.grey_acc = 0;
     }
+    selection_sync(state.side);
     in_black_sel = state.slot[state.side] >= 14;
 
     // Change detection on the logical object: a swap is never an edit.
@@ -1597,6 +1798,10 @@ extern "C" void middlefinger_frame(const Op1fFrame* now) {
     overlay_frame();
     if (now->canvas && !state.overlay) {
         paint_rulers(now->canvas, now->ms);
+        // Only where the keyboard is stock's finger keyboard and the
+        // sequencer is on: a popup, the seq-off notice or an unknown
+        // page (gate closed) stays stock's pixels exactly.
+        if (now->screen == (u32)SCREEN_FINGER && in_gate) paint_keyboard(now->canvas);
         if (now->shift && !in_help) paint_edit_strip(now->canvas);
     }
 

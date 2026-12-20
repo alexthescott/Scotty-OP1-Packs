@@ -1,96 +1,106 @@
-# Middle Finger v6.2 proof
+# Middle Finger v6.4 proof
 
-Emulator only: op1emu, open-field base 76 checkout, OS 1.7.3 ldr. Hardware,
-PERFS, real key bounce and real HOLD feel are NOT proven. v6.1 PROOF stands
-for everything not named here. Logs in `logs/`, `battery/logs/`,
-`regression/logs/`; scripts beside them.
+Emulator only: op1emu, open-field base 76, OS 1.7.3 ldr. v6.3 PROOF
+stands for the stock keyboard templates, selection and its deviations;
+v6.2's for the player, guests, HOLD, data and battery, none of that
+code changed (diff: an engaged-pair model in `disp_down`/`disp_up`,
+HOLD-off clearing it, `disp_frame_state` publishing the object's
+play-mode word and the empty-black mask, `paint_keyboard` painting a
+set). Hardware, PERFS and real key feel for v6.4 are NOT proven.
 
-Candidate: `middlefinger-v6.2.pack`, version 9, level 5, 61,057 bytes,
-body 39,224, zeroed 243,540 (redo 16 is most of the growth over v6.1),
-md5 `1ba9ce3cfaa1dbaa68119040100bf6ef`. Shipped `../middlefinger.pack`
-untouched. Steady frame in emulator ~187-191 us least / ~456-564 us most per
-256-call window (soak/guest), same class as v6.1; not a PERFS number.
+Candidate: `middlefinger-v6.4.pack`, version 11, level 5, 65,549 bytes,
+body 42,704, zeroed 243,668, md5 `532bb12524d75fd8fbd5b061cb863f5f`,
+sha256 `3ecd19d12a1909f9e1777e466e8a16b3ab728e16def982f681d088bb27f3a8f5`.
+Steady finger frame in the emulator ~252-257 us least / ~527-618 us most
+per 256-call window, against v6.3's ~239-247 least: the empty-black scan
+(first note decides) and set painting cost ~10-15 us of emulator frame
+time. Not a PERFS number.
 
-## The eight battery escapes
+## Stock player, measured before building
 
-1. Borrowed white dead second: fixed (guests). `proof/t_anytwo.py`,
-   full page, every pattern a distinct pitch, JOIN: every black first then
-   the white it borrows (10/10), black 0 then every white (14/14), whites
-   first sample, black+black sample, both pitches present every pair,
-   files exact, silence clean. `t_guest.py`: release either key first,
-   BB+borrowed white enters as third, guest chain (B0, W0 guest, W1 guest),
-   selection sync (shift insert lands in W0, guest slot unchanged). One
-   script FAIL is a window boundary: silence4's only onset is at 1.182 s of
-   a 1.2 s window, the next key down. Battery rerun: t_collision
-   B0-then-W0 both held now 48=10.13 / 84=9.73; factory soak 73 borrows +
-   38 guests = 111 restored, edits 0, silent after (v6.1: 35 dead keys).
-   REPLACE/FILL-IN (`t_modes62.py`, battery t_modes 0/2): colliding white
-   enters and stock mode governs; two continuous patterns is JOIN only,
-   stock's rule.
-2. HOLD: works, stock's own latch. Stock HOLD measured first
-   (`probe_hold*`): plain orange turn cw on / ccw off, click 57 toggles,
-   re-tap stops, third evicts joiner, HOLD off stops held keys, instrument
-   switch kills it, empty keys occupy a voice. `t_hold62.py` all pass:
-   black latched (not white), borrowed white guest+latched, re-tap stops
-   black leaving white, white latched first on a full page, third enters,
-   re-tap evicted returns, HOLD on while held, next black not dead, op
-   refused "HOLD OFF FIRST" still playing, empty-slot borrow latches and
-   re-tap stops, files exact. Battery t_hold/t_screens same. Journal
-   (`t_journal.py`): HOLD-latched black+guest, op1.json then contaminated
-   exactly as a stock autosave under HOLD would, reboot puts both whites
-   back exact and clears the journal.
-3. Shift races: fixed. `t_shift62.py`: shift 2/8/20 ms after black,
-   replay+shift 15/40/60 ms, normal replay 20/40/70 ms, empty black edited
-   under shift = exactly the two user inserts, no phantom in B0/W0. Battery
-   t_follow replay+shift files exact, edits 0. Battery t_shift itself ends
-   differently by design: its "pmknob" turn 3 is orange = HOLD on, so the
-   black latches, the control re-tap stops it, and the final page op is
-   refused HOLD OFF FIRST (script then cannot parse a page file never
-   written; segments and live object show no phantom notes). The
-   swallowed-down queue-backlog path is code-reviewed, not directly
-   triggered in the emulator.
-4. Legacy bank: fixed. `t_data62.py` + battery t_corrupt: legacy
-   white-only LOAD and missing bbank both keep and sound the black layer.
-5. Redo depth 16. Battery t_undo: 12 edits, 12 undos, 1 redo = length
-   17 (v6.1: 21). Host test walks all 16 states both ways.
-6. Stale redo: fixed. Battery t_undo2: final length 21, correct
-   (stale-redo would be 18).
-7. Swing / invalid white. Swing 100000 clamped to 80 and the page plays
-   white+black; garbage white page byte-exact (240 B) after switch-away.
-   Caveat: 20..80 is the documented sequencer knob range; FINGER's exact
-   knob range was not independently measured. A real edit to an unreadable
-   page replaces its bytes, by design.
-8. Seqbank HELP shadow: documented in README, source head and recipe:
-   Middle Finger HELP wins on FINGER; seqbank HELP genres unreachable there.
+`held-keys/probe_modes.py` / `.txt` (v6.3 pack, whites W0/W1/W2 =
+48/55/43, audio per window). JOIN: three keys sound primary+latest
+(48+43), releasing the latest leaves the primary alone (evicted 55 does
+not return), releasing the primary then is silence with the evicted key
+held; releasing the primary of a pair promotes the joiner; HOLD re-tap
+of the primary leaves the joiner, and a new tap joins it. REPLACE: last
+key alone, releasing it is silence (no return), HOLD taps replace.
+FILL-IN: primary+fill, the fill one loop then primary, releasing the
+primary promotes the fill key; under HOLD a fill tap is not latched
+(re-tapping the primary is silence). Empty whites engaging the player
+and HOLD on/off semantics are v6.2/v6.3's measurements; an empty black
+is never posted to stock (`borrow_start`), so it cannot evict.
 
-## Whole battery + regressions
+## What v6.4 does
 
-All 17 battery scripts rerun against v6.2 (`battery/run_all.sh`, base 76):
-collision, hold, follow, modes 0/1/2, screens, undo, undo2, corrupt, ops,
-editor, cycle, tape, soak, tempo, drum/octave, seqbank clean (no crash
-lines; tempo's CtlKnob assert is stock's own at extreme tempo, as v6.1);
-t_shift as explained above. Battery ran on the pack just before the journal
-and two small guards (sync never while recording; swallowed sync down);
-journal, any-two, HOLD, guest, shift, modes, data and all original v6.1
-regressions (smoke, editor PASS, cycle/gate, ops PASS, reset+migration
-PASS, tape, edge RESTORE-EXACT True) ran on the final pack. Host tests pass,
-goldens unchanged.
+Selection (`in_disp`) is v6.3's byte-for-byte in behaviour: last down,
+release-revert, edit/op target, VARY, boot, sides. Beside it, per side,
+one word: primary + joiner, updated in the input from the measured
+rules above (mode from the object's own play-mode word; no clock
+scrape). Paint: the pair if any, plus any held empty black, else the
+selection; all seven pills and both dot places repainted from the stock
+templates each finger frame as v6.3, then every lit pill/ellipse bone
+and the half dot(s). Cross-half lights both positions and both dots:
+exact when positions coincide (same pill/ellipse + both dots can only
+be that pair), ambiguous in assignment when they differ, stated in the
+README rather than invented around. No new glyph, colour, ring or red;
+held vs selected indistinguishable while playing, by design.
+
+## Proof run
+
+`proof/t_keyboard64.py`, 79 checks, FAILS [] (`logs/t_keyboard64.txt`),
+images in `images/` (integer nearest-neighbour contact sheet + 3x
+keyboard crop). Every shot asserts the keyboard region (x160-313,
+y168-215) pixel-exact against the stock keyboard plus the expected
+template set, tick strip blank. JOIN: boot, white+black both orders
+(both lit; down and up probes exact at 8/20/50 ms, next frame),
+release each, rest, white+white, black+black, guest collision (B0 in
+W0's slot, W0 guesting: ellipse + W0's home pill, never the guest slot),
+third-key eviction ({W0,W2}), evicted not returning, primary release
+promoting the joiner, empty black with a white and third over a sounding
+pair (three lit, pair still sounding), cross-half different positions /
+same pill / same ellipse (both dots), HOLD latch pair, HOLD third
+evicting the joiner, re-tap primary un-latching, HOLD off, and the
+v6.3 edit-target proof rerun (B1 held, W1 tapped over it, both lit,
+both released, shift insert landed in B1, W1 byte-exact). REPLACE:
+last only white and black-then-white, silence on releasing it, HOLD
+last, re-tap silence. FILL-IN: primary+fill lit early and late (fill
+loop over, primary sounding), release, black+white, HOLD fill joiner
+lit while held and gone on release, re-tap silence. Audio asserted in
+the same windows for every sounding claim above (note energies in the
+log).
+
+Regressions rerun on the final pack (`logs/reg-*.txt`): smoke (drum
+factory page seeded, black sounding in slot 1 by log, HELP
+preview/cancel; its audio windows read zero in this harness, so no audio
+claim from it), guest 12 pass (the one FAIL is v6.2's known silence4
+window boundary), HOLD 15, modes 8, shift 16, editor PASS, ops PASS,
+host tests pass with goldens unchanged. Not rerun: the adversarial
+battery, any-two, journal, tape, soak, player code is untouched except
+display bookkeeping, and the scripts above cover the paths that touch it.
 
 ## Honest limits
 
-- Two patterns total (stock). JOIN any two; REPLACE/FILL-IN take over.
-- Slot exhaustion: if all 14 slots are borrowed, held, carried or possibly
-  latched, a colliding key is suppressed until re-press. Possibly-latched
-  and carried slots are last resorts before that. Not reachable with an
-  ordinary pair; reachable in principle by HOLD accumulation.
-- Mutating HELP ops refused under HOLD with a borrowed slot; COPY allowed.
-- Tap entirely under shift may be silent (never an insert).
-- Stock white edits refused while selection diverges after a guest and keys
-  are held; resyncs when idle on FINGER, never while recording.
-- Power cut mid-hold (not latched) keeps v6.1's risk; latched is journalled.
-- HOLD tracking is observation (orange turn/click on FINGER); exotic paths
-  that change HOLD without those controls would desync it until HOLD is
-  toggled again. Instrument/seq changes clear it, measured.
-- Drum side is file/log evidence (harness drum audio silent). MIDI-in
-  blacks still no. Hardware/PERFS unproven; zeroed memory 243,540 B may
-  matter in a full pack set.
+- FILL-IN lit = engaged, not instant sounding: the fill key stays lit
+  while held after its one loop. REPLACE lights the new key at its down;
+  stock's audio takeover lands at the loop boundary.
+- Cross-half different positions: both positions + both dots, assignment
+  ambiguous. Same position is exact.
+- When nothing is engaged the selection is lit, including a silent
+  evicted/replaced key still physically held (proven as stated). A
+  carried white (invisible release) cannot enter the pair; alone it
+  lights as selection, beside a pair it is not lit (code path; the
+  emulator hits replay, not carried, as in v6.3).
+- Changing play mode or page mid-hold, ops that stop borrows, a key
+  suppressed by slot exhaustion, and keys held through seq off / an
+  instrument switch (pair cleared there) can leave the set describing
+  the keys as pressed until released. HOLD in REPLACE re-tap silence is
+  proven; exotic HOLD+mode-change sequences are not.
+- Ellipse fringe may differ one 565 step from a firmware-drawn bone
+  ellipse; pills and dots are stock pixels exactly (v6.3).
+- Frame cost up ~10-15 us in the emulator over v6.3; PERFS on hardware
+  is the verdict, with Tympan dense as before. Zeroed memory 243,668 B.
+- v6.3/v6.2 limits stand: two patterns total, slot exhaustion, HOLD ops
+  refused while borrowed, physical keys only, seqbank HELP shadow,
+  selection deviations (three-key revert to most recent, HOLD re-tap
+  selects).

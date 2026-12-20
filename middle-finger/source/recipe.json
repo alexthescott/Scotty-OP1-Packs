@@ -1,5 +1,5 @@
 {
- "about": "Middle Finger v6.2: 24 held pattern keys in the stock FINGER sequencer (OS 1.7.3). Black keys are patterns like white keys, played by the stock player itself through a borrowed slot and a synthetic key, so clock, swing, JOIN/REPLACE/FILL-IN, tape sync and recording are stock exactly; stock plays two patterns total, any two of the 24. Operations (undo, redo, copy, paste, vary, restore, eight autosaved pages a side, bank save/load) live only while HELP is held, previewing on the way down and acting on release. Shift edits the last pattern key touched, white through stock untouched, black with cursor insert, erase and grey-knob length. Pages 2-4 a side carry factory white and black patterns, seeded per layer when absent or noteless, never over a note; page 1 blacks are the player's, pages 5-8 user; holding RESTORE under HELP resets a factory page, undoably. Black layers are companion files in the pack folder, write-through; white storage and page state are v5.1's unchanged. v6.2: a borrowed white key pressed second guests in another slot, so any two of 24 sound in any order; stock HOLD latches black and guest patterns exactly as whites (mutating HELP ops refused while HOLD is on and a slot is borrowed, kept slots journalled against a power cut); synthetic keys are never posted under shift, so no phantom inserts; a legacy bank keeps the black layer; undo and redo are 16 each; swing is clamped and unreadable page files are preserved. With seqbank also installed, this pack's HELP wins on the FINGER screen. No patch site; getter and key queue CRC-gated, inert on mismatch. OS 1.7.3 only; never TE 1.7.6.",
+ "about": "Middle Finger v6.4: 24 held pattern keys in the stock FINGER sequencer (OS 1.7.3). Black keys are patterns like white keys, played by the stock player itself through a borrowed slot and a synthetic key, so clock, swing, JOIN/REPLACE/FILL-IN, tape sync and recording are stock exactly; stock plays two patterns total, any two of the 24. Operations (undo, redo, copy, paste, vary, restore, eight autosaved pages a side, bank save/load) live only while HELP is held, previewing on the way down and acting on release. Shift edits the last pattern key touched, white through stock untouched, black with cursor insert, erase and grey-knob length. Pages 2-4 a side carry factory white and black patterns, seeded per layer when absent or noteless, never over a note; page 1 blacks are the player's, pages 5-8 user; holding RESTORE under HELP resets a factory page, undoably. Black layers are companion files in the pack folder, write-through; white storage and page state are v5.1's unchanged. v6.2: a borrowed white key pressed second guests in another slot, so any two of 24 sound in any order; stock HOLD latches black and guest patterns exactly as whites (mutating HELP ops refused while HOLD is on and a slot is borrowed, kept slots journalled against a power cut); synthetic keys are never posted under shift, so no phantom inserts; a legacy bank keeps the black layer; undo and redo are 16 each; swing is clamped and unreadable page files are preserved. v6.3: the tick row is gone; exactly one pattern is highlighted in stock's own keyboard language, a white pill or a black key's ellipse filled bone with stock's half dot, last key down winning and release reverting to a key still held (the empty/sounding/unsaved glance the ticks gave is lost, by choice). v6.4: both held keys lit in that same stock language -- the engaged primary and joiner in JOIN (third key evicts, HOLD latches the pair, re-tap un-latches), the last key alone in REPLACE, primary plus the held fill key in FILL-IN, selection alone at rest; a pair spanning the keyboard halves lights both positions and both stock half dots. With seqbank also installed, this pack's HELP wins on the FINGER screen. No patch site; getter and key queue CRC-gated, inert on mismatch. OS 1.7.3 only; never TE 1.7.6.",
  "build": "build_r6e_middlefinger",
  "card": {
   "asks": [],
@@ -24,17 +24,17 @@
  "path": null,
  "pictures": [
   {
-   "file": "examples/middlefingerv62/middlefinger.svg",
+   "file": "examples/middlefingerv64/middlefinger.svg",
    "name": "middlefinger.svg"
   }
  ],
  "serves": [],
  "sources": [
-  "examples/middlefingerv62/middlefinger.cpp",
-  "examples/middlefingerv62/middlefinger_card.s",
-  "examples/middlefingerv62/middlefinger_pictures.s"
+  "examples/middlefingerv64/middlefinger.cpp",
+  "examples/middlefingerv64/middlefinger_card.s",
+  "examples/middlefingerv64/middlefinger_pictures.s"
  ],
  "sum": true,
- "version": 9,
+ "version": 11,
  "works_with": []
 }

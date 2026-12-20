@@ -54,6 +54,8 @@ My packs for [open-field](https://github.com/LaP0573/open-field), for an OP-1 Fi
 
 ## Installing
 
+First install of `tympan` with `middle-finger`? Read [docs/INSTALL-FIRST.md](docs/INSTALL-FIRST.md): it covers the two restarts, the hardware checklist, and what each pack has and hasn't proven.
+
 Each pack needs open-field's `base.pack`. Either use [open-field's install page](https://lap0573.github.io/open-field/) with a local pack, or put the `.pack` file in the `packs` folder in disk mode, leave disk mode and restart. Delete the file the same way to remove it.
 
 > [!IMPORTANT]
