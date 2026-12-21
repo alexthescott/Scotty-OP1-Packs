@@ -1,4 +1,28 @@
-// Middle Finger v6.4: 24 held FINGER pattern keys, any two at once, in the
+// Middle Finger v6.5 CANDIDATE (not shipped): v6.4 plus the HELP CRC
+// gate. The frame's interface check is published to the input as one
+// word (in_checked); plain HELP on FINGER is taken only when it passed.
+// Before the first frame, and forever on a mismatch, HELP goes on to
+// later packs and stock instead of being eaten silently by an inert
+// pack. The check itself stays in the frame: no CRC, logging or firmware
+// call is added to the input (audio/key thread rules). HELP's up is
+// eaten only when its down was taken here (in_help_taken), so a down
+// yielded to stock/seqbank never leaves an up for us to swallow. The
+// rest of the input was already inert-safe: turns, ops and pattern keys
+// hang off in_finger/in_gate/in_help, which a refused frame never sets,
+// and shift is only SEEN (watched, passed on).
+//
+// MF_SEQBANK_PASSTHROUGH (default 0; the separate prototype build sets
+// it): when seqbank is detected -- weak import of op1f_seqbank_browse,
+// address tested only, never called -- blue click while HELP is held
+// arms a hand-off (footer names it, click again or any op cancels);
+// releasing HELP closes this overlay, waits for the plain FINGER screen
+// with borrows restored, then posts one synthetic HELP tap that this
+// input is told to ignore, so seqbank, next in filename order, opens
+// its own FINGER bank. While another pack's page is up the gate is
+// closed and nothing is painted. See the candidate README for what the
+// emulator did and did not prove.
+//
+// v6.4: 24 held FINGER pattern keys, any two at once, in the
 // stock sequencer itself (OS 1.7.3, base 76+). No patch site, no own clock,
 // no own player.
 //
@@ -259,6 +283,15 @@ enum : u32 { W_INSTRUMENT = 0x84d21088u, W_TYPES = 0x84d1ccccu, W_CHANGING = 0x8
              W_ON_DRUM = 0x84d1ccc8u, W_ON_SYNTH = 0x84d1ccc9u, W_REC = 0x848ce528u };
 enum { TYPE_FINGER = 3, KEY_HELP = 0, KEY_SHIFT = 38, KEY_BLUE_CLICK = 54 };
 
+#ifndef MF_SEQBANK_PASSTHROUGH
+#define MF_SEQBANK_PASSTHROUGH 0
+#endif
+#if MF_SEQBANK_PASSTHROUGH
+// seqbank's published offer to other packs. Address only: the signature
+// is unpublished and this pack never calls it. 0 when seqbank is absent.
+extern "C" const unsigned op1f_seqbank_browse OP1F_NAMED("op1f_seqbank_browse") __attribute__((weak));
+#endif
+
 static const char LOG_FILE[] = "op1f/middlefinger.cpp";
 static const unsigned INK = OP1F_COLOUR(0xcd, 0xd0, 0xc2);
 static const unsigned DIM = OP1F_COLOUR(0x37, 0x3d, 0x42);
@@ -272,6 +305,10 @@ extern "C" const Op1fCard op1f_card_middle_finger OP1F_NAMED("op1f_card_middle_f
 // single words only, plus one small insert ring.
 static volatile u32 in_gate, in_gate_side, in_finger, in_black_sel;
 static volatile u32 in_help, in_preview;          // preview = action 1..10 under HELP
+static volatile u32 in_checked, in_help_taken;    // frame CRC verdict (1 pass 2 refused) / HELP down was ours
+#if MF_SEQBANK_PASSTHROUGH
+static volatile u32 in_seqbank, in_sb_armed, in_sb_pending, in_ignore_help, in_sb_ignored;
+#endif
 static volatile u32 in_action;                    // released op + sequence in high bits
 static volatile u32 in_black_held, in_white_phys, in_borrowed, in_releasing;
 static volatile u32 in_white_taken, in_white_home;  // physical white down ours / home has a guest or replay
@@ -359,7 +396,14 @@ extern "C" int middlefinger_input(const Op1fInput* e) {
     if (e->bytes < (u32)INPUT_LEVEL_2) return 0;
     if (e->what == (u32)OP1F_UP) {
         if (e->key == (u32)KEY_SHIFT) { in_shift_held = 0; return 0; }
-        if (e->key == (u32)KEY_HELP) { in_help = 0; in_preview = 0; in_restore_held = 0; return 1; }
+        if (e->key == (u32)KEY_HELP) {
+            if (!in_help_taken) return 0;   // yielded down (inert, pass-through): not our up
+            in_help_taken = 0; in_help = 0; in_preview = 0; in_restore_held = 0;
+#if MF_SEQBANK_PASSTHROUGH
+            if (in_sb_armed) { in_sb_armed = 0; in_sb_pending = 1; }   // release acts, as the ops do
+#endif
+            return 1;
+        }
         int b = black_of(e->key);
         if (b >= 0) {
             if (in_help && in_preview == (u32)(b + 1)) {
@@ -419,9 +463,22 @@ extern "C" int middlefinger_input(const Op1fInput* e) {
         in_hold_mask ^= 1u << in_gate_side;
         if (!((in_hold_mask >> in_gate_side) & 1u)) in_pair[in_gate_side] = 0;
     }
-    if (!shifted && e->key == (u32)KEY_HELP && (e->screen == (u32)SCREEN_FINGER || e->mine)) {
-        in_help = 1; return 1;   // plain help on finger: overlay. Shift+help stays TE's guide.
+#if MF_SEQBANK_PASSTHROUGH
+    if (!shifted && e->key == (u32)KEY_HELP && in_ignore_help) {
+        in_ignore_help = 0; ++in_sb_ignored; return 0;   // our synthetic tap: seqbank's, next in order
     }
+#endif
+    if (!shifted && e->key == (u32)KEY_HELP && in_checked == 1
+        && (e->screen == (u32)SCREEN_FINGER || e->mine)) {
+        in_help = 1; in_help_taken = 1; return 1;   // plain help on finger: overlay. Shift+help stays TE's guide.
+        // in_checked != 1 (not yet checked, or refused): HELP is not
+        // ours to take. An inert pack must leave stock/seqbank whole.
+    }
+#if MF_SEQBANK_PASSTHROUGH
+    if (!shifted && e->key == (u32)KEY_BLUE_CLICK && in_help && in_finger && in_seqbank) {
+        in_sb_armed ^= 1u; in_preview = 0; return 1;   // arm/disarm; blue is seqbank's own knob too
+    }
+#endif
     if (shifted) {
         // Our own synthetic keys first, on any screen: a synthetic down
         // that dispatch finds under shift must never become an editor
@@ -470,6 +527,9 @@ extern "C" int middlefinger_input(const Op1fInput* e) {
     }
     int b = black_of(e->key);
     if (b >= 0 && in_help && in_finger) {          // ops only under HELP
+#if MF_SEQBANK_PASSTHROUGH
+        in_sb_armed = 0;                            // an op cancels the hand-off
+#endif
         in_preview = (u32)(b + 1);
         if (b + 1 == ACT_RESTORE) { in_restore_held = 1; in_restore_fired = 0; ++in_restore_downs; }
         return 1;
@@ -563,6 +623,9 @@ static struct {
     u32 restore_since, restore_timing, restore_seen;
     u32 erase_seen;
     int cursor_acc, grey_acc;
+#if MF_SEQBANK_PASSTHROUGH
+    u32 sb_stage, sb_frames, sb_posts, sb_drops;   // 1 wait for plain finger, 2 tap down, up due
+#endif
 } state;
 
 static int interfaces_ok() {
@@ -572,8 +635,9 @@ static int interfaces_ok() {
     u32 p = mf_crc32((const u8*)(u32)POST_AT, 32);
     u32 w = mf_crc32((const u8*)(u32)WAKE_AT, 32);
     state.checked = (g == (u32)GETTER_CRC && p == (u32)POST_CRC && w == (u32)WAKE_CRC) ? 1 : 2;
+    in_checked = state.checked;   // one word to the input, before any key can be judged
     op1f_log(state.checked == 1 ? 3 : 2, LOG_FILE, 1,
-             "middle finger v6.4: interface check %s (getter %08x queue %08x wake %08x); %s",
+             "middle finger v6.5: interface check %s (getter %08x queue %08x wake %08x); %s",
              state.checked == 1 ? "passed" : "FAILED", g, p, w,
              state.checked == 1 ? "24 keys live" : "pack inert, nothing will be written");
     return state.checked == 1;
@@ -1490,7 +1554,12 @@ static void overlay_make() {
     set_text("mfHi", "HI", OP1F_LEFT);
     set_text("mfLine1", LINE_DEFAULT, OP1F_LEFT);
     set_text("mfLine2", "ORANGE JOIN/REPLACE/FILL, OCHRE SWING", OP1F_LEFT);
+#if MF_SEQBANK_PASSTHROUGH
+    set_text("mfLine3", in_seqbank ? "SHIFT+NOTE, GREY LEN, BLUE=SEQBANK"
+                                   : "SHIFT+NOTE EDITS, GREY LENGTH", OP1F_LEFT);
+#else
     set_text("mfLine3", "SHIFT+NOTE EDITS, GREY LENGTH", OP1F_LEFT);
+#endif
     for (u32 i = 0; i < 10; ++i) {
         char lab[9] = "mfLab0", red[10] = "mfLab0r", key[9] = "mfKey0r";
         lab[5] = red[5] = key[5] = (char)('0' + i);
@@ -1524,10 +1593,19 @@ static void overlay_line(u32 action) {
     u32 key = action | (state.notice_on << 8) | (state.slot[state.side] << 12)
             | (state.page[state.side] << 20) | (state.hist[state.side].undo_count << 24);
     if (!action && state.notice_on) key ^= 0x80000000u ^ (u32)state.notice[0] << 4 ^ (u32)state.notice[1];
+#if MF_SEQBANK_PASSTHROUGH
+    if (in_sb_armed) key ^= 0x40000000u;
+#endif
     if (key == state.line_key) return;
     state.line_key = key;
     char line[56]; u32 at = 0; line[0] = 0;
     const char* sel = SLOT_NAMES[state.slot[state.side]];
+#if MF_SEQBANK_PASSTHROUGH
+    if (in_sb_armed) {   // the hand-off previewed, in the ops' own words
+        set_text("mfLine1", "RELEASE HELP: SEQBANK, BLUE CANCELS", OP1F_LEFT);
+        return;
+    }
+#endif
     if (!action) {
         set_text("mfLine1", state.notice_on ? state.notice : LINE_DEFAULT, OP1F_LEFT);
         return;
@@ -1581,6 +1659,53 @@ static void overlay_close() {
     state.notice_on = 0; state.line_key = 0xffffffffu;
     op1f_page_close(&op1f_card_middle_finger);
 }
+#if MF_SEQBANK_PASSTHROUGH
+// The hand-off, frame thread only. Physical HELP is already up (its
+// release armed this), so the firmware key state is clean: no second
+// down on a held key. Wait for the overlay gone and the plain FINGER
+// screen back, borrows restored (seqbank snapshots "your pattern" --
+// it must never snapshot a swapped slot), shift clear (a synthetic key
+// dispatched under shift is a shifted key). Then one synthetic HELP
+// tap through the same queue the pattern keys use; the input ignores
+// exactly that down, and the ignore is cleared with the up either way,
+// so a tap the base never offers us cannot eat a later real HELP.
+static void sb_frame(const Op1fFrame* now) {
+    if (in_sb_pending && !state.sb_stage) {
+        in_sb_pending = 0;
+        if (hold_on(state.side) && in_borrowed) {   // as the mutating ops: never under a latched swap
+            ++state.sb_drops; say("HOLD OFF FIRST");
+            op1f_log(2, LOG_FILE, 31, "middle finger: seqbank hand-off refused, HOLD latched a borrowed slot");
+            return;
+        }
+        if (in_borrowed) borrows_stop_all();
+        overlay_close();
+        state.sb_stage = 1; state.sb_frames = 0;
+    }
+    if (state.sb_stage == 1) {
+        if (++state.sb_frames > 180) {   // ~3 s: the player moved on; drop it whole
+            state.sb_stage = 0; ++state.sb_drops;
+            op1f_log(2, LOG_FILE, 32, "middle finger: seqbank hand-off dropped, plain finger never came back (screen %u page %u borrowed %u shift %u)",
+                     now->screen, now->page ? 1u : 0u, in_borrowed, in_shift_held);
+            return;
+        }
+        if (now->screen != (u32)SCREEN_FINGER || now->page || now->disk || now->popup
+            || in_borrowed || in_white_home || in_shift_held || now->shift || in_help) return;
+        in_ignore_help = 1;
+        post_key((u32)KEY_HELP, 127);
+        ++state.sb_posts;
+        state.sb_stage = 2; state.sb_frames = 0;
+        op1f_log(3, LOG_FILE, 33, "middle finger: synthetic HELP posted for seqbank (post %u)", state.sb_posts);
+    } else if (state.sb_stage == 2 && ++state.sb_frames >= 12) {
+        post_key((u32)KEY_HELP, 0);
+        u32 offered = !in_ignore_help;
+        in_ignore_help = 0;   // never left armed against a real key
+        state.sb_stage = 0;
+        op1f_log(3, LOG_FILE, 34, "middle finger: synthetic HELP up; its down was %s (ignored %u, screen %u, other page %u)",
+                 offered ? "offered here and yielded" : "NEVER offered here", in_sb_ignored,
+                 now->screen, now->page && now->page != &op1f_card_middle_finger ? 1u : 0u);
+    }
+}
+#endif
 static void overlay_frame() {
     if (!state.picture) return;
     if (in_help) {
@@ -1651,8 +1776,15 @@ extern "C" void middlefinger_frame(const Op1fFrame* now) {
     if (now->bytes < (u32)FRAME_LEVEL_4) return;
     ++state.frame_no;
     state.frame_shift = now->shift; state.frame_disk = now->disk;
+#if MF_SEQBANK_PASSTHROUGH
+    in_seqbank = &op1f_seqbank_browse != 0;   // address only, never called
+#endif
     if (!state.picture_tried) overlay_make();
     if (!interfaces_ok()) { in_gate = 0; return; }
+#if MF_SEQBANK_PASSTHROUGH
+    sb_frame(now);
+    u32 other_page = now->page && now->page != &op1f_card_middle_finger ? 1u : 0u;
+#endif
     borrows_progress();
 
     // The gate: stock's own words. Instrument 0 synth / 1 drum; MF side
@@ -1663,6 +1795,9 @@ extern "C" void middlefinger_frame(const Op1fFrame* now) {
     u32 onb = *(const volatile u8*)(inst ? W_ON_DRUM : W_ON_SYNTH);
     u32 changing = *(const volatile u8*)W_CHANGING;
     u32 raw_gate = type == (u32)TYPE_FINGER && onb && !changing && !now->disk && !now->popup;
+#if MF_SEQBANK_PASSTHROUGH
+    if (other_page) raw_gate = 0;   // seqbank browsing: whites are stock's, no borrow under its loads
+#endif
 
     u32 on = now->screen == (u32)SCREEN_FINGER || now->page == &op1f_card_middle_finger ? 1 : 0;
     if (on) state.overlay_grace = 0;
@@ -1796,7 +1931,11 @@ extern "C" void middlefinger_frame(const Op1fFrame* now) {
         for (u32 i = 0; i < 2; ++i) if (state.journal_dirty[i]) journal_write(i);
 
     overlay_frame();
+#if MF_SEQBANK_PASSTHROUGH
+    if (now->canvas && !state.overlay && !other_page) {
+#else
     if (now->canvas && !state.overlay) {
+#endif
         paint_rulers(now->canvas, now->ms);
         // Only where the keyboard is stock's finger keyboard and the
         // sequencer is on: a popup, the seq-off notice or an unknown

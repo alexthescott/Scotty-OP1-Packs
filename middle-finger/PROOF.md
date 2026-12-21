@@ -1,4 +1,17 @@
-# Middle Finger v6.4 proof
+# Middle Finger v6.5 proof
+
+## v6.5
+
+Pack: version 12, 65,725 bytes, md5 `1f5a8a708abd540811f58d4866f8e8d0`,
+sha256 `3e9fee43739a0a7c76005cd450eff5f5c9b15bf69894da8522bb769f1b20e4c8`.
+
+The only change in the shipped build is the CRC gate on HELP. The seqbank
+pass-through in the source is compiled out (`MF_SEQBANK_PASSTHROUGH 0`).
+The handoff reports normal-path screens and audio identical to v6.4 in the
+emulator. It ships the two check scripts but no run output, and they were
+not re-run here. Not tested on hardware.
+
+## v6.4
 
 Emulator only: op1emu, open-field base 76, OS 1.7.3 ldr. v6.3 PROOF
 stands for the stock keyboard templates, selection and its deviations;

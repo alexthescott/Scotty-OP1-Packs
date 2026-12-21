@@ -1,4 +1,11 @@
-# Middle Finger v6.4
+# Middle Finger v6.5
+
+v6.5 is v6.4 plus one safety fix: Middle Finger takes HELP on the FINGER
+screen only if its firmware CRC check passed. On a mismatch the pack stays
+inert and stock keeps HELP. The handoff reports the normal path pixel- and
+audio-identical to v6.4 in the emulator. No hardware run yet. The pack's
+own `about` text still says "v6.5 CANDIDATE (not shipped)"; it is kept so
+the source matches the binary.
 
 24 held pattern keys in the stock OP-1 Field FINGER sequencer. Black keys
 are patterns like white keys, played by the stock player itself (borrowed
