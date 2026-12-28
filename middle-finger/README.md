@@ -3,9 +3,11 @@
 v6.5 is v6.4 plus one safety fix: Middle Finger takes HELP on the FINGER
 screen only if its firmware CRC check passed. On a mismatch the pack stays
 inert and stock keeps HELP. The handoff reports the normal path pixel- and
-audio-identical to v6.4 in the emulator. No hardware run yet. The pack's
-own `about` text still says "v6.5 CANDIDATE (not shipped)"; it is kept so
-the source matches the binary.
+audio-identical to v6.4 in the emulator. No hardware run yet, and
+no run on a base newer than 76. How to play it: [manual.md](manual.md).
+
+> [!WARNING]
+> **Middle Finger and seqbank are not supported together.** Both want the help key on FINGER. Middle Finger gets it, and seqbank's Finger banks are unreachable. If you want those banks, do not install both.
 
 24 held pattern keys in the stock OP-1 Field FINGER sequencer. Black keys
 are patterns like white keys, played by the stock player itself (borrowed
@@ -101,8 +103,8 @@ Limits, stated: stock still plays two patterns total. If every white slot
 is borrowed, held or latched, a further colliding key is suppressed until
 re-pressed (needs a pathological HOLD accumulation; ordinary pairs always
 have a slot). A power cut mid-hold, not latched, keeps v6.1's small risk.
-With **seqbank** also installed, Middle Finger's HELP wins on the FINGER
-screen, so seqbank's HELP genres are unreachable there. Physical keys only.
+**seqbank** is not supported together with this pack (see the warning at
+the top). That is a decision, and there is no pass-through. Physical keys only.
 v6.4 lights both held keys as above (Alex's call on v6.3's both-held
 shot); player, selection, borrows, guests, HOLD, files and ops are
 v6.3's untouched, the only code is an engaged-pair model in the input,

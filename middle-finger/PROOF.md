@@ -6,7 +6,10 @@ Pack: version 12, 65,725 bytes, md5 `1f5a8a708abd540811f58d4866f8e8d0`,
 sha256 `3e9fee43739a0a7c76005cd450eff5f5c9b15bf69894da8522bb769f1b20e4c8`.
 
 The only change in the shipped build is the CRC gate on HELP. The seqbank
-pass-through in the source is compiled out (`MF_SEQBANK_PASSTHROUGH 0`).
+pass-through prototype, which was compiled out, is gone from the source
+since 2026-12-28. The source without it still builds the md5 above, so the
+shipped pack holds none of it: 0 optional names wanted, and no seqbank name
+among the 16 it needs. The host test passes (`make -C source/test check`).
 The handoff reports normal-path screens and audio identical to v6.4 in the
 emulator. It ships the two check scripts but no run output, and they were
 not re-run here. Not tested on hardware.

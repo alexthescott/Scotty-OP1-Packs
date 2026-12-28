@@ -3,9 +3,14 @@ Install both packs, restart, wait ~15 seconds until the thin grey line along the
 # Tympan v16.1 + Middle Finger v6.5: hardware handoff
 
 Two packs at the top of this repository. Copy only those to the unit.
-Source is in `tympan/source/` and `middle-finger/source/` (the handoff
-reports a byte-identical rebuild of both, 2026-12-21). No seqbank pass-through in the shipped
-build, no conflict handling. This is the clean build.
+Source is in `tympan/source/` and `middle-finger/source/`; `build.py`
+rebuilds both byte for byte (checked 2026-12-28, see
+[BUILDING.md](../BUILDING.md)). How to play them: the
+[Tympan manual](../tympan/manual.md) and the
+[Middle Finger manual](../middle-finger/manual.md).
+
+> [!WARNING]
+> **Middle Finger and seqbank are not supported together.** Both want the help key on FINGER. Middle Finger gets it, and seqbank's Finger banks are unreachable. If you want those banks, do not install both.
 
 - `tympan.pack`: v16.1, 65,194 B, pack version 17,
   md5 `188ceaf34cda220f155a1caa11a5270d`,
@@ -63,7 +68,8 @@ stock drum placement 1:1, no duplicate keys. Click blue = next engine,
 shift+click = previous, shift+turn blue = kits within engine. Encoders
 2 units/detent on the anchor's lattice, 0/100 stops, so normal is always
 reachable. Tweaks are lost on kit/engine navigation; save the sound
-first. Anchors are hot by choice; DRIVE character lives at 80+.
+first. Anchors are hot by choice; DRIVE character lives at 80+. More in
+[Known behaviour](../tympan/INSTALL.md#known-behaviour).
 
 Middle Finger: 24 held pattern keys on stock FINGER, any two at
 once, both lit in stock's bone pill treatment. Operations only while
@@ -99,4 +105,6 @@ shift+blue click erase step, grey length.
 9. Taste: lattice return-to-anchor, DRIVE at anchor vs 80+,
    velocity floor, bass clipping, ER-9 distinctness.
 
-Emulator-proven only (base 76). Not hardware tested, no PERFS yet.
+Emulator-proven only (base 76). Not hardware tested, no PERFS yet. The
+install page gives base 88: neither pack has been tried on a base newer
+than 76. Record results with the pack's md5 in its `PROOF.md`.
