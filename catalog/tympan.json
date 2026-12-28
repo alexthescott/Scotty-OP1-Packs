@@ -1,0 +1,15 @@
+{
+  "id": "tympan",
+  "author": "alexthescott",
+  "status": "listed",
+  "categories": ["drums"],
+  "description": "A drum engine in five rhythm-box styles from 1966 to 1978, with 30 kits. Nothing sampled. Restart twice after installing.",
+  "repository": "https://github.com/alexthescott/Scotty-OP1-Packs",
+  "follow": "main",
+  "path": "tympan.pack",
+  "version": 17,
+  "firmware": "1.7.3",
+  "needs": [],
+  "folders": [],
+  "manual": {"path": "tympan/manual.md"}
+}
