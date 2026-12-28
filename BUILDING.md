@@ -42,7 +42,8 @@ On Linux, the Windows compiler runs under Wine, which is how the hashes were las
 
 ```sh
 #!/bin/sh
-exec env WINEDEBUG=-all wine /full/path/to/open-xy/local/toolchain-win/bin/bfin-elf-as.exe "$@"
+exec env -i PATH=/usr/bin:/bin HOME=/tmp WINEPREFIX=/tmp/op1-wine WINEDEBUG=-all \
+  /usr/lib/wine/wine64 /full/path/to/open-xy/local/toolchain-win/bin/bfin-elf-as.exe "$@"
 ```
 
 ## Changing a pack
@@ -63,7 +64,7 @@ make -C cz/test check
 make -C sirena/test check
 ```
 
-`tympan` has no host test.
+`tympan` has no host test. The `.py` files in `tympan/source/` are the scripts some of its tables were worked out with. They read folders that are not in this repository, and the build does not use them.
 
 ## cosmo and cz
 
