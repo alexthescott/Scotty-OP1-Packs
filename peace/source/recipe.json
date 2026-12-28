@@ -1,0 +1,131 @@
+{
+ "about": "Peace v12: cosmetic corner-readout fix on v11, no voicing change. Corner readouts reveal only on encoder turn, show knob position (op1f_param_get) not the LFO-swept heard value, and fade on schedule while the preset LFO runs; heard values still deform the pond. DSP, presets, anchors, ADSR/LFO and Stillwater page otherwise unchanged from v11 (performance pass: strict fitted dense macros-max avg and max well under declared 40000; PERFS on hardware is ground truth). A modal resonator voiced toward wind chime (near-sine fundamental, slight overtones) with the excitation removed (levels 9 and 10). Eight modes, each a doublet pair, bloom in scattered instead of being struck; no attack transient, only post-strike resonance. Macros are resonator parameters: bloom (energy arrival), material (damping slope), geometry (inharmonicity), couple (doublet split); shift voice, decay, body, room; shift+press still (modal decay frozen, unsaved). Unit ADSR (long release) and stock value LFO on bloom in presets, every word within firmware bounds and checked at build. Eight sounds: bell, bowl, glass, hum, chime, vessel, halo, deep. Pure black page: modal interference on a pond surface, Bayer-dithered ripples, second source for couple, still at idle, transient corner readouts, plain HELP overlay. It changes no place of the firmware and needs the base.",
+ "name": "peace",
+ "version": 12,
+ "interface": 1,
+ "build": "build_r6e_peace",
+ "sources": [
+  "examples/peacev12/peace.cpp",
+  "examples/peacev12/peace_page.cpp",
+  "examples/peacev12/peace_card.s",
+  "examples/peacev12/peace_pictures.s"
+ ],
+ "works_with": [],
+ "serves": [],
+ "exports": [],
+ "pictures": [
+  {
+   "file": "examples/peacev12/peace.svg",
+   "name": "peace.svg"
+  }
+ ],
+ "card": {
+  "level": 10,
+  "frame": "peace_frame",
+  "pick": null,
+  "pictures": true,
+  "input": "peace_input",
+  "folders": [],
+  "asks": [
+   {
+    "kind": "engine",
+    "name": "peace",
+    "stereo": true,
+    "cycles": 40000,
+    "voice_bytes": 40960,
+    "voice_align": 32,
+    "render": "peace_render",
+    "reset": "peace_reset",
+    "shown": "peace_shown",
+    "params": [
+     {
+      "name": "bloom",
+      "low": 0,
+      "high": 100,
+      "start": 46
+     },
+     {
+      "name": "material",
+      "low": 0,
+      "high": 100,
+      "start": 42
+     },
+     {
+      "name": "geometry",
+      "low": 0,
+      "high": 100,
+      "start": 30
+     },
+     {
+      "name": "couple",
+      "low": 0,
+      "high": 100,
+      "start": 34
+     },
+     {
+      "name": "voice",
+      "low": 0,
+      "high": 7,
+      "start": 0
+     },
+     {
+      "name": "decay",
+      "low": 0,
+      "high": 100,
+      "start": 58
+     },
+     {
+      "name": "body",
+      "low": 0,
+      "high": 100,
+      "start": 54
+     },
+     {
+      "name": "room",
+      "low": 0,
+      "high": 100,
+      "start": 26
+     }
+    ],
+    "sounds": [
+     {
+      "name": "bell",
+      "file": "bell.json"
+     },
+     {
+      "name": "bowl",
+      "file": "bowl.json"
+     },
+     {
+      "name": "glass",
+      "file": "glass.json"
+     },
+     {
+      "name": "hum",
+      "file": "hum.json"
+     },
+     {
+      "name": "chime",
+      "file": "chime.json"
+     },
+     {
+      "name": "vessel",
+      "file": "vessel.json"
+     },
+     {
+      "name": "halo",
+      "file": "halo.json"
+     },
+     {
+      "name": "deep",
+      "file": "deep.json"
+     }
+    ]
+   }
+  ]
+ },
+ "marks": [],
+ "named": true,
+ "sum": true,
+ "path": null
+}

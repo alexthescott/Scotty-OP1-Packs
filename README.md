@@ -46,6 +46,12 @@ My packs for [open-field](https://github.com/LaP0573/open-field), for an OP-1 Fi
       <sub>24 held pattern keys in the stock FINGER sequencer.</sub><br>
       <a href="middle-finger/manual.md">manual</a>
     </td>
+    <td align="center" width="33%">
+      <br><br><br><br>
+      <b>peace</b><br>
+      <sub>A modal resonator with the strike removed, with 8 sounds.</sub><br>
+      <a href="peace/manual.md">manual</a>
+    </td>
   </tr>
 </table>
 </div>
@@ -61,6 +67,7 @@ My packs for [open-field](https://github.com/LaP0573/open-field), for an OP-1 Fi
 | `cosmo` | version 2 | not yet. An earlier build ran on one, but which one and the results are not recorded | emulator, base 49, an earlier build. Host renders of this version ([README](cosmo/README.md)) |
 | `cz` | version 3 | it ran on one, but which build and the results are not recorded | emulator, earlier drafts, and host renders ([README](cz/README.md)) |
 | `sirena` | version 3 | no run recorded | emulator and host renders ([README](sirena/README.md)) |
+| `peace` | version 12 | not yet | emulator, base 76, adversarial battery on v11 ([PROOF](peace/PROOF.md)) |
 
 The install page gives open-field base 88. No pack here has a recorded test on a base newer than 76, so try them there with a backup.
 
@@ -83,11 +90,12 @@ Each pack needs open-field's `base.pack`. Either use [open-field's install page]
 | `cosmo/`, `sirena/`, `cz/` | Sources, `recipe.json`, the generator for the sounds (`gen_*.py`), the sounds as `.json`, a host test in `test/`, and `tools/` |
 | `tympan/` | `manual.md`, `INSTALL.md`, `PROOF.md`, the kits as `.aif` files (`tympan-kits-manual.zip`), and `source/` |
 | `middle-finger/` | `manual.md`, `README.md`, `PROOF.md`, and `source/` |
+| `peace/` | `manual.md`, `README.md`, `PROOF.md`, `source/`, and `tools/` |
 | `catalog/` | Entries for open-field's install page, not sent yet |
 
 ## Building
 
-`python3 -I build.py` builds `cosmo`, `tympan`, `middle-finger` and `sirena` with open-field's tools and holds them, byte for byte, to the files here. [BUILDING.md](BUILDING.md) says what it needs, how to change a pack, how to run the host tests, and why `cz` is not in it yet.
+`python3 -I build.py` builds `cosmo`, `tympan`, `middle-finger`, `sirena` and `peace` with open-field's tools and holds them, byte for byte, to the files here. [BUILDING.md](BUILDING.md) says what it needs, how to change a pack, how to run the host tests, and why `cz` is not in it yet.
 
 Firmware never goes into this repository, in any form.
 

@@ -1,0 +1,19 @@
+{
+  "id": "peace",
+  "author": "alexthescott",
+  "status": "listed",
+  "categories": [
+    "synth"
+  ],
+  "description": "A modal resonator with the strike removed: wind chime, bell, bowl and glass resonance, eight sounds. No attack, only what rings after.",
+  "repository": "https://github.com/alexthescott/Scotty-OP1-Packs",
+  "follow": "main",
+  "path": "peace.pack",
+  "version": 12,
+  "firmware": "1.7.3",
+  "needs": [],
+  "folders": [],
+  "manual": {
+    "path": "peace/manual.md"
+  }
+}

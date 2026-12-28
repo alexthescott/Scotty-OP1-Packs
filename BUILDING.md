@@ -4,7 +4,7 @@ If you only want to play them, the [README](README.md) and each pack's manual ar
 
 ## With build.py
 
-`build.py` builds `cosmo`, `tympan`, `middle-finger` and `sirena`, and holds each result to `built.json` and to the `.pack` at the top of this repository. The layout follows [open-field-packs](https://github.com/LaP0573/open-field-packs).
+`build.py` builds `cosmo`, `tympan`, `middle-finger`, `sirena` and `peace`, and holds each result to `built.json` and to the `.pack` at the top of this repository. The layout follows [open-field-packs](https://github.com/LaP0573/open-field-packs).
 
 You need Python 3, git, and a checkout of open-field beside this repository, with the Blackfin toolchain in its `open-xy/` folder. From the folder that holds this repository:
 
@@ -74,6 +74,6 @@ make -C sirena/test check
 
 [`catalog/`](catalog) holds the entries for open-field's [pack catalog](https://github.com/LaP0573/open-field/blob/main/docs/catalog.md), ready but not sent.
 
-**Not listed yet (2026-12-28).** The catalog asks for a test on hardware first, and `tympan` 17 and `middle finger` 12 have not had one. They were checked on base 76 and the install page gives base 88, so they need a run there too. The on-unit manuals need base 85 or newer. When both have passed, copy the two files into `catalog/packs/` of a fork of open-field and open a pull request there.
+**Not listed yet (2026-12-28).** The catalog asks for a test on hardware first, and `tympan` 17 and `middle finger` 12 have not had one. They were checked on base 76 and the install page gives base 88, so they need a run there too. The on-unit manuals need base 85 or newer. When both have passed, copy the files into `catalog/packs/` of a fork of open-field and open a pull request there.
 
 The entries follow this repository's `main`: once listed, a new `.pack` merged there reaches owners by itself.
