@@ -4,7 +4,8 @@
   python3 -I build.py [--open-field ../open-field] [--out out] [--only tympan] [--make | --update]
 
 Run it from anywhere. BUILDING.md says what it needs. It reads no firmware file. The layout follows build.py of
-https://github.com/LaP0573/open-field-packs (MIT).
+https://github.com/LaP0573/open-field-packs, and parts of it are from there: MIT License, Copyright (c) 2026
+open-field contributors, the same terms as LICENSE.
 
 What it does:
 

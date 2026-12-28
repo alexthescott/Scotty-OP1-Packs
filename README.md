@@ -58,8 +58,8 @@ My packs for [open-field](https://github.com/LaP0573/open-field), for an OP-1 Fi
 | --- | --- | --- | --- |
 | `tympan` | version 17 (v16.1) | not yet. v14.1 and v15.1 ran on one, and the sound code has not changed since v15.1 | emulator, base 76 ([PROOF](tympan/PROOF.md)) |
 | `middle-finger` | version 12 (v6.5) | not yet. v6.2 ran on one, before the keyboard highlight and the help key check | emulator, base 76, and a host test ([PROOF](middle-finger/PROOF.md)) |
-| `cosmo` | version 1 | an earlier run, build and results not recorded | emulator, base 49, and host renders of the current sources, which are newer than this file ([README](cosmo/README.md)) |
-| `cz` | version 3 | an earlier run, build and results not recorded | emulator, earlier drafts, and host renders ([README](cz/README.md)) |
+| `cosmo` | version 2 | not yet. An earlier build ran on one, but which one and the results are not recorded | emulator, base 49, an earlier build. Host renders of this version. Its engine code is version 1's, only the sounds are new ([README](cosmo/README.md)) |
+| `cz` | version 3 | it ran on one, but which build and the results are not recorded | emulator, earlier drafts, and host renders ([README](cz/README.md)) |
 | `sirena` | version 3 | no run recorded | emulator and host renders ([README](sirena/README.md)) |
 
 The install page gives open-field base 88. No pack here has a recorded test on a base newer than 76, so try them there with a backup.
@@ -87,6 +87,12 @@ Each pack needs open-field's `base.pack`. Either use [open-field's install page]
 
 ## Building
 
-`python3 -I build.py` builds `tympan`, `middle-finger` and `sirena` with open-field's tools and holds them, byte for byte, to the files here. [BUILDING.md](BUILDING.md) says what it needs, how to change a pack, how to run the host tests, and why `cosmo` and `cz` are not in it yet.
+`python3 -I build.py` builds `cosmo`, `tympan`, `middle-finger` and `sirena` with open-field's tools and holds them, byte for byte, to the files here. [BUILDING.md](BUILDING.md) says what it needs, how to change a pack, how to run the host tests, and why `cz` is not in it yet.
 
 Firmware never goes into this repository, in any form.
+
+## Licence
+
+[MIT](LICENSE), for all of it alike: the `.pack` files, the sources, the sounds and kits, and the manuals.
+
+One exception. The small keyboard pictures in [`middle-finger/source/mf_stock_keys.h`](middle-finger/source/mf_stock_keys.h), which are also inside `middle-finger.pack`, copy the look of the OP-1 Field's own screen pixel for pixel. They are Teenage Engineering's design, and this licence gives no rights to them.
