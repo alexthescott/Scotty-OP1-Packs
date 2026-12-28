@@ -7,10 +7,12 @@ in the emulator (2026-12-26, peace v7 PROOF.md): value-LFO dest
 word 1024..11264 (class = word/4096, FREE bit 2048), parameter
 word 0..16383 (knob index = word/2048). Firmware rejects a preset
 with any out-of-range adsr word (`invalid json patch`), which is
-how v1-v6 shipped unloadable presets. Run by build.sh; any failure
-fails the build.
+how v1-v6 shipped unloadable presets. Also holds each preset's knobs
+to its voice's anchors in peace_presets.inc: a sound must open exactly
+where it was voiced. Run by build.py, tools/build.sh and the host test;
+any failure fails the build.
 """
-import json, os, sys
+import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAMES = ["bell", "bowl", "glass", "hum", "chime", "vessel", "halo", "deep"]
@@ -24,7 +26,15 @@ PARAMS = [("bloom", 0, 100), ("material", 0, 100), ("geometry", 0, 100),
 FX_TYPES = {"delay", "spring", "cwo", "nitro", "phone", "mother", "grid", "punch"}
 LFO_TYPES = {"value", "tremolo", "random", "element", "midi", "velocity"}
 
-def check(name, doc, text):
+def anchors():
+    """The eight voices' knob values, in the knobs' order, from the generated voices."""
+    with open(os.path.join(HERE, "peace_presets.inc")) as f:
+        rows = re.findall(r"\}\}, \{([\d, ]+)\}, 0\}", f.read())
+    rows = [[int(v) for v in row.split(",")] for row in rows]
+    assert len(rows) == 8 and all(len(row) == 7 for row in rows)
+    return [row[:4] + [i] + row[4:] for i, row in enumerate(rows)]
+
+def check(name, doc, text, want):
     errs = []
     def req(cond, msg):
         if not cond: errs.append(msg)
@@ -40,7 +50,7 @@ def check(name, doc, text):
     for i, (pname, lo, hi) in enumerate(PARAMS):
         if len(knobs) == 8:
             back = lo + round(knobs[i] * (hi - lo) / 32767)
-            req(lo <= back <= hi, f"knob {pname} round-trip {back}")
+            req(back == want[i], f"knob {pname} is {back}, its voice's anchor {want[i]}")
     adsr = doc.get("adsr", [])
     req(len(adsr) == 8, "adsr length")
     for i, (lo, hi) in enumerate(ADSR_BOUNDS):
@@ -66,14 +76,14 @@ def check(name, doc, text):
 
 def main():
     all_errs = []
-    seen = set()
-    for name in NAMES:
+    seen, voices = set(), anchors()
+    for voice, name in enumerate(NAMES):
         path = os.path.join(HERE, name + ".json")
-        text = open(path).read()
+        with open(path) as f: text = f.read()
         doc = json.loads(text)
         if doc.get("name") in seen: all_errs.append(f"{name}: duplicate name")
         seen.add(doc.get("name"))
-        for e in check(name, doc, text):
+        for e in check(name, doc, text, voices[voice]):
             all_errs.append(f"{name}: {e}")
     if all_errs:
         print("PRESET CHECK FAILED:")

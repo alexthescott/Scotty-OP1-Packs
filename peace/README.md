@@ -11,17 +11,20 @@ says what was checked and what was not.
 
 ## How it works
 
-Eight modes, each a doublet pair of sines with scattered
-phases. Each mode blooms in over its own onset, then decays
+Eight modes with scattered phases. The first two, which carry
+the note, are doublet pairs of sines; the others are single
+sines, to keep the cost down. Each mode blooms in over its own onset, then decays
 exponentially to a near-zero floor, so held notes decay like
 chimes. Partial ratios follow the family: church-bell hum,
 prime, tierce, quint and nominal for bell; tube flexural
-partials 1, 2.756, 5.404, 8.933 for chime; degenerate doublet
-splitting and beating for bowl. Material is damping slope
-against frequency, in the Chromaphone sense. Geometry is
+partials 1, 2.756, 5.404, 8.933 for chime; ring modes for bowl. Material is damping slope
+against frequency, in the Chromaphone sense: it goes by each
+partial's pitch above the note, so subs and the note itself
+are left alone. Geometry is
 inharmonicity stretch. Couple is doublet split, beating, and
 stereo radiation, with a slow pendulum sway so a held note
-breathes at 1 to 2 Hz like a tube in wind.
+breathes at 1 to 2 Hz like a tube in wind. Partials fade out
+from 17 to 20 kHz, so high notes do not fold down.
 
 Per note, arrival, gain, pan, detune and decay vary a little.
 A chord arrives staggered and uneven, not as one block. That
@@ -57,21 +60,25 @@ to the stock guide.
 From the repository root, `python3 -I build.py --only peace`
 builds it with open-field's tools and holds it to `built.json`
 and to `peace.pack` at the top. [../BUILDING.md](../BUILDING.md)
-says what that needs. `tools/build.sh` does the same for this
-pack alone and runs the preset check first.
+says what that needs. Both it and `tools/build.sh`, which
+writes `peace/peace.pack`, run the preset check first.
 
-The recipe names its sources as `examples/peacev12/...`, so a
+`make -C peace/test check` runs the sound and the page on a
+desktop: the factory sounds bit for bit, and the promises of
+the manual, measured. [PROOF.md](PROOF.md) lists them.
+
+The recipe names its sources as `examples/peace/...`, so a
 build places `peace/source/` at that path in the work folder.
 
 ## State
 
-Version 12. `peace.pack` is 37,924 bytes, MD5
-`ca8e3034094ca3c03916bfb7496ff312`, SHA-256
-`02ffda767704f4763fe0ed8b35fdf579e71d5ebfefefe195bbbbc6ca8d4f5e6b`,
+Version 13. `peace.pack` is 35,932 bytes, MD5
+`f493be4e8e50c1349e5d67011269d52f`, SHA-256
+`8e344b5f0f38bdd2e77a54e1ddea64c67a6d1c9c98ee37ff87b9b0994560cf11`,
 declared 40,000 cycles per voice, 40,960 bytes per voice.
 
-Checked in the emulator on base 76, including a 67-run
-adversarial battery on version 11 whose audio verdict carries
-to version 12, a cosmetic readout fix. Not yet run on a real
-unit. No PERFS numbers. Ear and eye verdicts are still open.
-Do not take Teenage Engineering's OS 1.7.6.
+Version 13 has run in its host tests only. Versions 11 and 12
+were checked in the emulator on base 76, and that has to be
+done again for this one: its sound code changed. No version
+has run on a real unit. No PERFS numbers. Ear and eye verdicts
+are still open. Do not take Teenage Engineering's OS 1.7.6.

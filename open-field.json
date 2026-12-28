@@ -2,9 +2,7 @@
  "about": "What of open-field the packs here are built with: its tools, its linker scripts, its OS 1.7.3 profile and the header named below, at this commit and nothing newer. build.py takes them from a checkout's history.",
  "repository": "https://github.com/LaP0573/open-field",
  "commit": "f30430a4114ba1e013b4b1b60d2e5f0daf0aae90",
- "headers": [
-  "module/build_r6e_card.h"
- ],
+ "headers": ["module/build_r6e_card.h"],
  "profile": "profiles/op1f-1.7.3.json",
  "packs": {
   "cosmo.pack": "cosmo",

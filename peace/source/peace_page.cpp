@@ -68,6 +68,7 @@ extern "C" void peace_shown(unsigned where, unsigned how) {
         for (int e = 0; e < 4; ++e) turn_acc[e][0] = turn_acc[e][1] = turn_rem[e][0] = turn_rem[e][1] = 0;
     }
     if (!visible) help_held = 0;
+    if (where < 8u) peace_act_level[where] = 0;  // what sounded behind another page is not news
     shown_slot = where; shown_flags = how;
     op1f_unmask(was);
 }
@@ -148,8 +149,8 @@ static void spend_turns(u32 slot) {
         corner_pending[e] = 1; corner_pending_shift[e] = sh;
         if (param == P_VOICE) {
             int want = clampi(cur + delta, 0, 7);
-            if (want == cur + delta && want != cur) set_voice(slot, want, 1);
-            else if (want != cur) turn_rem[e][sh] = 0;
+            if (want != cur + delta) turn_rem[e][sh] = 0;
+            if (want != cur) set_voice(slot, want, 1);
             continue;
         }
         int clamped = 0;
@@ -288,7 +289,7 @@ static void update_corners(int off) {
 // the wavefront out and advances ripple time; knobs re-form it.
 //
 // Cost shape: the wavefield is radial, so one 208-entry profile
-// F(r) = sum of modes (wavelength from ratio, weight from gain,
+// F(r) = sum of modes (speed from ratio, weight from gain,
 // arrival from onset order, damping from material) is computed per
 // build (208 x 8 sine reads), then each grid cell is two profile
 // lookups (source one, source two) plus integer sqrt. Grid cell is
@@ -320,10 +321,14 @@ static struct {
     int last[P_COUNT]; int last_voice, last_still, last_help, last_live;
     u32 version; u32 painted_ver[2]; unsigned painted_ink[2]; int painted_ok[2];
 } pond;
-static u32 note_ms;
+static u32 note_ms, notes_seen[8];
 static int note_live;
 static int level_smooth;
 static int still_was, still_frozen_age;
+// Stops at 255. So below, every mode at or above the note draws at one
+// wavelength and only the subs draw longer; the overtones tell in weight,
+// arrival and speed. Stillwater was chosen looking like that: starting at
+// 1 << 20 draws each overtone at its own wavelength, dimmer and patchier.
 static int isqrt_i(int v) {
     int r = 0, bit = 1 << 14;
     while (bit > v) bit >>= 2;
@@ -437,7 +442,7 @@ static void pond_profile_build(const PondSnap& q) {
         }
         weight[i] = w * arrived >> 8;
         wsum += weight[i];
-        int sqrt_ratio = isqrt_i(md.ratio_q10 << 6);  // q8 sqrt(ratio)
+        int sqrt_ratio = isqrt_i(md.ratio_q10 << 6);  // q8 sqrt(ratio), 255 at most
         inc[i] = (u32)(((300000 * geom_factor) >> 8) * sqrt_ratio);
         u32 omega = 820000u + (u32)(lg * 1335);       // phase / ms
         phase0[i] = (u32)md.pan * 16777216u - (u32)q.age_ms * omega;
@@ -531,10 +536,17 @@ static void paint_scene() {
     int still = (edit_copy[fslot].flags & PEACE_STILL) ? 1 : 0;
     int voice = clampi((int)edit_base[fslot], 0, 7);
     u32 ms = fr->ms;
-    int level = (int)peace_act_level;
+    u32 was = op1f_mask();
+    int level = (int)peace_act_level[fslot]; peace_act_level[fslot] = 0;
+    op1f_unmask(was);
     level_smooth += (level - level_smooth) >> 3;
     if (level_smooth < 0) level_smooth = 0;
-    int fresh = level > 900 && (!note_live || (ms - note_ms > 2000u && level > level_smooth + 1200));
+    // A note sends a wavefront out, at most every two seconds: a busy
+    // hand must not make the pond flicker. The level alone starts one
+    // too, for a note whose bloom outlasts the check below.
+    u32 notes = peace_act_notes[fslot];
+    int begun = notes != notes_seen[fslot]; notes_seen[fslot] = notes;
+    int fresh = note_live ? begun && ms - note_ms > 2000u : begun || level > 900;
     if (fresh) {
         note_live = 1; note_ms = ms;
         if (still) still_frozen_age = 900;
@@ -628,7 +640,9 @@ extern "C" void peace_frame(const Op1fFrame* now) {
     if (!inited) { inited = 1; for (u32 s = 0; s < 8u; ++s) { seen_voice[s] = 99u; edit_base[s] = 0u; } }
     u32 riding = op1f_riding(&op1f_card_peace, ASK);
     for (u32 slot = 0; slot < 8u; ++slot) {
-        if (!(riding & (1u << slot))) { seen_voice[slot] = 99u; continue; }
+        if (!(riding & (1u << slot))) {  // another engine: still ends here
+            seen_voice[slot] = 99u; edit_copy[slot].flags = 0; continue;
+        }
         int voice = 0;
         if (op1f_param_get(&op1f_card_peace, ASK, slot, P_VOICE, &voice) != 0) continue;
         voice = clampi(voice, 0, 7);

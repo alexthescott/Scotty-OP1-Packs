@@ -12,8 +12,8 @@ What it does:
   1. makes a work folder, <out>/work, with open-field's tools, linker scripts, profile and headers as they were at
      the commit open-field.json names (never the checkout's working files), the toolchain, and each pack's folder at
      the path its recipe.json names its sources by;
-  2. builds each pack there (open-field's tools/pack_build.py build3, which also holds the generated card and
-     directory of pictures to the recipe);
+  2. runs a pack's own check_presets.py where it has one, then builds each pack there (open-field's
+     tools/pack_build.py build3, which also holds the generated card and directory of pictures to the recipe);
   3. holds each result to built.json and to the finished .pack at the top of this repository.
 
 Answers 0 when every pack is the kept one, 1 when one differs, 2 when it could not build. It writes only under --out,
@@ -185,6 +185,8 @@ def main(argv=None):
                 print("written anew: %s" % (", ".join(make(packs, places, work, log)) or "nothing, each was as its recipe gives it"))
                 return 0
             for pack in packs:
+                if os.path.isfile(os.path.join(work, places[pack], "check_presets.py")):
+                    run(work, [places[pack] + "/check_presets.py"], log)
                 run(work, ["tools/pack_build.py", "build3", "--recipe", places[pack] + "/recipe.json",
                            "--profile", named["profile"], "--out", os.path.join(out, pack)], log)
         return hold({pack: read(os.path.join(out, pack)) for pack in packs}, work, args.update)

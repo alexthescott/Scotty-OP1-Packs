@@ -1,16 +1,8 @@
-// peace v11: performance pass on v10, audio bit-identical in DSP
-// arithmetic. Delay line 32768->16384 entries (echo taps at 9100/
-// 13100 frames, so identical audio; write stream halved), voice
-// memory 73728->40960 B, dead dc/echo_lp state removed, frame-loop
-// clamps removed under a proven bound (worst modal sum >>4 <= 7199
-// over all voices/tilts/couple/wander/sway extremes, dry+wet <
-// 8000: clamps never triggered), peak level sampled every 16 frames
-// (page only), dl/phase base pointers hoisted to locals (compiler
-// was reloading dl base through v every frame pair: -1050 avg).
 // A modal resonator with the excitation removed, for the
-// OP-1 Field (levels 9 and 10). Eight modes, each a doublet pair --
-// two close frequencies, the split a real bell or bowl mode shows
-// when its symmetry is imperfect, heard as slow beating. No strike:
+// OP-1 Field (levels 9 and 10). Eight modes. The first two are
+// doublet pairs -- two close frequencies, the split a real bell or
+// bowl mode shows when its symmetry is imperfect, heard as slow
+// beating; the other six are single sines, for their cost. No strike:
 // each mode's energy arrives over its own scattered onset (bloom),
 // then decays at its own rate toward a sustain floor. The unit ADSR
 // is the player's envelope and works as on any engine; the modal
@@ -32,7 +24,10 @@
 //
 // Render contract: synth, 128 frames at 88.2 kHz. Freestanding,
 // integer only, no allocation/logging/division by a variable in
-// render. Declared 40000 cycles a voice call.
+// render. Declared 40000 cycles a voice call. Levels: a factory sound
+// peaks near 10700 of 32767 at its own knobs and about 16200 with the
+// knobs at their ends, so the frame loop needs no clamp
+// (peace/test holds both).
 #include "build_r6e_card.h"
 #include "peace.h"
 extern "C" const Op1fCard op1f_card_peace OP1F_NAMED("op1f_card_peace");
@@ -40,18 +35,14 @@ extern "C" const Op1fCard op1f_card_peace OP1F_NAMED("op1f_card_peace");
 #include "peace_presets.inc"
 
 enum { ASK = 0, FRAMES = 128, BLOCK_LEVEL_9 = 52 };
-enum { DL_LINE = 16384, VOICE_BYTES = 40960 };  // v11, was 32768/73728
+enum { DL_LINE = 16384, VOICE_BYTES = 40960 };
+// A mode's frequency, as (step >> 14) * ratio_q10 >> 16: modes fade out
+// from 17 to 20 kHz. Unfaded, a mode above 22 kHz wrapped to a low,
+// unrelated pitch (chime's 5.4 partial on C8 came back at 572 Hz).
+enum { MODE_TOP = 928, MODE_FADE = 139 };
+enum { LEVEL_RISEN = 31784 };  // 97 %: a mode has arrived and may decay
 
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
-static inline int sine_near(const short* tab, u32 phase) __attribute__((always_inline));
-static inline int sine_near(const short* tab, u32 phase) { return tab[phase >> 23]; }
-int peace_sine_read(u32 phase) {
-    u32 idx = phase >> 23, frac = (phase >> 7) & 0xffffu;
-    int a = PEACE_SINE[idx], b = PEACE_SINE[(idx + 1u) & 511u];
-    return a + (((b - a) * (int)(frac >> 1)) >> 15);
-}
-
-static const int PEACE_SINE32[512] = {0,402,804,1206,1608,2009,2410,2811,3212,3612,4011,4410,4808,5205,5602,5998,6393,6786,7179,7571,7962,8351,8739,9126,9512,9896,10278,10659,11039,11417,11793,12167,12539,12910,13279,13645,14010,14372,14732,15090,15446,15800,16151,16499,16846,17189,17530,17869,18204,18537,18868,19195,19519,19841,20159,20475,20787,21096,21403,21705,22005,22301,22594,22884,23170,23452,23731,24007,24279,24547,24811,25072,25329,25582,25832,26077,26319,26556,26790,27019,27245,27466,27683,27896,28105,28310,28510,28706,28898,29085,29268,29447,29621,29791,29956,30117,30273,30424,30571,30714,30852,30985,31113,31237,31356,31470,31580,31685,31785,31880,31971,32057,32137,32213,32285,32351,32412,32469,32521,32567,32609,32646,32678,32705,32728,32745,32757,32765,32767,32765,32757,32745,32728,32705,32678,32646,32609,32567,32521,32469,32412,32351,32285,32213,32137,32057,31971,31880,31785,31685,31580,31470,31356,31237,31113,30985,30852,30714,30571,30424,30273,30117,29956,29791,29621,29447,29268,29085,28898,28706,28510,28310,28105,27896,27683,27466,27245,27019,26790,26556,26319,26077,25832,25582,25329,25072,24811,24547,24279,24007,23731,23452,23170,22884,22594,22301,22005,21705,21403,21096,20787,20475,20159,19841,19519,19195,18868,18537,18204,17869,17530,17189,16846,16499,16151,15800,15446,15090,14732,14372,14010,13645,13279,12910,12539,12167,11793,11417,11039,10659,10278,9896,9512,9126,8739,8351,7962,7571,7179,6786,6393,5998,5602,5205,4808,4410,4011,3612,3212,2811,2410,2009,1608,1206,804,402,0,-402,-804,-1206,-1608,-2009,-2410,-2811,-3212,-3612,-4011,-4410,-4808,-5205,-5602,-5998,-6393,-6786,-7179,-7571,-7962,-8351,-8739,-9126,-9512,-9896,-10278,-10659,-11039,-11417,-11793,-12167,-12539,-12910,-13279,-13645,-14010,-14372,-14732,-15090,-15446,-15800,-16151,-16499,-16846,-17189,-17530,-17869,-18204,-18537,-18868,-19195,-19519,-19841,-20159,-20475,-20787,-21096,-21403,-21705,-22005,-22301,-22594,-22884,-23170,-23452,-23731,-24007,-24279,-24547,-24811,-25072,-25329,-25582,-25832,-26077,-26319,-26556,-26790,-27019,-27245,-27466,-27683,-27896,-28105,-28310,-28510,-28706,-28898,-29085,-29268,-29447,-29621,-29791,-29956,-30117,-30273,-30424,-30571,-30714,-30852,-30985,-31113,-31237,-31356,-31470,-31580,-31685,-31785,-31880,-31971,-32057,-32137,-32213,-32285,-32351,-32412,-32469,-32521,-32567,-32609,-32646,-32678,-32705,-32728,-32745,-32757,-32765,-32767,-32765,-32757,-32745,-32728,-32705,-32678,-32646,-32609,-32567,-32521,-32469,-32412,-32351,-32285,-32213,-32137,-32057,-31971,-31880,-31785,-31685,-31580,-31470,-31356,-31237,-31113,-30985,-30852,-30714,-30571,-30424,-30273,-30117,-29956,-29791,-29621,-29447,-29268,-29085,-28898,-28706,-28510,-28310,-28105,-27896,-27683,-27466,-27245,-27019,-26790,-26556,-26319,-26077,-25832,-25582,-25329,-25072,-24811,-24547,-24279,-24007,-23731,-23452,-23170,-22884,-22594,-22301,-22005,-21705,-21403,-21096,-20787,-20475,-20159,-19841,-19519,-19195,-18868,-18537,-18204,-17869,-17530,-17189,-16846,-16499,-16151,-15800,-15446,-15090,-14732,-14372,-14010,-13645,-13279,-12910,-12539,-12167,-11793,-11417,-11039,-10659,-10278,-9896,-9512,-9126,-8739,-8351,-7962,-7571,-7179,-6786,-6393,-5998,-5602,-5205,-4808,-4410,-4011,-3612,-3212,-2811,-2410,-2009,-1608,-1206,-804,-402};
 static PeaceVoice edit_store[8][2];
 static volatile u32 edit_live[8];
 static volatile u32 edit_on[8];
@@ -67,11 +58,12 @@ void peace_publish(unsigned slot, const PeaceVoice* voice) {
     edit_live[slot] = (edit_live[slot] & 1u) ^ 1u;
     edit_on[slot] = 1;
 }
-volatile u32 peace_act_stamp, peace_act_level;
+volatile u32 peace_act_level[8], peace_act_notes[8];
 
 struct PeaceState {
     u32 phase[16];       // doublet pair per mode
     int level[8];        // modal level q15, decays toward floor
+    u32 risen;           // bit m: mode m reached its level this note
     u32 age;             // blocks since note-on
     u32 rng;
     int lp_l, lp_r;      // radiation lowpass
@@ -96,14 +88,102 @@ struct PeaceState {
     u32 sounding;
     // v4: cache separation. L1 D is 16 KiB 2-way, 32 B lines; with
     // the sine table right behind the hot fields its lines fought
-    // the hot state and delay line for the same sets. Padding the
-    // table to offset 2328 measured -690 strict avg (pad sweep in
-    // PROOF.md); audio unchanged.
-    char pad_sine[2064];
-    int sine[512];  // word entries, filled in peace_reset
+    // the hot state and delay line for the same sets. Where the table
+    // begins was picked by a sweep in the emulator's strict timing:
+    // a new field above takes its bytes from this pad.
+    char pad_sine[2060];
+    int sine[513];  // word entries and the first again, filled in peace_reset
     short dl[DL_LINE];
+    int mix[FRAMES];      // the block at half rate, left and right in turn
 };
 static_assert(sizeof(PeaceState) <= (u32)VOICE_BYTES, "voice memory");
+static_assert(__builtin_offsetof(PeaceState, sine) == 2308, "the sine table moved: see pad_sine");
+
+// A smoothed value, 0..100. Rounded: rising, the smoothing's shift stops up
+// to 15/256 short, and cutting that off left every upward turn one step low.
+static inline int smoothed(const PeaceState* v, int index) { return clampi((v->sm[index] + 128) >> 8, 0, 100); }
+
+// The sample loops, each out of line with the registers to itself. As
+// one loop over all eight modes nearly every phase, step and gain came
+// off the stack for every sample. They run at half rate: PAIRS samples
+// a block, and the frame between two is their mean.
+enum { PAIRS = FRAMES / 2 };
+struct ModeGain { int l, r; };
+
+// A doublet, interpolated: the two modes that carry the note.
+__attribute__((noinline)) static void add_doublet(const int* tab, u32* phase, const u32* step, ModeGain g, int* mix) {
+    u32 pa = phase[0], pb = phase[1];
+    const u32 sa = step[0], sb = step[1];
+    for (u32 k = 0; k < (u32)PAIRS; ++k, mix += 2) {
+        const int* at = tab + (pa >> 23);
+        const int* bt = tab + (pb >> 23);
+        int a0 = at[0], a1 = at[1];
+        int a = a0 + (((a1 - a0) * (int)((pa >> 8) & 0x7fffu)) >> 15);
+        int b0 = bt[0], b1 = bt[1];
+        int b = b0 + (((b1 - b0) * (int)((pb >> 8) & 0x7fffu)) >> 15);
+        int s = (a * 7 + b) >> 3;
+        pa += sa; pb += sb;
+        mix[0] += (s * g.l) >> 13;
+        mix[1] += (s * g.r) >> 13;
+    }
+    phase[0] = pa; phase[1] = pb;
+}
+// One overtone, a single sine by its nearest entry.
+__attribute__((noinline)) static void add_single(const int* tab, u32* phase, u32 step, ModeGain g, int* mix) {
+    u32 ph = *phase;
+    for (u32 k = 0; k < (u32)PAIRS; ++k, mix += 2) {
+        int s = tab[ph >> 23];
+        ph += step;
+        mix[0] += (s * g.l) >> 13;
+        mix[1] += (s * g.r) >> 13;
+    }
+    *phase = ph;
+}
+// The radiation lowpass and the shimmer, in place.
+__attribute__((noinline)) static void radiate(PeaceState* v, int lp_a, int shim) {
+    int* mix = v->mix;
+    int lp_l = v->lp_l, lp_r = v->lp_r, prev_l = v->prev_l, prev_r = v->prev_r;
+    u32 rng = v->rng; int noise_lp = v->noise_lp;
+    for (u32 n = 0; n < (u32)PAIRS / 2u; ++n) {
+        rng = rng * 1664525u + 1013904223u;
+        noise_lp += ((int)(rng >> 16) - 32768 - noise_lp) >> 5;
+        const int nz = (noise_lp * shim) >> 15;
+        for (u32 k = 0; k < 2u; ++k, mix += 2) {
+            int cur_l = mix[0] >> 4, cur_r = mix[1] >> 4;
+            lp_l += ((((prev_l + cur_l) >> 1) - lp_l) * lp_a) >> 14;
+            lp_r += ((((prev_r + cur_r) >> 1) - lp_r) * lp_a) >> 14;
+            prev_l = cur_l; prev_r = cur_r;
+            lp_l += nz; lp_r += nz;
+            mix[0] = lp_l; mix[1] = lp_r;
+        }
+    }
+    v->lp_l = lp_l; v->lp_r = lp_r; v->prev_l = prev_l; v->prev_r = prev_r;
+    v->rng = rng; v->noise_lp = noise_lp;
+}
+// The echo and the way out. The line is whole blocks long and written a
+// block at a time, so only its two taps can wrap, and those are read once
+// in 16 frames.
+static_assert(DL_LINE % FRAMES == 0, "the echo line holds whole blocks");
+__attribute__((noinline)) static void send_out(PeaceState* v, int room_wet, int* out) {
+    const int* mix = v->mix;
+    int wet_l = v->wet_l, wet_r = v->wet_r;
+    u32 at = v->dl_at;
+    short* line = v->dl + at;
+    for (u32 n = 0; n < (u32)FRAMES / 16u; ++n, at += 16u) {
+        const int inc_l = (((v->dl[(at - 9100u) & (u32)(DL_LINE - 1)] * room_wet) >> 15) - wet_l) >> 4;
+        const int inc_r = (((v->dl[(at - 13100u) & (u32)(DL_LINE - 1)] * room_wet) >> 15) - wet_r) >> 4;
+        for (u32 k = 0; k < 8u; ++k, mix += 2, line += 2, out += 4) {
+            const int l = mix[0], r = mix[1];
+            line[0] = line[1] = (short)((l + r) >> 1);
+            wet_l += inc_l; wet_r += inc_r;
+            out[0] = (l + wet_l) << 16; out[1] = (r + wet_r) << 16;
+            wet_l += inc_l; wet_r += inc_r;
+            out[2] = (l + wet_l) << 16; out[3] = (r + wet_r) << 16;
+        }
+    }
+    v->wet_l = wet_l; v->wet_r = wet_r;
+    v->dl_at = at & (u32)(DL_LINE - 1);
+}
 
 extern "C" void peace_render(const Op1fVoiceBlock* now) OP1F_NAMED("peace_render");
 extern "C" void peace_render(const Op1fVoiceBlock* now) {
@@ -129,6 +209,8 @@ extern "C" void peace_render(const Op1fVoiceBlock* now) {
             v->phase[i] = v->rng;
         }
         for (int m = 0; m < 8; ++m) v->level[m] = 0;
+        v->risen = 0;
+        peace_act_notes[now->slot & 7u] += 1u;
         for (int m = 0; m < 8; ++m) {
             v->rng = v->rng * 1664525u + 1013904223u;
             v->jit[m] = 23500 + (int)((v->rng >> 16) & 8191u);
@@ -165,13 +247,13 @@ extern "C" void peace_render(const Op1fVoiceBlock* now) {
     // stepping), a measured organ-sheen contributor.
     if (v->age == 1u) for (int i = 0; i < 8; ++i) v->sm[i] = val[i] << 8;
     for (int i = 0; i < 8; ++i) v->sm[i] += (((val[i] << 8) - v->sm[i]) >> 4);
-    int bloom = clampi(v->sm[P_BLOOM] >> 8, 0, 100);
-    int material = clampi(v->sm[P_MATERIAL] >> 8, 0, 100);
-    int geometry = clampi(v->sm[P_GEOMETRY] >> 8, 0, 100);
-    int couple = clampi(v->sm[P_COUPLE] >> 8, 0, 100);
-    int decay = clampi(v->sm[P_DECAY] >> 8, 0, 100);
-    int body = clampi(v->sm[P_BODY] >> 8, 0, 100);
-    int room = clampi(v->sm[P_ROOM] >> 8, 0, 100);
+    int bloom = smoothed(v, P_BLOOM);
+    int material = smoothed(v, P_MATERIAL);
+    int geometry = smoothed(v, P_GEOMETRY);
+    int couple = smoothed(v, P_COUPLE);
+    int decay = smoothed(v, P_DECAY);
+    int body = smoothed(v, P_BODY);
+    int room = smoothed(v, P_ROOM);
     int vel = (int)((now->velocity >> 24) & 127u);
     int vel_g = 14000 + vel * 140;               // mild velocity, no strike to scale
     if (vel_g > 32767) vel_g = 32767;
@@ -202,9 +284,10 @@ extern "C" void peace_render(const Op1fVoiceBlock* now) {
     int wl = 32767 + v->wander + sway_common + sway_stereo;
     int wr = 32767 - (v->wander >> 1) + sway_common - sway_stereo;
     // per-mode block parameters
-    u32 step[16]; int gain_l[8], gain_r[8]; int arrive0 = 0;
+    for (int i = 0; i < (int)FRAMES; ++i) v->mix[i] = 0;
+    int arrive0 = 0;
     int mat_step = clampi(10 + ((material - (int)def.anchor[1]) >> 2), 0, 20);
-    int body_step = clampi(10 - ((body - (int)def.anchor[5]) >> 2), 0, 20);
+    int body_step = clampi(10 + ((body - (int)def.anchor[5]) >> 2), 0, 20);
     int split_cents = (couple * couple) >> 9;    // v3: shallow beating
     if (split_cents > 12) split_cents = 12;
     const short* tilt_m = PEACE_TILT[mat_step];
@@ -215,16 +298,20 @@ extern "C" void peace_render(const Op1fVoiceBlock* now) {
     int d_decay = decay - (int)def.anchor[4];
     for (int m = 0; m < 8; ++m) {
         const PeaceMode& md = def.modes[m];
+        int over = (int)md.over;  // how far above the note, 0 = at or below
         // geometry: stiffness stretch, upper modes pulled sharp
         int ratio = (int)md.ratio_q10;
         int stretch = (d_geo * (ratio - 1024)) >> 9;
         ratio += stretch;
         if (ratio < 128) ratio = 128;
         u32 base_step = ((now->step >> 8) * (u32)ratio) >> 2;
-        base_step = (u32)((int)base_step + (((int)base_step * v->detune) >> 15));
+        // base_step * detune >> 15 in two halves: whole, it overflows
+        // an int for every mode above about 690 Hz.
+        base_step += (u32)((int)(base_step >> 15) * v->detune
+                           + (((int)(base_step & 32767u) * v->detune) >> 15));
         u32 delta = (base_step >> 12) * (u32)split_cents * 578u >> 8;
-        step[m * 2] = (base_step - delta) << 1;   // half-rate render
-        step[m * 2 + 1] = (base_step + delta) << 1;
+        const u32 step[2] = { (base_step - delta) << 1, (base_step + delta) << 1 };  // half rate
+        int top = (int)(((now->step >> 14) * (u32)ratio) >> 16);
         // modal level: bloom arrival (smoothstep) x decay to floor.
         // Onset table index shifts with bloom macro travel.
         int onset_idx = clampi((int)md.onset_idx + (d_bloom >> 1), 0, 63);
@@ -236,28 +323,48 @@ extern "C" void peace_render(const Op1fVoiceBlock* now) {
             int ti = (int)(t >> 7);              // 0..255
             arrive = (ti * ti * (765 - 2 * ti)) >> 9;
         }
-        int tau_idx = clampi((int)md.tau_idx + v->tau_jit + (d_decay >> 2) - (d_mat * m >> 5), 0, 63);
+        int tau_idx = clampi((int)md.tau_idx + v->tau_jit + (d_decay >> 2) - (d_mat * over >> 5), 0, 63);
         int floor_lvl = ((int)md.floor_pct * 328); if (floor_lvl > 32767) floor_lvl = 32767;
+        // Rise toward full while blooming, and after a short bloom go on
+        // until risen (else bloom 0 leaves the note 5 dB low). Then decay.
+        // Still holds the level where it is: it must not raise it.
         int lvl = v->level[m];
-        if (!still && arrive >= 32767) {
-            int coeff = PEACE_DECAY[tau_idx];
-            lvl = floor_lvl + (int)(((lvl - floor_lvl) * coeff) >> 15);
-        } else if (age_eff && lvl < 32767) {
-            lvl += (32767 - lvl) >> 4;           // rise toward full while blooming
-            if (lvl > 32767) lvl = 32767;
+        if (arrive < 32767 || (!(v->risen & (1u << m)) && lvl < (int)LEVEL_RISEN)) {
+            if (age_eff) lvl += (32767 - lvl) >> 4;
+        } else {
+            v->risen |= 1u << m;
+            if (!still) {
+                int coeff = PEACE_DECAY[tau_idx];
+                lvl = floor_lvl + (int)(((lvl - floor_lvl) * coeff) >> 15);
+            }
         }
         v->level[m] = lvl;
         if (m == 0) arrive0 = arrive;
         int g = ((int)md.gain * 500 * arrive >> 15);
         g = (g * v->jit[m]) >> 15;
         g = (g * lvl) >> 15;
-        g = (g * (int)tilt_m[m]) >> 12;
-        g = (g * (int)tilt_b[m]) >> 12;
+        g = (g * (int)tilt_m[over]) >> 12;
+        g = (g * (int)tilt_b[over]) >> 12;
         g = (g * vel_g) >> 15;
         g = (g * v->gain_jit) >> 15;
+        if (top > (int)MODE_TOP - (int)MODE_FADE)
+            g = top >= (int)MODE_TOP ? 0 : (g * (((int)MODE_TOP - top) * 235)) >> 15;
         int pan = clampi((int)md.pan + v->pan_jit + ((couple - 50) >> 2), -70, 70);
-        gain_l[m] = (((g * (70 - pan) * 234) >> 15) * wl) >> 15;
-        gain_r[m] = (((g * (70 + pan) * 234) >> 15) * wr) >> 15;
+        // Unsigned: a loud note panned hard at the top of its sway passes
+        // 2^31 here, and as an int it came out negative, a loud pop. The
+        // ceiling keeps sine * gain inside an int in the loop below.
+        ModeGain gain = { (int)(((u32)((g * (70 - pan) * 234) >> 15) * (u32)wl) >> 15),
+                          (int)(((u32)((g * (70 + pan) * 234) >> 15) * (u32)wr) >> 15) };
+        if (gain.l > 65535) gain.l = 65535;
+        if (gain.r > 65535) gain.r = 65535;
+        // A mode that has died away costs nothing but its phase: most
+        // overtones are gone within a second or two of a held note.
+        u32* phase = v->phase + m * 2;
+        if ((gain.l | gain.r) == 0) {
+            phase[0] += step[0] * (u32)PAIRS;
+            if (m < 2) phase[1] += step[1] * (u32)PAIRS;
+        } else if (m < 2) add_doublet(v->sine, phase, step, gain, v->mix);
+        else add_single(v->sine, phase, step[0], gain, v->mix);
     }
     // radiation lowpass. v1 coeff exceeded 1.0 at every anchor
     // (pole negative: HF overshoot/peaking, part of the abrasive
@@ -269,91 +376,20 @@ extern "C" void peace_render(const Op1fVoiceBlock* now) {
     // broadband air a pure sine bank lacks (centroid evidence).
     if (!still) v->noise_lvl = (v->noise_lvl * 32714) >> 15;
     int shim = ((material >> 2) * arrive0 >> 15) * v->noise_lvl >> 15;
-    const int* tab = v->sine; short* dl = v->dl; u32* phase = v->phase;
-    u32 dl_at = v->dl_at;
-    int wet_l = v->wet_l, wet_r = v->wet_r, wet_inc_l = 0, wet_inc_r = 0;
-    int lp_l = v->lp_l, lp_r = v->lp_r;
-    int peak = 0; int nz = 0;  // v4: shimmer value cached between noise updates
-    int prev_l = v->prev_l, prev_r = v->prev_r, cur_l = prev_l, cur_r = prev_r;
-    for (u32 k = 0; k < (u32)FRAMES; k += 2u) {
-        int sl, sr;
-        {
-            int al = 0, ar = 0;
-#define PEACE_MODE_INTERP(M) do { \
-                u32 ph = phase[(M) * 2]; \
-                int a0 = tab[ph >> 23], a1 = tab[((ph >> 23) + 1u) & 511u]; \
-                int a = a0 + (((a1 - a0) * (int)((ph >> 8) & 0x7fffu)) >> 15); \
-                phase[(M) * 2] += step[(M) * 2]; \
-                u32 pb = phase[(M) * 2 + 1]; \
-                int b0 = tab[pb >> 23], b1 = tab[((pb >> 23) + 1u) & 511u]; \
-                int b = b0 + (((b1 - b0) * (int)((pb >> 8) & 0x7fffu)) >> 15); \
-                phase[(M) * 2 + 1] += step[(M) * 2 + 1]; \
-                int s = (a * 7 + b) >> 3; \
-                al += (s * gain_l[M]) >> 13; \
-                ar += (s * gain_r[M]) >> 13; } while (0)
-#define PEACE_MODE_NEAREST(M) do { \
-                u32 ph = phase[(M) * 2]; \
-                int s = tab[ph >> 23]; \
-                phase[(M) * 2] += step[(M) * 2]; \
-                al += (s * gain_l[M]) >> 13; \
-                ar += (s * gain_r[M]) >> 13; } while (0)
-            PEACE_MODE_INTERP(0); PEACE_MODE_INTERP(1);
-            PEACE_MODE_NEAREST(2); PEACE_MODE_NEAREST(3);
-            PEACE_MODE_NEAREST(4); PEACE_MODE_NEAREST(5);
-            PEACE_MODE_NEAREST(6); PEACE_MODE_NEAREST(7);
-#undef PEACE_MODE_INTERP
-#undef PEACE_MODE_NEAREST
-            // v10 gain staging: al>>1 put the fundamental alone at
-            // ~44500, past int16 -- clamp16 hard-clipped every cycle
-            // (3rd harmonic -15 dB, flat tops, crest 1.16: the
-            // bowstring/abrasive read). Preset volume near minimum
-            // hid the level. al>>4 + volume x8 = same loudness, no
-            // clip even at macro extremes (worst-mode bound ~16300).
-            cur_l = al >> 4; cur_r = ar >> 4;
-            sl = (prev_l + cur_l) >> 1; sr = (prev_r + cur_r) >> 1;
-            prev_l = cur_l; prev_r = cur_r;
-        }
-        lp_l += ((sl - lp_l) * lp_a) >> 14;
-        lp_r += ((sr - lp_r) * lp_a) >> 14;
-        if (!(k & 3u)) {
-            v->rng = v->rng * 1664525u + 1013904223u;
-            int white = (int)(v->rng >> 16) - 32768;
-            v->noise_lp += (white - v->noise_lp) >> 5;
-            nz = (v->noise_lp * shim) >> 15;
-        }
-        lp_l += nz; lp_r += nz;
-        int dry_l = lp_l, dry_r = lp_r;
-        short dlv = (short)((dry_l + dry_r) >> 1);
-        dl[dl_at] = dlv;
-        if (!(k & 15u)) {
-            int ech = dl[(dl_at - 9100u) & (u32)(DL_LINE - 1)];
-            int ech_r = dl[(dl_at - 13100u) & (u32)(DL_LINE - 1)];
-            int tl = (ech * room_wet) >> 15;
-            int tr = (ech_r * room_wet) >> 15;
-            wet_inc_l = (tl - wet_l) >> 4;
-            wet_inc_r = (tr - wet_r) >> 4;
-        }
-        wet_l += wet_inc_l; wet_r += wet_inc_r;
-        dl_at = (dl_at + 1u) & (u32)(DL_LINE - 1);
-        int cl = dry_l + wet_l;
-        int cr = dry_r + wet_r;
-        if (!(k & 15u)) { int pk = cl < 0 ? -cl : cl; if (pk > peak) peak = pk; }
-        out[2u * k] = cl << 16;
-        out[2u * k + 1u] = cr << 16;
-        // odd frame: dry unchanged, wet advances, dl repeats dry
-        dl[dl_at] = dlv;
-        wet_l += wet_inc_l; wet_r += wet_inc_r;
-        dl_at = (dl_at + 1u) & (u32)(DL_LINE - 1);
-        cl = dry_l + wet_l;
-        cr = dry_r + wet_r;
-        out[2u * k + 2u] = cl << 16;
-        out[2u * k + 3u] = cr << 16;
+    // v10 gain staging: the mix goes on at >> 4. At >> 1 the fundamental
+    // alone passed int16 and was hard-clipped every cycle (3rd harmonic
+    // -15 dB, flat tops: the bowstring read), hidden by a low preset volume.
+    radiate(v, lp_a, shim);
+    send_out(v, room_wet, now->out);
+    int peak = 0;
+    for (u32 k = 0; k < (u32)FRAMES * 2u; k += 32u) {
+        int s = out[k] >> 16; if (s < 0) s = -s;
+        if (s > peak) peak = s;
     }
-    v->dl_at = dl_at; v->wet_l = wet_l; v->wet_r = wet_r;
-    v->lp_l = lp_l; v->lp_r = lp_r;
-    v->prev_l = prev_l; v->prev_r = prev_r;
-    peace_act_stamp += 1u;
-    peace_act_level = (u32)peak;
+    // For the page, which takes and clears it each frame: the loudest of
+    // this slot's voices, and 0 once none is rendered.
+    volatile u32* act = &peace_act_level[now->slot & 7u];
+    if ((u32)peak > *act) *act = (u32)peak;
 }
 extern "C" void peace_reset(unsigned slot, unsigned voice, void* state) OP1F_NAMED("peace_reset");
 extern "C" void peace_reset(unsigned slot, unsigned voice, void* state) {
@@ -364,5 +400,6 @@ extern "C" void peace_reset(unsigned slot, unsigned voice, void* state) {
     // v4: word-entry sine table filled here (display thread), not in
     // render: word loads beat short sign-extend in the modal loop.
     PeaceState* v = (PeaceState*)state;
-    for (u32 i = 0; i < 512u; ++i) v->sine[i] = PEACE_SINE32[i];
+    for (u32 i = 0; i < 512u; ++i) v->sine[i] = PEACE_SINE[i];
+    v->sine[512] = v->sine[0];
 }

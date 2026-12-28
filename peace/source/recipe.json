@@ -1,21 +1,21 @@
 {
- "about": "Peace v12: cosmetic corner-readout fix on v11, no voicing change. Corner readouts reveal only on encoder turn, show knob position (op1f_param_get) not the LFO-swept heard value, and fade on schedule while the preset LFO runs; heard values still deform the pond. DSP, presets, anchors, ADSR/LFO and Stillwater page otherwise unchanged from v11 (performance pass: strict fitted dense macros-max avg and max well under declared 40000; PERFS on hardware is ground truth). A modal resonator voiced toward wind chime (near-sine fundamental, slight overtones) with the excitation removed (levels 9 and 10). Eight modes, each a doublet pair, bloom in scattered instead of being struck; no attack transient, only post-strike resonance. Macros are resonator parameters: bloom (energy arrival), material (damping slope), geometry (inharmonicity), couple (doublet split); shift voice, decay, body, room; shift+press still (modal decay frozen, unsaved). Unit ADSR (long release) and stock value LFO on bloom in presets, every word within firmware bounds and checked at build. Eight sounds: bell, bowl, glass, hum, chime, vessel, halo, deep. Pure black page: modal interference on a pond surface, Bayer-dithered ripples, second source for couple, still at idle, transient corner readouts, plain HELP overlay. It changes no place of the firmware and needs the base.",
+ "about": "A modal resonator voiced toward wind chime (near-sine fundamental, slight overtones) with the excitation removed (levels 9 and 10). Eight modes, the first two of them doublet pairs, bloom in scattered instead of being struck; no attack transient, only post-strike resonance. Macros are resonator parameters: bloom (energy arrival), material (damping slope), geometry (inharmonicity), couple (doublet split, sway); shift voice, decay, body, room; shift+press still (modal decay frozen, unsaved). Unit ADSR (long release) and stock value LFO on bloom in presets. Eight sounds: bell, bowl, glass, hum, chime, vessel, halo, deep. Pure black page: modal interference on a pond surface, dithered ripples, second source for couple, still at idle, corner readouts on a turn, plain HELP overlay. It changes no place of the firmware and needs the base.",
  "name": "peace",
- "version": 12,
+ "version": 13,
  "interface": 1,
  "build": "build_r6e_peace",
  "sources": [
-  "examples/peacev12/peace.cpp",
-  "examples/peacev12/peace_page.cpp",
-  "examples/peacev12/peace_card.s",
-  "examples/peacev12/peace_pictures.s"
+  "examples/peace/peace.cpp",
+  "examples/peace/peace_page.cpp",
+  "examples/peace/peace_card.s",
+  "examples/peace/peace_pictures.s"
  ],
  "works_with": [],
  "serves": [],
  "exports": [],
  "pictures": [
   {
-   "file": "examples/peacev12/peace.svg",
+   "file": "examples/peace/peace.svg",
    "name": "peace.svg"
   }
  ],

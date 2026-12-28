@@ -1,10 +1,63 @@
 # peace: what was checked
 
-Emulator only, base 76, OS 1.7.3. No run on a real unit, no
-PERFS numbers, no USB or MIDI check. The install page gives a
-newer base than 76; nothing here was tried on it.
+No run on a real unit, no PERFS numbers, no USB or MIDI check.
+Version 13 was checked on a desktop only. Versions 11 and 12
+were checked in the emulator, base 76, OS 1.7.3. The install
+page gives a newer base than 76; nothing here was tried on it.
 
-Version 12: `peace.pack` 37,924 bytes, MD5
+## Version 13
+
+`peace.pack` 35,932 bytes, MD5
+`f493be4e8e50c1349e5d67011269d52f`, SHA-256
+`8e344b5f0f38bdd2e77a54e1ddea64c67a6d1c9c98ee37ff87b9b0994560cf11`,
+declared 40,000 cycles per voice, 40,960 bytes per voice. Built
+twice, the same bytes.
+
+**The emulator has not seen this version.** The sound code
+changed, so the battery and the cycle numbers below are of
+versions 11 and 12, and are owed again.
+
+Faults of version 12, each measured in the host test before
+and after:
+
+| What | Version 12 | Version 13 |
+| --- | --- | --- |
+| Still | raised every mode to full level at once, an overtone by 33 dB | holds the level each mode has |
+| The pond after the last voice ends | never came to rest: moving in 120 of 120 frames | 0 of 120 |
+| `body` turned from 0 to 100, bell | overtone 5.7 dB louder against the note, the opposite of the manual | 6.9 dB softer |
+| `material` from 0 to 100, deep's lowest sub | 16 dB softer: taken for the highest partial | unchanged |
+| `bloom` 0 against 20, bell | 4.8 dB quieter | the same, within 0.1 dB |
+| Chime on C8 | a false tone at 572 Hz, -25 dB | -78 dB |
+| Per-note detune | overflowed on partials above about 690 Hz | exact |
+| Loud, hard-panned notes at the ends of the knobs | the gain could overflow and flip sign: 5 of 600 notes in bell's loudest corner | cannot |
+| A knob turned up under a held note | ended one step short | ends where it was turned to |
+| `voice` turned fast past the last | did nothing | goes to the last |
+| Still, after another engine was picked | was still on when Peace came back | ends |
+
+At their own knob positions with the LFO off, the eight sounds
+are bit for bit version 12's but for the detune: version 12
+with that one line mended gives the same hashes at three
+pitches each. The resting pond is the same picture. The peak
+is about 10,700 of 32,767 for the factory sounds and 16,200
+with the knobs at their ends. Version 12's source gave 7,199
+as a proven bound, which was wrong, but nothing clipped.
+
+The sample loop was one loop over all eight modes, short of
+registers. It is now a loop per mode, a filter pass and an
+output pass, and a mode that has died away is skipped. The
+output is bit-identical to the same source before the split.
+Counted in the compiler's output, the sample loops run about
+16,100 instructions a block, from about 19,200, and about
+9,600 once the six overtones are silent. Of the overtones, 27
+to 97 percent are silent in the third second of a held C4.
+**These are instruction counts, not cycles**: stalls and cache
+are not in them.
+
+`make -C peace/test check` repeats the version 13 column.
+
+## Version 12
+
+`peace.pack` 37,924 bytes, MD5
 `ca8e3034094ca3c03916bfb7496ff312`, SHA-256
 `02ffda767704f4763fe0ed8b35fdf579e71d5ebfefefe195bbbbc6ca8d4f5e6b`,
 declared 40,000 cycles per voice, 40,960 bytes per voice.
@@ -46,8 +99,8 @@ energy 0.0 percent on single notes. Single peaks 0.162 to
 
 Preset words were once out of firmware bounds, so the
 firmware rejected every preset file. `source/check_presets.py`
-now asserts every word against the bounds and runs first in
-the build. It fails the old preset files.
+now asserts every word against the bounds, and every knob
+against its voice's own values, and runs first in the build. It fails the old preset files.
 
 ADSR through the unit was measured against set values: fast
 attack settles at exactly the sustain ratio with no strike,
@@ -83,7 +136,10 @@ audio. PERFS on hardware is ground truth.
 
 ## Limits
 
-Scripted and adversarial emulator proof on base 76 only.
+Scripted and adversarial emulator proof on base 76 only, and
+not of version 13. Velocity is counted twice: the unit scales
+a note by it, and the engine again, by 7 dB from softest to
+hardest. open-field says not to; it is left as voiced.
 Still is unsaved. Changing voice discards tweaks. The level
 is conservative. Hardware, PERFS, ear and eye verdicts are
 owed before this is called tested.

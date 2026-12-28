@@ -1,13 +1,15 @@
 # peace
 
-A modal resonator with the strike removed. Eight modes, each a
-pair of close partials, bloom in instead of being struck. What
+A modal resonator with the strike removed. Eight modes, the
+main two each a pair of close partials, bloom in instead of
+being struck. What
 you hear is the resonance after a bell, bowl, glass or wind
 chime would have been hit. There is no attack.
 
-This manual is for version 12, on OS 1.7.3 with open-field. It
-was checked in an emulator on base 76. This version has not
-been run on a real unit, and no newer base has been tried.
+This manual is for version 13, on OS 1.7.3 with open-field.
+This version has been tested on a computer only: not on a
+real unit, and not yet in the emulator, where version 12 was
+checked on base 76. No newer base has been tried.
 
 ## Install
 
@@ -20,12 +22,14 @@ Coming from version 9 or older, delete the `synth_presets/peace`
 folder before the first boot with this version, then restart
 twice. In the wrong order the sounds play about 18 dB too quiet
 and deleting after does not bring them back. From version 10
-or 11 there is nothing to do.
+or later there is nothing to do. Sounds you saved with `body`
+or `material` away from where they started will sound a little
+different: both knobs were corrected in version 13.
 
 ## The knobs
 
 - `blue`: bloom, how slowly the resonance arrives
-- `ochre`: material, how fast the high partials die
+- `ochre`: material, how fast the partials above the note die
 - `grey`: geometry, how far the partials stretch from harmonic
 - `orange`: couple, the split and beating between paired modes
 
@@ -33,11 +37,12 @@ With `shift` held:
 
 - `blue`: voice, the eight sounds
 - `ochre`: decay, how long the modes ring
-- `grey`: body, size and low-mode weight
+- `grey`: body, size: turned up, darker and heavier
 - `orange`: room, a faint echo
 
 Hold `shift` and press a knob for **still**: the decay freezes
-and the note holds. Still is not saved with the sound.
+and the note holds at the level it has. Still is not saved
+with the sound, and ends when you pick another engine.
 
 One click of a knob moves a value by two. You can always turn
 back to exactly where the sound started, and to 0 and 100.

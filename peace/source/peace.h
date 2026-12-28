@@ -1,7 +1,7 @@
 // Shared between peace.cpp (sound) and peace_page.cpp (page).
-// Peace is a modal resonator with the excitation removed: eight modes,
-// each a doublet pair (two close frequencies, the beating split of a
-// real bell/bowl mode), whose energy arrives scattered over time
+// Peace is a modal resonator with the excitation removed: eight modes
+// (the first two doublet pairs: two close frequencies, the beating split
+// of a real bell/bowl mode), whose energy arrives scattered over time
 // instead of in a strike. The unit ADSR is the player's envelope;
 // the engine only voices how each mode blooms in and decays toward
 // its sustain floor, so even a fast unit attack has no strike in it.
@@ -21,7 +21,8 @@ struct PeaceMode {
     u8 onset_idx;     // bloom-arrival table index
     u8 floor_pct;     // sustain floor, % of gain
     i8 pan;           // -50..50
-};
+    u8 over;          // 0 for a mode at or below the note, then 1, 2, ...
+};                    // up the distinct partials: what material and body tilt by
 struct PeaceVoice {
     PeaceMode modes[8];
     u8 anchor[7];     // bloom material geometry couple decay body room
@@ -33,6 +34,6 @@ extern const PeaceVoice PEACE_FACTORY[8];
 extern const char PEACE_PRESET_CAPS[8][16];
 const PeaceVoice* peace_voice_of(unsigned slot);
 void peace_publish(unsigned slot, const PeaceVoice* voice);
-extern volatile u32 peace_act_stamp;  // render calls
-extern volatile u32 peace_act_level;  // last block peak-ish level 0..32767
-int peace_sine_read(u32 phase);
+// By slot, written by render: the peak since the page last cleared it
+// (0..32767), and notes begun.
+extern volatile u32 peace_act_level[8], peace_act_notes[8];
