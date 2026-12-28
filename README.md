@@ -47,7 +47,7 @@ My packs for [open-field](https://github.com/LaP0573/open-field), for an OP-1 Fi
       <a href="middle-finger/manual.md">manual</a>
     </td>
     <td align="center" width="33%">
-      <br><br><br><br>
+      <picture><source media="(prefers-color-scheme: dark)" srcset="readme/pack-peace-dark.svg"><img src="readme/pack-peace-light.svg" alt="" width="150"></picture><br>
       <b>peace</b><br>
       <sub>A modal resonator with the strike removed, with 8 sounds.</sub><br>
       <a href="peace/manual.md">manual</a>
