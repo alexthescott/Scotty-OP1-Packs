@@ -21,7 +21,7 @@ My packs for [open-field](https://github.com/LaP0573/open-field), for an OP-1 Fi
       <a href="cosmo/README.md">manual</a>
     </td>
     <td align="center" width="33%">
-      <br><br><br><br>
+      <picture><source media="(prefers-color-scheme: dark)" srcset="readme/pack-sirena-dark.svg"><img src="readme/pack-sirena-light.svg" alt="" width="150"></picture><br>
       <b>sirena</b><br>
       <sub>A synth engine that blends FM, feedback and phase distortion.</sub><br>
       <a href="sirena/README.md">manual</a>
