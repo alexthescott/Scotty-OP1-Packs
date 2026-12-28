@@ -39,7 +39,7 @@ Tested:
 
 Not tested:
 
-- Cosmo hasn't run on an OP-1 Field.
+- No run of this version on an OP-1 Field is recorded here.
 - Nobody has heard it in the emulator or checked the audio goldens by ear.
 - The render cost is unmeasured. The `cycles` value of 40000 in `recipe.json` is a declared ceiling.
 - The sounds are in the emulator's `synth_presets/cosmo` folder, but there's no screenshot of them in the unit's sound browser.

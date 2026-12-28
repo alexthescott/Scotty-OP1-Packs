@@ -178,7 +178,7 @@ per-period cycle line.
 
 ### On the unit
 
-Nothing has run on hardware yet. For the first run:
+No run of this version on hardware is recorded here. For the next one:
 
 1. Install from user/pk and start the unit. The log should show
    `engine: 'cz' of 'cz' rides dsynth ... 40000 cycles a voice declared,
