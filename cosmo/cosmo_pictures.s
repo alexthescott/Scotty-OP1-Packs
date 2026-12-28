@@ -9,7 +9,7 @@
 .global op1f_art_cosmo
 .type op1f_art_cosmo, STT_OBJECT
 op1f_art_cosmo:
-    .long 0x31545241, 1, 957, 1
+    .long 0x31545241, 1, 957, 2
     .ascii "cosmo"
     .fill 11, 1, 0
 .global op1f_art_cosmo_path

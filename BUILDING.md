@@ -4,7 +4,7 @@ If you only want to play them, the [README](README.md) and each pack's manual ar
 
 ## With build.py
 
-`build.py` builds `tympan`, `middle-finger` and `sirena`, and holds each result to `built.json` and to the `.pack` at the top of this repository. The layout follows [open-field-packs](https://github.com/LaP0573/open-field-packs).
+`build.py` builds `cosmo`, `tympan`, `middle-finger` and `sirena`, and holds each result to `built.json` and to the `.pack` at the top of this repository. The layout follows [open-field-packs](https://github.com/LaP0573/open-field-packs).
 
 You need Python 3, git, and a checkout of open-field beside this repository, with the Blackfin toolchain in its `open-xy/` folder. From the folder that holds this repository:
 
@@ -66,14 +66,9 @@ make -C sirena/test check
 
 `tympan` has no host test. The `.py` files in `tympan/source/` are the scripts some of its tables were worked out with. They read folders that are not in this repository, and the build does not use them.
 
-## cosmo and cz
+## cz
 
-`build.py` leaves these two out, because their sources do not give the `.pack` files at the top (checked 2026-12-28):
-
-- `cosmo.pack` holds 15 sounds and is 32,797 bytes. The sources here have 20 sounds and give 35,009 bytes, under the same version 1.
-- `cz.pack` has the same size and version as a build of its sources, but not the same bytes. The reason is not known.
-
-`cosmo/tools/build.sh` builds cosmo alone. To add either to `build.py`, raise its version, name it in `open-field.json`, and run `--make` and `--update`.
+`build.py` leaves `cz` out. A build of its sources has the size and version of the `cz.pack` at the top, but not the same bytes, and the reason is not known (checked 2026-12-28). To add it, raise its version, name it in `open-field.json`, and run `--make` and `--update`.
 
 ## The install page's catalog
 

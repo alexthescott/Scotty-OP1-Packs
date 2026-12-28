@@ -24,7 +24,7 @@ op1f_card_cosmo_level:
 .global op1f_card_cosmo
 .type op1f_card_cosmo, STT_OBJECT
 op1f_card_cosmo:
-    .long 0x44524143, 64, 10, 1
+    .long 0x44524143, 64, 10, 2
     .ascii "cosmo"
     .fill 11, 1, 0
     .long cosmo_frame

@@ -5,6 +5,7 @@
  "headers": ["module/build_r6e_card.h"],
  "profile": "profiles/op1f-1.7.3.json",
  "packs": {
+  "cosmo.pack": "cosmo",
   "middle-finger.pack": "middle-finger/source",
   "sirena.pack": "sirena",
   "tympan.pack": "tympan/source"

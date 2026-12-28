@@ -12,6 +12,10 @@
   "tympan.pack": {
    "bytes": 65194,
    "sha256": "d41c996815b9716e8198d38b6a1ddf79d586c54162f692f914674f913db5e65f"
+  },
+  "cosmo.pack": {
+   "bytes": 35009,
+   "sha256": "1c900018c2464283d554d57bb51f56a340c11e97440bc246b6a39132fbd92d9e"
   }
  }
 }
