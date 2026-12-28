@@ -1,20 +1,10 @@
 // peace's page v6: header in firmware letters over pure black, and
-// Stillwater -- modal interference on a pond surface, chosen by
-// Alex over the v5 rings. Eight modes are radial waves from one
-// source, couple is a second source, Bayer-dithered ripples in a
-// low-res picture mask built in slices (Tympan's route, calmed). No permanent labels, no bars, no encoder dots. Corner
-// word and value (SVG text) reveal on turn, hold ~900 ms, fade by
-// 2.4 s; shift shows the shift halves. Plain HELP held shows the
-// mapping overlay (SVG text); shift+HELP is left to the stock guide.
-// The macros deform the surface:
-//   bloom    wavefront reach and modal arrival span after a note
-//   material damping with distance, overtones dim
-//   geometry wavelength
-//   couple   second source separation and strength (interference)
-//   decay    ripple persistence
-//   body     source strength and core
-//   room     reflected wavefront ring
-// Shift+press toggles still (decay frozen; surface frozen, bone core).
+// Stillwater: standing waves on black, each voice in the figure of the
+// thing it sounds like. No permanent labels, no bars, no dots. Corner word
+// and value (SVG text) reveal on turn, hold ~900 ms, fade by 2.4 s; shift
+// shows the shift halves. Plain HELP held shows the mapping (SVG text) in
+// the pond's place; shift+HELP is left to the stock guide.
+// Shift+press toggles still: the figure freezes and turns to bone.
 // Turns are intercepted for the anchor lattice: 2 units a detent,
 // {0,100} plus anchor +/- 2n, no windup, anchor always reachable.
 // Shift+blue turns voices (3 detents each) and loads that voice's
@@ -36,7 +26,8 @@ static const unsigned VOICE_INK[8][4] = {
   { OP1F_COLOUR(0xc8,0xe0,0xd4), OP1F_COLOUR(0x7f,0xb0,0x9a), OP1F_COLOUR(0x3e,0x8f,0x79), OP1F_COLOUR(0x24,0x52,0x46) },
   { OP1F_COLOUR(0xd6,0xde,0xe8), OP1F_COLOUR(0x9a,0xae,0xc4), OP1F_COLOUR(0x5c,0x74,0x94), OP1F_COLOUR(0x34,0x44,0x5c) },
   { OP1F_COLOUR(0xa8,0xbc,0xd4), OP1F_COLOUR(0x6e,0x8c,0xae), OP1F_COLOUR(0x3c,0x60,0x87), OP1F_COLOUR(0x1e,0x34,0x4e) } };
-static const unsigned BONE = OP1F_COLOUR(0xcd,0xd0,0xc2);
+// Still: the whole pond turns to bone.
+static const unsigned POND_BONE[4] = { OP1F_COLOUR(0xf0,0xe6,0xd2), OP1F_COLOUR(0xcd,0xd0,0xc2), OP1F_COLOUR(0x5b,0x66,0x70), OP1F_COLOUR(0x37,0x3d,0x42) };
 static int clampi(int v,int lo,int hi){return v<lo?lo:v>hi?hi:v;}
 static u32 udiv(u32 a,u32 b){u32 q=0,r=0;if(!b)return 0;for(int i=31;i>=0;--i){r=(r<<1)|((a>>i)&1u);if(r>=b){r-=b;q|=1u<<i;}}return q;}
 static int sdiv(int a,int b){if(!b)return 0;u32 q=udiv((u32)(a<0?-a:a),(u32)(b<0?-b:b));return (a<0)!=(b<0)?-(int)q:(int)q;}
@@ -278,59 +269,49 @@ static void update_corners(int off) {
     }
 }
 
-// Stillwater: modal interference on a pond surface. The eight modes
-// are radial waves from one source; couple adds a second source
-// whose separation is the doublet split made visible, and the two
-// wavefields interfere. Density is Bayer-dithered (screen character
-// varies by voice, as Tympan's engines do) into a low-res picture
-// mask, built in four horizontal slices over four frames into a back
-// buffer and blitted with op1f_paint_mask -- Tympan's route, calmed.
-// Still at idle: the mask is cached and only blitted; a note sends
-// the wavefront out and advances ripple time; knobs re-form it.
+// Stillwater. The eight modes are waves from one middle. Those at or
+// below the note travel as the voice's figure does (POND_SHAPE); the
+// overtones, each at its own wavelength, stand in lobes around it. Crests
+// are drawn in the voice's four inks, dithered (the screen varies by voice,
+// as Tympan's engines do). Built in four horizontal slices over four
+// frames, painted when done, not painted at all at rest.
 //
-// Cost shape: the wavefield is radial, so one 208-entry profile
-// F(r) = sum of modes (speed from ratio, weight from gain,
-// arrival from onset order, damping from material) is computed per
-// build (208 x 8 sine reads), then each grid cell is two profile
-// lookups (source one, source two) plus integer sqrt. Grid cell is
-// 4 px, bilinearly expanded to pixels against the dither screen.
-// No variable division in the pixel loop, nothing allocated.
+// Cost: the waves depend on distance alone, so two 208-entry profiles
+// are summed once a build (144 x 8 sine reads), and each 4 px grid cell is
+// two lookups in each. Cells are expanded to pixels bilinearly. No division
+// by a variable a cell or a pixel, nothing allocated.
 //
-// Macro map: bloom = wavefront reach and modal arrival span,
-// material = damping with distance and overtone dimming,
-// geometry = wavelength, couple = second-source separation and
-// strength, decay = ripple persistence, body = source strength
-// and core, room = reflected wavefront ring(s), still = surface
-// frozen at a developed ripple, bone core.
+// The knobs:
+//   bloom     how far the waves have reached, how far apart modes arrive
+//   material  fading with distance, overtones dimmed
+//   geometry  wavelength
+//   couple    the figure swings, and splits in two further out
+//   decay     how long the waves stay bright
+//   body      the weight of the rings
+//   room      a wave coming back
 enum { POND_X = 120, POND_Y = 62, POND_W = 240, POND_H = 128,
        POND_CELL = 4, POND_GW = POND_W / POND_CELL + 1,
-       POND_GH = POND_H / POND_CELL + 1, POND_R = 208,
-       POND_CX = 240, POND_CY = 126 };
-static unsigned char pond_mask[1][POND_W * POND_H];  // v11 single buffer: slices build in place, paint on swap
+       POND_GH = POND_H / POND_CELL + 1, POND_R = 208 };
+static unsigned short pond_pixels[POND_W * POND_H];  // built in place by slices, painted on the swap
 static short pond_grid[POND_GH][POND_GW];
-static int pond_profile[POND_R];
+static int pond_profile[2][POND_R];     // the note, and the overtones, by distance
 struct PondSnap {
     int bloom, material, geometry, couple, decay, body, room;
-    int voice, still, help, age_ms, rest, amp, sep, couple_w, room_r;
+    int voice, still, age_ms, rest, amp, room_r;
     PeaceMode modes[8];
 };
 static struct {
-    int built, front, slice, dirty;
+    int built, slice, dirty;
     PondSnap snap;
-    unsigned ink;        // ink of the front mask
-    int last[P_COUNT]; int last_voice, last_still, last_help, last_live;
-    u32 version; u32 painted_ver[2]; unsigned painted_ink[2]; int painted_ok[2];
+    int last[P_COUNT]; int last_voice, last_still, last_live;
+    u32 version; u32 painted_ver[2]; int painted_ok[2];
 } pond;
 static u32 note_ms, notes_seen[8];
 static int note_live;
 static int level_smooth;
 static int still_was, still_frozen_age;
-// Stops at 255. So below, every mode at or above the note draws at one
-// wavelength and only the subs draw longer; the overtones tell in weight,
-// arrival and speed. Stillwater was chosen looking like that: starting at
-// 1 << 20 draws each overtone at its own wavelength, dimmer and patchier.
-static int isqrt_i(int v) {
-    int r = 0, bit = 1 << 14;
+static int isqrt_i(int v) {  // v < 2^22: a ratio of 16 is 2^20 here
+    int r = 0, bit = 1 << 20;
     while (bit > v) bit >>= 2;
     while (bit) {
         if (v >= r + bit) { v -= r + bit; r = (r >> 1) + bit; }
@@ -381,41 +362,100 @@ static const short POND_SINE[256] = {
 -30273,-29956,-29621,-29268,-28898,-28510,-28105,-27683,-27245,-26790,-26319,-25832,-25329,-24811,-24279,-23731,
 -23170,-22594,-22005,-21403,-20787,-20159,-19519,-18868,-18204,-17530,-16846,-16151,-15446,-14732,-14010,-13279,
 -12539,-11793,-11039,-10278,-9512,-8739,-7962,-7179,-6393,-5602,-4808,-4011,-3212,-2410,-1608,-804 };
-// radius by grid cell, dx -204..148 step 4 (couple source shifted)
-static const unsigned char POND_RTAB[33][89] = {
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,138,135,132,130,127,125,122,120,118,116,114,112,110,108,107,105,104,103,102,101,100,100,99,99,99,99,99,100,100,101,102,103,104,105,107,108,110,112,114,116,118,120,122,125,127,130,132,135,138,141,143,143,143,143,143,143,143,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,142,139,136,133,130,127,125,122,119,117,114,112,110,108,106,104,102,100,99,97,96,95,94,93,93,92,92,92,92,92,93,93,94,95,96,97,99,100,102,104,106,108,110,112,114,117,119,122,125,127,130,133,136,139,142,143,143,143,143,143,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,138,135,132,129,126,123,120,117,115,112,110,107,105,103,100,98,97,95,93,92,90,89,88,87,87,86,86,86,86,86,87,87,88,89,90,92,93,95,97,98,100,103,105,107,110,112,115,117,120,123,126,129,132,135,138,141,143,143,143,143,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,138,134,131,128,125,122,119,116,113,110,108,105,102,100,98,95,93,91,89,88,86,85,84,82,82,81,80,80,80,80,80,81,82,82,84,85,86,88,89,91,93,95,98,100,102,105,108,110,113,116,119,122,125,128,131,134,138,141,143,143,143,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,138,134,131,128,124,121,118,115,112,109,106,103,100,98,95,93,90,88,86,84,82,81,79,78,77,76,75,74,74,74,74,74,75,76,77,78,79,81,82,84,86,88,90,93,95,98,100,103,106,109,112,115,118,121,124,128,131,134,138,141,143,143,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,138,134,131,128,124,121,118,114,111,108,105,102,99,96,93,91,88,86,83,81,79,77,75,74,72,71,70,69,68,68,68,68,68,69,70,71,72,74,75,77,79,81,83,86,88,91,93,96,99,102,105,108,111,114,118,121,124,128,131,134,138,141,143,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,142,138,135,131,128,124,121,117,114,110,107,104,101,97,94,91,88,86,83,80,78,75,73,71,69,67,66,64,63,62,62,61,61,61,62,62,63,64,66,67,69,71,73,75,78,80,83,86,88,91,94,97,101,104,107,110,114,117,121,124,128,131,135,138,142,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,139,136,132,128,125,121,118,114,111,107,104,100,97,94,91,87,84,81,78,76,73,70,68,66,64,62,60,59,57,56,56,55,55,55,56,56,57,59,60,62,64,66,68,70,73,76,78,81,84,87,91,94,97,100,104,107,111,114,118,121,125,128,132,136,139,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,137,133,130,126,122,119,115,111,108,104,101,97,94,90,87,84,81,77,74,71,69,66,63,61,59,56,55,53,52,50,50,49,49,49,50,50,52,53,55,56,59,61,63,66,69,71,74,77,81,84,87,90,94,97,101,104,108,111,115,119,122,126,130,133,137,141,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,139,135,131,127,124,120,116,113,109,105,102,98,94,91,87,84,80,77,74,71,67,64,62,59,56,54,51,49,47,46,45,44,43,43,43,44,45,46,47,49,51,54,56,59,62,64,67,71,74,77,80,84,87,91,94,98,102,105,109,113,116,120,124,127,131,135,139,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,137,133,129,126,122,118,114,110,107,103,99,95,92,88,85,81,77,74,70,67,64,61,57,54,52,49,46,44,42,40,39,38,37,37,37,38,39,40,42,44,46,49,52,54,57,61,64,67,70,74,77,81,85,88,92,95,99,103,107,110,114,118,122,126,129,133,137,141,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,139,135,131,128,124,120,116,112,108,104,101,97,93,89,85,82,78,74,71,67,64,60,57,53,50,47,44,41,38,36,34,32,31,30,30,30,31,32,34,36,38,41,44,47,50,53,57,60,64,67,71,74,78,82,85,89,93,97,101,104,108,112,116,120,124,128,131,135,139,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,142,138,134,130,126,122,118,115,111,107,103,99,95,91,87,84,80,76,72,68,65,61,57,54,50,47,43,40,37,34,31,29,27,25,24,24,24,25,27,29,31,34,37,40,43,47,50,54,57,61,65,68,72,76,80,84,87,91,95,99,103,107,111,115,118,122,126,130,134,138,142,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,137,133,129,125,121,117,113,109,106,102,98,94,90,86,82,78,74,70,66,63,59,55,51,48,44,40,37,33,30,27,24,22,20,18,18,18,20,22,24,27,30,33,37,40,44,48,51,55,59,63,66,70,74,78,82,86,90,94,98,102,106,109,113,117,121,125,129,133,137,141,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,137,133,129,125,121,117,113,109,105,101,97,93,89,85,81,77,73,69,65,61,57,53,49,46,42,38,34,30,27,23,20,17,14,13,12,13,14,17,20,23,27,30,34,38,42,46,49,53,57,61,65,69,73,77,81,85,89,93,97,101,105,109,113,117,121,125,129,133,137,141,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,140,136,132,128,124,120,116,112,108,104,100,96,92,88,84,80,76,72,68,64,60,56,52,48,44,40,36,33,29,25,21,17,13,10,7,6,7,10,13,17,21,25,29,33,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100,104,108,112,116,120,124,128,132,136,140,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,140,136,132,128,124,120,116,112,108,104,100,96,92,88,84,80,76,72,68,64,60,56,52,48,44,40,36,32,28,24,20,16,12,8,4,0,4,8,12,16,20,24,28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100,104,108,112,116,120,124,128,132,136,140,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,140,136,132,128,124,120,116,112,108,104,100,96,92,88,84,80,76,72,68,64,60,56,52,48,44,40,36,33,29,25,21,17,13,10,7,6,7,10,13,17,21,25,29,33,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100,104,108,112,116,120,124,128,132,136,140,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,137,133,129,125,121,117,113,109,105,101,97,93,89,85,81,77,73,69,65,61,57,53,49,46,42,38,34,30,27,23,20,17,14,13,12,13,14,17,20,23,27,30,34,38,42,46,49,53,57,61,65,69,73,77,81,85,89,93,97,101,105,109,113,117,121,125,129,133,137,141,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,137,133,129,125,121,117,113,109,106,102,98,94,90,86,82,78,74,70,66,63,59,55,51,48,44,40,37,33,30,27,24,22,20,18,18,18,20,22,24,27,30,33,37,40,44,48,51,55,59,63,66,70,74,78,82,86,90,94,98,102,106,109,113,117,121,125,129,133,137,141,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,142,138,134,130,126,122,118,115,111,107,103,99,95,91,87,84,80,76,72,68,65,61,57,54,50,47,43,40,37,34,31,29,27,25,24,24,24,25,27,29,31,34,37,40,43,47,50,54,57,61,65,68,72,76,80,84,87,91,95,99,103,107,111,115,118,122,126,130,134,138,142,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,139,135,131,128,124,120,116,112,108,104,101,97,93,89,85,82,78,74,71,67,64,60,57,53,50,47,44,41,38,36,34,32,31,30,30,30,31,32,34,36,38,41,44,47,50,53,57,60,64,67,71,74,78,82,85,89,93,97,101,104,108,112,116,120,124,128,131,135,139,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,137,133,129,126,122,118,114,110,107,103,99,95,92,88,85,81,77,74,70,67,64,61,57,54,52,49,46,44,42,40,39,38,37,37,37,38,39,40,42,44,46,49,52,54,57,61,64,67,70,74,77,81,85,88,92,95,99,103,107,110,114,118,122,126,129,133,137,141,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,139,135,131,127,124,120,116,113,109,105,102,98,94,91,87,84,80,77,74,71,67,64,62,59,56,54,51,49,47,46,45,44,43,43,43,44,45,46,47,49,51,54,56,59,62,64,67,71,74,77,80,84,87,91,94,98,102,105,109,113,116,120,124,127,131,135,139,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,137,133,130,126,122,119,115,111,108,104,101,97,94,90,87,84,81,77,74,71,69,66,63,61,59,56,55,53,52,50,50,49,49,49,50,50,52,53,55,56,59,61,63,66,69,71,74,77,81,84,87,90,94,97,101,104,108,111,115,119,122,126,130,133,137,141,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,139,136,132,128,125,121,118,114,111,107,104,100,97,94,91,87,84,81,78,76,73,70,68,66,64,62,60,59,57,56,56,55,55,55,56,56,57,59,60,62,64,66,68,70,73,76,78,81,84,87,91,94,97,100,104,107,111,114,118,121,125,128,132,136,139,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,142,138,135,131,128,124,121,117,114,110,107,104,101,97,94,91,88,86,83,80,78,75,73,71,69,67,66,64,63,62,62,61,61,61,62,62,63,64,66,67,69,71,73,75,78,80,83,86,88,91,94,97,101,104,107,110,114,117,121,124,128,131,135,138,142,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,138,134,131,128,124,121,118,114,111,108,105,102,99,96,93,91,88,86,83,81,79,77,75,74,72,71,70,69,68,68,68,68,68,69,70,71,72,74,75,77,79,81,83,86,88,91,93,96,99,102,105,108,111,114,118,121,124,128,131,134,138,141,143,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,138,134,131,128,124,121,118,115,112,109,106,103,100,98,95,93,90,88,86,84,82,81,79,78,77,76,75,74,74,74,74,74,75,76,77,78,79,81,82,84,86,88,90,93,95,98,100,103,106,109,112,115,118,121,124,128,131,134,138,141,143,143,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,138,134,131,128,125,122,119,116,113,110,108,105,102,100,98,95,93,91,89,88,86,85,84,82,82,81,80,80,80,80,80,81,82,82,84,85,86,88,89,91,93,95,98,100,102,105,108,110,113,116,119,122,125,128,131,134,138,141,143,143,143,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,138,135,132,129,126,123,120,117,115,112,110,107,105,103,100,98,97,95,93,92,90,89,88,87,87,86,86,86,86,86,87,87,88,89,90,92,93,95,97,98,100,103,105,107,110,112,115,117,120,123,126,129,132,135,138,141,143,143,143,143,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,142,139,136,133,130,127,125,122,119,117,114,112,110,108,106,104,102,100,99,97,96,95,94,93,93,92,92,92,92,92,93,93,94,95,96,97,99,100,102,104,106,108,110,112,114,117,119,122,125,127,130,133,136,139,142,143,143,143,143,143,143,143,143,143,143},
-{143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,143,141,138,135,132,130,127,125,122,120,118,116,114,112,110,108,107,105,104,103,102,101,100,100,99,99,99,99,99,100,100,101,102,103,104,105,107,108,110,112,114,116,118,120,122,125,127,130,132,135,138,141,143,143,143,143,143,143,143,143,143,143,143,143} };
+// radius by grid cell, from the middle
+static const unsigned char POND_RTAB[POND_GH][POND_GW] = {
+{143,143,143,143,143,141,138,135,132,130,127,125,122,120,118,116,114,112,110,108,107,105,104,103,102,101,100,100,99,99,99,99,99,100,100,101,102,103,104,105,107,108,110,112,114,116,118,120,122,125,127,130,132,135,138,141,143,143,143,143,143},
+{143,143,143,142,139,136,133,130,127,125,122,119,117,114,112,110,108,106,104,102,100,99,97,96,95,94,93,93,92,92,92,92,92,93,93,94,95,96,97,99,100,102,104,106,108,110,112,114,117,119,122,125,127,130,133,136,139,142,143,143,143},
+{143,143,141,138,135,132,129,126,123,120,117,115,112,110,107,105,103,100,98,97,95,93,92,90,89,88,87,87,86,86,86,86,86,87,87,88,89,90,92,93,95,97,98,100,103,105,107,110,112,115,117,120,123,126,129,132,135,138,141,143,143},
+{143,141,138,134,131,128,125,122,119,116,113,110,108,105,102,100,98,95,93,91,89,88,86,85,84,82,82,81,80,80,80,80,80,81,82,82,84,85,86,88,89,91,93,95,98,100,102,105,108,110,113,116,119,122,125,128,131,134,138,141,143},
+{141,138,134,131,128,124,121,118,115,112,109,106,103,100,98,95,93,90,88,86,84,82,81,79,78,77,76,75,74,74,74,74,74,75,76,77,78,79,81,82,84,86,88,90,93,95,98,100,103,106,109,112,115,118,121,124,128,131,134,138,141},
+{138,134,131,128,124,121,118,114,111,108,105,102,99,96,93,91,88,86,83,81,79,77,75,74,72,71,70,69,68,68,68,68,68,69,70,71,72,74,75,77,79,81,83,86,88,91,93,96,99,102,105,108,111,114,118,121,124,128,131,134,138},
+{135,131,128,124,121,117,114,110,107,104,101,97,94,91,88,86,83,80,78,75,73,71,69,67,66,64,63,62,62,61,61,61,62,62,63,64,66,67,69,71,73,75,78,80,83,86,88,91,94,97,101,104,107,110,114,117,121,124,128,131,135},
+{132,128,125,121,118,114,111,107,104,100,97,94,91,87,84,81,78,76,73,70,68,66,64,62,60,59,57,56,56,55,55,55,56,56,57,59,60,62,64,66,68,70,73,76,78,81,84,87,91,94,97,100,104,107,111,114,118,121,125,128,132},
+{130,126,122,119,115,111,108,104,101,97,94,90,87,84,81,77,74,71,69,66,63,61,59,56,55,53,52,50,50,49,49,49,50,50,52,53,55,56,59,61,63,66,69,71,74,77,81,84,87,90,94,97,101,104,108,111,115,119,122,126,130},
+{127,124,120,116,113,109,105,102,98,94,91,87,84,80,77,74,71,67,64,62,59,56,54,51,49,47,46,45,44,43,43,43,44,45,46,47,49,51,54,56,59,62,64,67,71,74,77,80,84,87,91,94,98,102,105,109,113,116,120,124,127},
+{126,122,118,114,110,107,103,99,95,92,88,85,81,77,74,70,67,64,61,57,54,52,49,46,44,42,40,39,38,37,37,37,38,39,40,42,44,46,49,52,54,57,61,64,67,70,74,77,81,85,88,92,95,99,103,107,110,114,118,122,126},
+{124,120,116,112,108,104,101,97,93,89,85,82,78,74,71,67,64,60,57,53,50,47,44,41,38,36,34,32,31,30,30,30,31,32,34,36,38,41,44,47,50,53,57,60,64,67,71,74,78,82,85,89,93,97,101,104,108,112,116,120,124},
+{122,118,115,111,107,103,99,95,91,87,84,80,76,72,68,65,61,57,54,50,47,43,40,37,34,31,29,27,25,24,24,24,25,27,29,31,34,37,40,43,47,50,54,57,61,65,68,72,76,80,84,87,91,95,99,103,107,111,115,118,122},
+{121,117,113,109,106,102,98,94,90,86,82,78,74,70,66,63,59,55,51,48,44,40,37,33,30,27,24,22,20,18,18,18,20,22,24,27,30,33,37,40,44,48,51,55,59,63,66,70,74,78,82,86,90,94,98,102,106,109,113,117,121},
+{121,117,113,109,105,101,97,93,89,85,81,77,73,69,65,61,57,53,49,46,42,38,34,30,27,23,20,17,14,13,12,13,14,17,20,23,27,30,34,38,42,46,49,53,57,61,65,69,73,77,81,85,89,93,97,101,105,109,113,117,121},
+{120,116,112,108,104,100,96,92,88,84,80,76,72,68,64,60,56,52,48,44,40,36,33,29,25,21,17,13,10,7,6,7,10,13,17,21,25,29,33,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100,104,108,112,116,120},
+{120,116,112,108,104,100,96,92,88,84,80,76,72,68,64,60,56,52,48,44,40,36,32,28,24,20,16,12,8,4,0,4,8,12,16,20,24,28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100,104,108,112,116,120},
+{120,116,112,108,104,100,96,92,88,84,80,76,72,68,64,60,56,52,48,44,40,36,33,29,25,21,17,13,10,7,6,7,10,13,17,21,25,29,33,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100,104,108,112,116,120},
+{121,117,113,109,105,101,97,93,89,85,81,77,73,69,65,61,57,53,49,46,42,38,34,30,27,23,20,17,14,13,12,13,14,17,20,23,27,30,34,38,42,46,49,53,57,61,65,69,73,77,81,85,89,93,97,101,105,109,113,117,121},
+{121,117,113,109,106,102,98,94,90,86,82,78,74,70,66,63,59,55,51,48,44,40,37,33,30,27,24,22,20,18,18,18,20,22,24,27,30,33,37,40,44,48,51,55,59,63,66,70,74,78,82,86,90,94,98,102,106,109,113,117,121},
+{122,118,115,111,107,103,99,95,91,87,84,80,76,72,68,65,61,57,54,50,47,43,40,37,34,31,29,27,25,24,24,24,25,27,29,31,34,37,40,43,47,50,54,57,61,65,68,72,76,80,84,87,91,95,99,103,107,111,115,118,122},
+{124,120,116,112,108,104,101,97,93,89,85,82,78,74,71,67,64,60,57,53,50,47,44,41,38,36,34,32,31,30,30,30,31,32,34,36,38,41,44,47,50,53,57,60,64,67,71,74,78,82,85,89,93,97,101,104,108,112,116,120,124},
+{126,122,118,114,110,107,103,99,95,92,88,85,81,77,74,70,67,64,61,57,54,52,49,46,44,42,40,39,38,37,37,37,38,39,40,42,44,46,49,52,54,57,61,64,67,70,74,77,81,85,88,92,95,99,103,107,110,114,118,122,126},
+{127,124,120,116,113,109,105,102,98,94,91,87,84,80,77,74,71,67,64,62,59,56,54,51,49,47,46,45,44,43,43,43,44,45,46,47,49,51,54,56,59,62,64,67,71,74,77,80,84,87,91,94,98,102,105,109,113,116,120,124,127},
+{130,126,122,119,115,111,108,104,101,97,94,90,87,84,81,77,74,71,69,66,63,61,59,56,55,53,52,50,50,49,49,49,50,50,52,53,55,56,59,61,63,66,69,71,74,77,81,84,87,90,94,97,101,104,108,111,115,119,122,126,130},
+{132,128,125,121,118,114,111,107,104,100,97,94,91,87,84,81,78,76,73,70,68,66,64,62,60,59,57,56,56,55,55,55,56,56,57,59,60,62,64,66,68,70,73,76,78,81,84,87,91,94,97,100,104,107,111,114,118,121,125,128,132},
+{135,131,128,124,121,117,114,110,107,104,101,97,94,91,88,86,83,80,78,75,73,71,69,67,66,64,63,62,62,61,61,61,62,62,63,64,66,67,69,71,73,75,78,80,83,86,88,91,94,97,101,104,107,110,114,117,121,124,128,131,135},
+{138,134,131,128,124,121,118,114,111,108,105,102,99,96,93,91,88,86,83,81,79,77,75,74,72,71,70,69,68,68,68,68,68,69,70,71,72,74,75,77,79,81,83,86,88,91,93,96,99,102,105,108,111,114,118,121,124,128,131,134,138},
+{141,138,134,131,128,124,121,118,115,112,109,106,103,100,98,95,93,90,88,86,84,82,81,79,78,77,76,75,74,74,74,74,74,75,76,77,78,79,81,82,84,86,88,90,93,95,98,100,103,106,109,112,115,118,121,124,128,131,134,138,141},
+{143,141,138,134,131,128,125,122,119,116,113,110,108,105,102,100,98,95,93,91,89,88,86,85,84,82,82,81,80,80,80,80,80,81,82,82,84,85,86,88,89,91,93,95,98,100,102,105,108,110,113,116,119,122,125,128,131,134,138,141,143},
+{143,143,141,138,135,132,129,126,123,120,117,115,112,110,107,105,103,100,98,97,95,93,92,90,89,88,87,87,86,86,86,86,86,87,87,88,89,90,92,93,95,97,98,100,103,105,107,110,112,115,117,120,123,126,129,132,135,138,141,143,143},
+{143,143,143,142,139,136,133,130,127,125,122,119,117,114,112,110,108,106,104,102,100,99,97,96,95,94,93,93,92,92,92,92,92,93,93,94,95,96,97,99,100,102,104,106,108,110,112,114,117,119,122,125,127,130,133,136,139,142,143,143,143},
+{143,143,143,143,143,141,138,135,132,130,127,125,122,120,118,116,114,112,110,108,107,105,104,103,102,101,100,100,99,99,99,99,99,100,100,101,102,103,104,105,107,108,110,112,114,116,118,120,122,125,127,130,132,135,138,141,143,143,143,143,143} };
+// The figure of each voice, after the thing it sounds like. `kind` is how
+// its waves travel. The overtones stand in `lobes` around the source, as
+// the modes of a bell, a rim or a drumhead do, `turn` (256 a full turn)
+// round and `depth` / 16 strong.
+enum { ROUND, TUBES, RING, SWELL };
+struct PondShape { unsigned char kind, lobes, turn, depth; };
+static const PondShape POND_SHAPE[8] = {
+    { ROUND, 4, 0, 24 },   // bell: squared by its four-sided modes
+    { ROUND, 2, 0, 44 },   // bowl: a rim pulled oval
+    { ROUND, 6, 64, 18 },  // glass: a six-petalled edge
+    { ROUND, 0, 0, 16 },   // hum: plain circles
+    { TUBES, 0, 0, 16 },   // chime: hanging tubes that sway
+    { ROUND, 3, 64, 30 },  // vessel: a drumhead in three
+    { RING, 8, 0, 9 },     // halo: from a ring, inward and outward
+    { SWELL, 0, 0, 16 } }; // deep: a wide low swell to a horizon
+// Where the tubes end, in grid rows, every fifth column.
+static const unsigned char TUBE_ENDS[13] = { 17, 22, 26, 30, 24, 28, 32, 27, 31, 25, 21, 24, 18 };
+enum { POND_MX = 30, POND_MY = 16 };  // the middle cell
+static int abs_i(int v) { return v < 0 ? -v : v; }
+static unsigned char pond_angle[POND_GH][POND_GW];  // 256 a turn, filled once
+static void pond_angles() {
+    for (int gy = 0; gy < POND_GH; ++gy)
+        for (int gx = 0; gx < POND_GW; ++gx) {
+            int x = gx - POND_MX, y = gy - POND_MY, ax = abs_i(x), ay = abs_i(y);
+            int t = sdiv((ax < ay ? ax : ay) << 8, ax < ay ? ay : ax);  // q8
+            int a = (t * (32 * 256 + 9 * (256 - t))) >> 16;             // atan, 0..32
+            if (ay > ax) a = 64 - a;
+            if (x < 0) a = 128 - a;
+            pond_angle[gy][gx] = (unsigned char)(y < 0 ? -a : a);
+        }
+}
+// How far a cell is from where its waves start; `lean` tilts the tubes.
+static int pond_distance(int kind, int gy, int gx, int lean) {
+    const int dx = (gx - POND_MX) * POND_CELL, dy = (gy - POND_MY) * POND_CELL;
+    if (kind == TUBES) return abs_i(dx + ((lean * gy) >> 6));
+    if (kind == RING) return abs_i(POND_RTAB[gy][gx] - 58);
+    if (kind == SWELL) {  // half as wide, twice as high; lines beyond
+        const int y = POND_MY + (gy - POND_MY) * 2;
+        return y < 0 || y >= POND_GH ? abs_i(dy) * 2 : POND_RTAB[y][POND_MX + (dx >> 3)];
+    }
+    return POND_RTAB[gy][gx];
+}
+// 0..256: how much light a cell gets. Nothing is cut off at the box.
+static int pond_light(int kind, int gy, int gx) {
+    const int in_x = gx < POND_MX ? gx : POND_GW - 1 - gx, in_y = gy < POND_MY ? gy : POND_GH - 1 - gy;
+    int light = in_x * 40;
+    if (in_y * 72 < light) light = in_y * 72;
+    if (kind == TUBES) {
+        const int col = udiv((u32)gx, 5u), part = gx - col * 5;
+        int end = TUBE_ENDS[col] * 5;
+        if (part) end += (TUBE_ENDS[col + 1] - TUBE_ENDS[col]) * part;
+        end = (end - gy * 5) * 18;
+        if (end < light) light = end;
+    } else if (kind != SWELL) {
+        const int rim = (124 - POND_RTAB[gy][gx]) * 7;
+        if (rim < light) light = rim;
+    }
+    return clampi(light, 0, 256);
+}
 static void pond_profile_build(const PondSnap& q) {
     int weight[8]; u32 inc[8]; u32 phase0[8]; int wsum = 0;
     int geom_factor = 179 + ((q.geometry * 200) >> 7);  // q8, .70..1.31
@@ -442,8 +482,8 @@ static void pond_profile_build(const PondSnap& q) {
         }
         weight[i] = w * arrived >> 8;
         wsum += weight[i];
-        int sqrt_ratio = isqrt_i(md.ratio_q10 << 6);  // q8 sqrt(ratio), 255 at most
-        inc[i] = (u32)(((300000 * geom_factor) >> 8) * sqrt_ratio);
+        int sqrt_ratio = isqrt_i(md.ratio_q10 << 6);  // q8 sqrt(ratio)
+        inc[i] = (u32)(((410000 * geom_factor) >> 8) * sqrt_ratio);
         u32 omega = 820000u + (u32)(lg * 1335);       // phase / ms
         phase0[i] = (u32)md.pan * 16777216u - (u32)q.age_ms * omega;
     }
@@ -451,79 +491,91 @@ static void pond_profile_build(const PondSnap& q) {
     int wf = 34 + sdiv(q.age_ms * (90 + q.bloom), 1000);
     if (q.rest) wf = 150;
     for (int r = 0; r < POND_R; ++r) {
-        if (r >= 144) { pond_profile[r] = 0; continue; }
-        int sum = 0;
+        if (r >= 144) { pond_profile[0][r] = pond_profile[1][r] = 0; continue; }
+        int sum[2] = { 0, 0 };
         for (int i = 0; i < 8; ++i)
             if (weight[i])
-                sum += weight[i] * (POND_SINE[((phase0[i] + inc[i] * (u32)r) >> 24) & 255u] >> 7);
-        int f = (sum >> 8) * scale >> 8;               // ~ -256..256
+                sum[q.modes[i].over ? 1 : 0] += weight[i] * (POND_SINE[((phase0[i] + inc[i] * (u32)r) >> 24) & 255u] >> 7);
         int damp = 256 - ((r * (70 + q.material)) >> 8);
         if (damp < 0) damp = 0;
         int env = 256;
         if (r > wf) { env = 256 - ((r - wf) << 2); if (env < 0) env = 0; }
         if (r > 92) { int e = (128 - r) * 7; if (e < env) env = e < 0 ? 0 : e; }
-        pond_profile[r] = f * damp >> 8;
-        pond_profile[r] = pond_profile[r] * env >> 8;
+        for (int k = 0; k < 2; ++k)                    // ~ -256..256
+            pond_profile[k][r] = (((sum[k] >> 8) * scale >> 8) * damp >> 8) * env >> 8;
     }
-    // Crest normalise: modal phases cancel at some ages; keep the
-    // surface brightness steady and let the bands move instead.
-    int peak = 0;
+    // Level by the crest near each radius, seen from both sides and
+    // falling 1/32 a pixel. The overtones have wavelengths of their own,
+    // so the modes agree at the source and drift apart further out: by
+    // one crest for the whole surface the outer rings went dark.
+    static int crest[POND_R];
+    int peak = 0, gain = 0;
+    for (int r = 143; r >= 0; --r) {
+        int a = abs_i(pond_profile[0][r]) + abs_i(pond_profile[1][r]);
+        peak = a > peak ? a : peak - (peak >> 5);
+        crest[r] = peak;
+    }
+    peak = 0;
     for (int r = 0; r < 144; ++r) {
-        int a = pond_profile[r] < 0 ? -pond_profile[r] : pond_profile[r];
-        if (a > peak) peak = a;
+        int a = abs_i(pond_profile[0][r]) + abs_i(pond_profile[1][r]);
+        peak = a > peak ? a : peak - (peak >> 5);
+        if (!(r & 3)) {  // a grid cell is 4 px: one division each
+            gain = sdiv((250 - r) * 256, crest[r] > peak ? crest[r] : peak);
+            if (gain > 768) gain = 768;
+        }
+        pond_profile[0][r] = pond_profile[0][r] * gain >> 8;
+        pond_profile[1][r] = pond_profile[1][r] * gain >> 8;
     }
-    if (peak > 0) {
-        int gain = sdiv(230 * 256, peak);
-        if (gain > 512) gain = 512;
-        for (int r = 0; r < 144; ++r)
-            pond_profile[r] = pond_profile[r] * gain >> 8;
-    }
-    (void)wf;
 }
-// One horizontal slice of the mask (rows y0..y1 of the pond box).
-static void pond_build_slice(const PondSnap& q, unsigned char* mask, int y0, int y1) {
+// One horizontal slice of the picture (rows y0..y1 of the pond box).
+static void pond_build_slice(const PondSnap& q, unsigned short* pixels, int y0, int y1) {
     int gy0 = y0 >> 2, gy1 = (y1 - 1) / POND_CELL + 2;
     if (gy1 > POND_GH) gy1 = POND_GH;
-    for (int gy = gy0; gy < gy1; ++gy) {
-        int y = POND_Y + gy * POND_CELL;
-        (void)y;
-        int sep_steps = (q.sep + 2) >> 2;
+    const PondShape& shape = POND_SHAPE[q.voice];
+    // couple: the figure swings as the pair of modes beats
+    const int swing = (POND_SINE[(q.age_ms >> 4) & 255] * q.couple) >> 17;
+    const int weight = 50 + (q.body * 9 >> 4);  // about 80 at the voices' own body
+    const int echo = q.room > 5 && !q.rest ? q.room * 3 >> 2 : 0;
+    for (int gy = gy0; gy < gy1; ++gy)
         for (int gx = 0; gx < POND_GW; ++gx) {
-            int r1 = POND_RTAB[gy][gx + 21];
-            int r2 = POND_RTAB[gy][gx + 21 - sep_steps];
-            int val = pond_profile[r1] + (pond_profile[r2] * q.couple_w >> 8);
-            int a = val < 0 ? -val : val;
-            int dens = ((a * a >> 8) - 8) * q.amp >> 8;
-            if (q.room > 5 && !q.rest) {
-                int dr = r1 - q.room_r; if (dr < 0) dr = -dr;
-                if (dr < 3) dens += (q.room * 3 >> 2) - dr * 8;
-                if (q.room > 66) {
-                    int dr2 = r1 - (q.room_r - 14); if (dr2 < 0) dr2 = -dr2;
-                    if (dr2 < 3) dens += (q.room >> 2) - dr2 * 6;
-                }
+            const int light = pond_light(shape.kind, gy, gx);
+            if (!light) { pond_grid[gy][gx] = 0; continue; }
+            // and is two waves a little apart in length: together near the
+            // source, parting further out
+            const int r1 = clampi(pond_distance(shape.kind, gy, gx, swing), 0, POND_R - 1);
+            const int r2 = clampi(r1 + (r1 * q.couple >> 9), 0, POND_R - 1);
+            int over = (pond_profile[1][r1] + pond_profile[1][r2]) >> 1;
+            if (shape.lobes) {
+                if (shape.kind == ROUND && r1 < 32) over = over * r1 >> 5;  // no lobes in a point
+                over = over * (POND_SINE[(pond_angle[gy][gx] * shape.lobes + 64 + shape.turn + swing) & 255] >> 7) >> 7;
             }
-            pond_grid[gy][gx] = (short)(dens < 0 ? 0 : dens > 212 ? 212 : dens);
+            int val = ((pond_profile[0][r1] + pond_profile[0][r2]) >> 1) + (over * shape.depth >> 4);
+            val = val * q.amp >> 8;
+            // crests carry the light, troughs a breath of the darkest ink
+            int tone = val > 0 ? val * weight >> 6 : -val * 3 >> 4;
+            const int off = abs_i(r1 - q.room_r);
+            if (off < 4 && echo > off * 8) tone += echo - off * 8;
+            tone = tone * light >> 8;
+            pond_grid[gy][gx] = (short)(tone > 255 ? 255 : tone);
         }
-    }
+    // black and the voice's four inks, a step every 64, dithered between
+    unsigned ramp[5]; ramp[0] = 0;
+    for (int i = 0; i < 4; ++i) ramp[1 + i] = q.still ? POND_BONE[3 - i] : VOICE_INK[q.voice][3 - i];
     const unsigned char (*mat)[4] = pond_screen(q.voice);
     for (int y = y0; y < y1; ++y) {
         int gy = y >> 2, fy = y & 3;
         const short* r0 = pond_grid[gy];
         const short* r1 = pond_grid[gy + 1 < POND_GH ? gy + 1 : gy];
-        unsigned char* out = mask + y * POND_W;
-        int t0 = mat[y & 3][0] + 8, t1 = mat[y & 3][1] + 8;
-        int t2 = mat[y & 3][2] + 8, t3 = mat[y & 3][3] + 8;
+        unsigned short* out = pixels + y * POND_W;
+        const int t0 = mat[fy][0] >> 2, t1 = mat[fy][1] >> 2, t2 = mat[fy][2] >> 2, t3 = mat[fy][3] >> 2;
         int left = r0[0] + (((r1[0] - r0[0]) * fy) >> 2);
         for (int gx = 0; gx < POND_W / 4; ++gx, out += 4) {
             int right = r0[gx + 1] + (((r1[gx + 1] - r0[gx + 1]) * fy) >> 2);
             int d = right - left;
-            if (left <= 8 && right <= 8) { out[0]=out[1]=out[2]=out[3]=0; left = right; continue; }
-            int dens0 = left, dens1 = left + (d >> 2);
-            int dens2 = left + (d >> 1), dens3 = left + ((d * 3) >> 2);
-            out[0] = dens0 > t0 ? (unsigned char)(64 + ((dens0 * 3) >> 2)) : 0;
-            out[1] = dens1 > t1 ? (unsigned char)(64 + ((dens1 * 3) >> 2)) : 0;
-            out[2] = dens2 > t2 ? (unsigned char)(64 + ((dens2 * 3) >> 2)) : 0;
-            out[3] = dens3 > t3 ? (unsigned char)(64 + ((dens3 * 3) >> 2)) : 0;
+            out[0] = (unsigned short)ramp[(left + t0) >> 6];
+            out[1] = (unsigned short)ramp[(left + (d >> 2) + t1) >> 6];
+            out[2] = (unsigned short)ramp[(left + (d >> 1) + t2) >> 6];
+            out[3] = (unsigned short)ramp[(left + ((d * 3) >> 2) + t3) >> 6];
             left = right;
         }
     }
@@ -559,6 +611,8 @@ static void paint_scene() {
     if (still) age = still_frozen_age;
     // dirty: anything that re-forms the surface, or ripple time
     // advancing while a note rings (and still is off).
+    static int angles;
+    if (!angles) { angles = 1; pond_angles(); }
     if (!pond.built) pond.dirty = 1;
     int cur[P_COUNT];
     cur[P_BLOOM] = bloom; cur[P_MATERIAL] = material; cur[P_GEOMETRY] = geometry;
@@ -566,10 +620,9 @@ static void paint_scene() {
     cur[P_BODY] = body; cur[P_ROOM] = room;
     for (int i = 0; i < P_COUNT; ++i)
         if (cur[i] != pond.last[i]) { pond.last[i] = cur[i]; pond.dirty = 1; }
-    if (voice != pond.last_voice || still != pond.last_still
-        || (help_held ? 1 : 0) != pond.last_help || note_live != pond.last_live) {
+    if (voice != pond.last_voice || still != pond.last_still || note_live != pond.last_live) {
         pond.last_voice = voice; pond.last_still = still;
-        pond.last_help = help_held ? 1 : 0; pond.last_live = note_live;
+        pond.last_live = note_live;
         pond.dirty = 1;
     }
     if (note_live && !still) pond.dirty = 1;
@@ -577,18 +630,15 @@ static void paint_scene() {
         PondSnap& q = pond.snap;
         q.bloom = bloom; q.material = material; q.geometry = geometry;
         q.couple = couple; q.decay = decay; q.body = body; q.room = room;
-        q.voice = voice; q.still = still; q.help = help_held ? 1 : 0;
+        q.voice = voice; q.still = still;
         q.age_ms = age; q.rest = note_live ? 0 : 1;
         for (int i = 0; i < 8; ++i) q.modes[i] = edit_copy[fslot].modes[i];
-        q.sep = (couple * 9) >> 4;                     // 0..56 px
-        q.couple_w = 40 + ((couple * 140) >> 7);       // 40..149 q8
         q.room_r = 54 + sdiv(age, 28); if (q.room_r > 88) q.room_r = 88;
         int tau = 700 + decay * 28;
         int persist = note_live ? sdiv(256 * tau, tau + age) : 0;
         int amp = 92 + (persist * (190 + body) >> 8) + (still ? 36 : 0);
         amp += level_smooth >> 9;
         if (amp > 255) amp = 255;
-        if (help_held) amp = amp * 3 >> 3;
         q.amp = amp;
         pond_profile_build(q);
         pond.dirty = 0;
@@ -596,39 +646,21 @@ static void paint_scene() {
     }
     if (pond.slice > 0) {
         int y0 = (pond.slice - 1) * (POND_H / 4);
-        pond_build_slice(pond.snap, pond_mask[0], y0, y0 + POND_H / 4);
+        pond_build_slice(pond.snap, pond_pixels, y0, y0 + POND_H / 4);
         if (++pond.slice > 4) {
-            pond.slice = 0; pond.front ^= 1; pond.built = 1;
+            pond.slice = 0; pond.built = 1;
             pond.version += 1u;
-            pond.ink = VOICE_INK[pond.snap.voice][1];
         }
     }
-    // Held picture (base 33, Tympan's route): the pond bbox is pure
-    // black ground only, so erasing it and repainting the mask is
-    // the identical picture. Unchanged front in this buffer: no
-    // paint at all -- idle costs nothing, playing paints every
-    // fourth frame when the sliced build swaps.
+    // Held picture (base 33): painted whole, black and all, when a build is
+    // done or the base drew the page anew. Otherwise nothing is painted, so
+    // at rest it costs nothing. Under the help the pond steps aside: its
+    // words lie in the same place, in the picture below.
     unsigned pic = op1f_frame_picture(fr) & 1u;
-    int is_held = op1f_frame_held(fr) != 0;
-    if (pond.built && (!is_held || !pond.painted_ok[pic]
-                       || pond.painted_ver[pic] != pond.version
-                       || pond.painted_ink[pic] != pond.ink)) {
-        if (is_held && !help_held)  // help text lives in the bbox: no erase
-            op1f_paint_box(fr->canvas, POND_X, POND_Y, POND_W, POND_H,
-                           OP1F_COLOUR(0, 0, 0));
-        op1f_paint_mask(fr->canvas, POND_X, POND_Y, POND_W, POND_H,
-                        pond_mask[0], POND_W, pond.ink);
-        // Source point, and the couple source when it separates.
-        int core = 3 + sdiv(body, 28) + (level_smooth >> 12);
-        if (core > 8) core = 8;
-        op1f_paint_box(fr->canvas, POND_CX - (core >> 1), POND_CY - (core >> 1),
-                       core, core, still ? BONE : VOICE_INK[voice][note_live ? 0 : 1]);
-        int sep = (couple * 9) >> 4;
-        if (sep > 10 && !help_held)
-            op1f_paint_box(fr->canvas, POND_CX + sep - 1, POND_CY - 1, 3, 3,
-                           VOICE_INK[voice][2]);
+    if (help_held) { pond.painted_ok[0] = pond.painted_ok[1] = 0; return; }
+    if (pond.built && (op1f_frame_held(fr) == 0 || !pond.painted_ok[pic] || pond.painted_ver[pic] != pond.version)) {
+        op1f_paint_block(fr->canvas, POND_X, POND_Y, POND_W, POND_H, pond_pixels, POND_W, -1);
         pond.painted_ver[pic] = pond.version;
-        pond.painted_ink[pic] = pond.ink;
         pond.painted_ok[pic] = 1;
     }
 }

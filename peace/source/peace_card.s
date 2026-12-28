@@ -24,7 +24,7 @@ op1f_card_peace_level:
 .global op1f_card_peace
 .type op1f_card_peace, STT_OBJECT
 op1f_card_peace:
-    .long 0x44524143, 64, 10, 13
+    .long 0x44524143, 64, 10, 14
     .ascii "peace"
     .fill 11, 1, 0
     .long peace_frame

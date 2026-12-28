@@ -75,6 +75,6 @@ make -C peace/test check
 
 [`catalog/`](catalog) holds the entries for open-field's [pack catalog](https://github.com/LaP0573/open-field/blob/main/docs/catalog.md), ready but not sent.
 
-**Not listed yet (2026-12-28).** The catalog asks for a test on hardware first, and `tympan` 17, `middle finger` 12 and `peace` 13 have not had one. The first two were checked on base 76, `peace` 13 only by its host test, and the install page gives base 88, so they need a run there too. The on-unit manuals need base 85 or newer. When one has passed, copy its file into `catalog/packs/` of a fork of open-field and open a pull request there.
+**Not listed yet (2026-12-28).** The catalog asks for a test on hardware first, and `tympan` 17, `middle finger` 12 and `peace` 14 have not had one. The first two were checked on base 76, `peace` 14 only by its host test, and the install page gives base 88, so they need a run there too. The on-unit manuals need base 85 or newer. When one has passed, copy its file into `catalog/packs/` of a fork of open-field and open a pull request there.
 
 The entries follow this repository's `main`: once listed, a new `.pack` merged there reaches owners by itself.

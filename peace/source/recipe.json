@@ -1,7 +1,7 @@
 {
- "about": "A modal resonator voiced toward wind chime (near-sine fundamental, slight overtones) with the excitation removed (levels 9 and 10). Eight modes, the first two of them doublet pairs, bloom in scattered instead of being struck; no attack transient, only post-strike resonance. Macros are resonator parameters: bloom (energy arrival), material (damping slope), geometry (inharmonicity), couple (doublet split, sway); shift voice, decay, body, room; shift+press still (modal decay frozen, unsaved). Unit ADSR (long release) and stock value LFO on bloom in presets. Eight sounds: bell, bowl, glass, hum, chime, vessel, halo, deep. Pure black page: modal interference on a pond surface, dithered ripples, second source for couple, still at idle, corner readouts on a turn, plain HELP overlay. It changes no place of the firmware and needs the base.",
+ "about": "A modal resonator voiced toward wind chime (near-sine fundamental, slight overtones) with the excitation removed (levels 9 and 10). Eight modes, the first two of them doublet pairs, bloom in scattered instead of being struck; no attack transient, only post-strike resonance. Macros are resonator parameters: bloom (energy arrival), material (damping slope), geometry (inharmonicity), couple (doublet split, sway); shift voice, decay, body, room; shift+press still (modal decay frozen, unsaved). Unit ADSR (long release) and stock value LFO on bloom in presets. Eight sounds: bell, bowl, glass, hum, chime, vessel, halo, deep. Pure black page: standing waves in a figure of their own for each voice, dithered in its four inks, still at idle, corner readouts on a turn, plain HELP overlay. It changes no place of the firmware and needs the base.",
  "name": "peace",
- "version": 13,
+ "version": 14,
  "interface": 1,
  "build": "build_r6e_peace",
  "sources": [

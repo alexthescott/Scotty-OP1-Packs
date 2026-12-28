@@ -28,12 +28,9 @@ void* op1f_text_node(void*, const char*) { return screen; }
 void op1f_paint_box(void*, int x, int y, int w, int h, unsigned colour) {
     for (int j = y; j < y + h; ++j) for (int i = x; i < x + w; ++i) screen[j][i] = (unsigned short)colour;
 }
-void op1f_paint_mask(void*, int x, int y, int w, int h, const unsigned char* cover, int stride, unsigned colour) {
-    for (int j = 0; j < h; ++j) for (int i = 0; i < w; ++i) {
-        const unsigned c = cover[j * stride + i];
-        if (c) screen[y + j][x + i] = (unsigned short)(((colour >> 11) * c / 255) << 11
-                                      | (((colour >> 5) & 63) * c / 255) << 5 | ((colour & 31) * c / 255));
-    }
+void op1f_paint_block(void*, int x, int y, int w, int h, const unsigned short* pixels, int stride, int key) {
+    for (int j = 0; j < h; ++j) for (int i = 0; i < w; ++i)
+        if (pixels[j * stride + i] != key) screen[y + j][x + i] = pixels[j * stride + i];
 }
 int op1f_paint_text(void*, int, int, const char*, unsigned, int) { return 1; }
 }
@@ -59,6 +56,7 @@ static void press(unsigned what, unsigned key, int turn, unsigned shift) {
     e.bytes = 40; e.what = what; e.key = key; e.turn = turn; e.shift = shift; e.mine = 1; e.thread = OP1F_KEY_THREAD;
     peace_input(&e);
 }
+static int lit() { int n = 0; for (int y = 0; y < 220; ++y) for (int x = 0; x < 480; ++x) n += screen[y][x] != 0; return n; }
 static bool still_on() { return (peace_voice_of(7)->flags & PEACE_STILL) != 0; }
 
 int main() {
@@ -75,6 +73,45 @@ int main() {
     for (int i = 0; i < 180; ++i) frame();
     moved = moving(120);
     rule(moved == 0, "and it comes to rest when no voice sounds, frames that moved", moved);
+    rule(lit() > 2000, "at rest the figure stays on the screen, pixels lit", lit());
+    press(OP1F_DOWN, 0, 0, 0); frame();
+    rule(lit() == 0, "under the help the pond makes room for the words, pixels lit", lit());
+    press(OP1F_UP, 0, 0, 0); frame();
+    rule(lit() > 2000, "and comes back after it", lit());
+    // each knob, end to end, must show; and no two voices may look alike
+    static unsigned short one[8][220][480];
+    int least = 1 << 30;
+    p.begin(60, 100, 0);
+    for (int i = 0; i < 60; ++i) { for (int k = 0; k < 11; ++k) p.block(); frame(); }
+    press(OP1F_DOWN_SHIFT, 54, 0, 1); press(OP1F_UP, 54, 0, 1);  // still: time must not be what differs
+    for (int i = 0; i < 8; ++i) {
+        if (i == P_VOICE) continue;
+        const int was = knob[i]; int differ = 0;
+        for (int end = 0; end < 2; ++end) {
+            knob[i] = end * 100;
+            for (int f = 0; f < 12; ++f) { for (int k = 0; k < 11; ++k) p.block(); frame(); }
+            memcpy(one[end], screen, sizeof screen);
+        }
+        for (int y = 0; y < 220; ++y) for (int x = 0; x < 480; ++x) differ += one[0][y][x] != one[1][y][x];
+        knob[i] = was;
+        printf("      knob %d changes %d pixels\n", i, differ);
+        if (differ < least) least = differ;
+    }
+    rule(least > 1500, "every knob shows on the pond, pixels the least of them changes", least);
+    for (int v = 0; v < 8; ++v) {
+        const u8* a = PEACE_FACTORY[v].anchor; const int at[8] = { a[0], a[1], a[2], a[3], v, a[4], a[5], a[6] };
+        memcpy(knob, at, sizeof knob); for (int k = 0; k < 12; ++k) frame();
+        memcpy(one[v], screen, sizeof screen);
+    }
+    least = 1 << 30;
+    for (int v = 0; v < 8; ++v) for (int w = 0; w < v; ++w) {
+        int differ = 0;  // in shape, whatever the ink: all are bone under still
+        for (int y = 0; y < 220; ++y) for (int x = 0; x < 480; ++x) differ += one[v][y][x] != one[w][y][x];
+        if (differ < least) least = differ;
+    }
+    rule(least > 5000, "no two voices draw alike, pixels the closest two differ in", least);
+    press(OP1F_DOWN_SHIFT, 54, 0, 1); press(OP1F_UP, 54, 0, 1); frame();
+    memcpy(knob, p.knobs, sizeof knob); frame();
     press(OP1F_TURN, 0, 1024 * 3 * 5, 1); frame();
     press(OP1F_TURN, 0, 1024 * 3 * 5, 1); frame();
     rule(knob[P_VOICE] == 7, "a fast turn of voice past the last ends on the last", knob[P_VOICE]);

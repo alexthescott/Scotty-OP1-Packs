@@ -118,6 +118,18 @@ static void knob_meanings() {
     rule(fabs(db(sub[1], sub[0])) < 1.5, "deep: material leaves the 0.25 sub alone, in dB", db(sub[1], sub[0]));
 }
 
+static void velocity_is_the_units() {  // docs/level-9.md: the unit applies it, an engine must not
+    static int soft[600 * FRAMES * 2]; int off = 0;
+    for (int pass = 0; pass < 2; ++pass) {
+        Player p(0); p.begin(60, pass ? 127 : 1, 0);
+        for (int k = 0; k < 600; ++k, p.block()) {
+            if (!pass) memcpy(soft + k * FRAMES * 2, p.out, sizeof p.out);
+            else off += memcmp(soft + k * FRAMES * 2, p.out, sizeof p.out) != 0;
+        }
+    }
+    rule(off == 0, "velocity 1 and 127 come out alike, for the unit to scale, blocks that differ", off);
+}
+
 static void top_notes() {  // chime's 5.404 partial on C8 is 22.6 kHz: it came back at 572 Hz
     Player p(4); p.begin(108, 100, 0); record(p, 400);
     const double f0 = step_hz(p.b.step), back = level(60, 5534 / 1024.0 * f0 - 22050);
@@ -133,6 +145,6 @@ static void for_the_page() {
 }
 
 int main() {
-    headroom(); loudest_note(); still_holds(); knobs_arrive(); knob_meanings(); top_notes(); for_the_page();
+    headroom(); loudest_note(); still_holds(); knobs_arrive(); knob_meanings(); velocity_is_the_units(); top_notes(); for_the_page();
     return failed;
 }

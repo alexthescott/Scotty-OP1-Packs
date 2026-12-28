@@ -33,7 +33,8 @@ fundamental into a flat-topped wave behind a clean-looking
 level, are what took the sound from train horn to chime. The
 measurements are in PROOF.md.
 
-The unit ADSR is the only amp envelope. There is no private
+The unit ADSR is the only amp envelope, and the unit alone
+scales a note by its velocity. There is no private
 envelope beside it. A fast unit attack still has no strike,
 because bloom is resonator voicing. Each preset carries the
 stock value LFO on bloom. Every preset word is checked
@@ -45,15 +46,29 @@ regression test.
 
 ## The page
 
-Stillwater: modal interference on a pond surface, dithered
-ripples on pure black. Eight modes are radial waves from one
-source, couple is a second source, and the fields interfere.
-Screen texture and ink change by voice. Still at idle, notes
-advance ripple time, knobs re-form the surface. No permanent
-labels or value bars. Corner readouts reveal on knob turn,
-show knob position, and fade, including while the preset LFO
-runs. Plain help shows the knob map; shift and help is left
-to the stock guide.
+![Eight figures, each at rest, ringing, and held by still](images/pond.png)
+
+Stillwater: standing waves on pure black. Each voice has the
+figure of the thing it sounds like, shown here at rest, while
+a note rings, and held by still. Left: bell squared by its
+four-sided modes, bowl a rim pulled oval, glass six petals,
+hum plain circles. Right: chime hanging tubes that sway,
+vessel a drumhead in three, halo a ring that spreads both
+ways, deep a wide low swell. The pictures are painted by the
+page's own code on a desktop, not taken from a unit.
+
+The waves are the sound's own modes. The note makes the
+rings. Each overtone has its own ripple width and stands in
+lobes around them. Bloom is how far the waves have reached,
+material dims the fine ones, geometry sets the spacing,
+couple swings the figure and splits its outer rings, decay is
+how long it stays bright, body the weight of the rings, room
+a wave coming back.
+
+No permanent labels, value bars or dots. Corner readouts
+reveal on knob turn, show knob position, and fade, including
+while the preset LFO runs. Plain help shows the knob map in
+the pond's place; shift and help is left to the stock guide.
 
 ## Building
 
@@ -72,12 +87,12 @@ build places `peace/source/` at that path in the work folder.
 
 ## State
 
-Version 13. `peace.pack` is 35,932 bytes, MD5
-`f493be4e8e50c1349e5d67011269d52f`, SHA-256
-`8e344b5f0f38bdd2e77a54e1ddea64c67a6d1c9c98ee37ff87b9b0994560cf11`,
+Version 14. `peace.pack` is 35,496 bytes, MD5
+`034245e3880ead2a45b9f9b892fee86c`, SHA-256
+`e9766400ed1dd98e695b65a494fb763b9e1fc85ee3a207ad08cde830c28d9e71`,
 declared 40,000 cycles per voice, 40,960 bytes per voice.
 
-Version 13 has run in its host tests only. Versions 11 and 12
+Version 14 has run in its host tests only. Versions 11 and 12
 were checked in the emulator on base 76, and that has to be
 done again for this one: its sound code changed. No version
 has run on a real unit. No PERFS numbers. Ear and eye verdicts

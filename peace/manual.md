@@ -6,7 +6,7 @@ being struck. What
 you hear is the resonance after a bell, bowl, glass or wind
 chime would have been hit. There is no attack.
 
-This manual is for version 13, on OS 1.7.3 with open-field.
+This manual is for version 14, on OS 1.7.3 with open-field.
 This version has been tested on a computer only: not on a
 real unit, and not yet in the emulator, where version 12 was
 checked on base 76. No newer base has been tried.
@@ -24,7 +24,9 @@ twice. In the wrong order the sounds play about 18 dB too quiet
 and deleting after does not bring them back. From version 10
 or later there is nothing to do. Sounds you saved with `body`
 or `material` away from where they started will sound a little
-different: both knobs were corrected in version 13.
+different: both knobs were corrected in version 13. From
+version 14 soft notes are up to 6 dB louder and the hardest
+about 1 dB quieter: velocity used to be counted twice.
 
 ## The knobs
 
@@ -62,11 +64,17 @@ turn, then fade. The LFO does not move them.
 
 ## The page
 
-Ripples on a pond, on black. Notes set the surface moving,
-couple adds a second source, and the two wavefields interfere.
-Each voice has its own ink and screen texture. At rest the
-surface is still. Hold the help key for the knob map.
-`shift` and help still opens the stock guide.
+Standing waves on black, in a figure of its own for each
+voice: a squared bell, an oval rim, six petals of glass, plain
+circles, hanging tubes, a drumhead in three, a ring, a low
+swell. A note lights the figure and sets it moving. At rest it
+is dim and does not move. With still on, it freezes and turns
+to bone.
+
+The knobs shape it: geometry the spacing, body the weight of
+the rings, couple how far it swings, bloom how far it reaches.
+Hold the help key for the knob map. `shift` and help still
+opens the stock guide.
 
 ## Good to know
 

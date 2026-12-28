@@ -9,7 +9,7 @@
 .global op1f_art_peace
 .type op1f_art_peace, STT_OBJECT
 op1f_art_peace:
-    .long 0x31545241, 1, 4968, 13
+    .long 0x31545241, 1, 4968, 14
     .ascii "peace"
     .fill 11, 1, 0
 .global op1f_art_peace_path

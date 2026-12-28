@@ -25,7 +25,7 @@
 // Render contract: synth, 128 frames at 88.2 kHz. Freestanding,
 // integer only, no allocation/logging/division by a variable in
 // render. Declared 40000 cycles a voice call. Levels: a factory sound
-// peaks near 10700 of 32767 at its own knobs and about 16200 with the
+// peaks near 9400 of 32767 at its own knobs and about 14200 with the
 // knobs at their ends, so the frame loop needs no clamp
 // (peace/test holds both).
 #include "build_r6e_card.h"
@@ -40,6 +40,9 @@ enum { DL_LINE = 16384, VOICE_BYTES = 40960 };
 // from 17 to 20 kHz. Unfaded, a mode above 22 kHz wrapped to a low,
 // unrelated pitch (chime's 5.4 partial on C8 came back at 572 Hz).
 enum { MODE_TOP = 928, MODE_FADE = 139 };
+// The unit scales a note by its velocity (docs/level-9.md), so the engine
+// does not. This is what it did at velocity 100 while it still did.
+enum { ENGINE_GAIN = 28000 };
 enum { LEVEL_RISEN = 31784 };  // 97 %: a mode has arrived and may decay
 
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -254,9 +257,6 @@ extern "C" void peace_render(const Op1fVoiceBlock* now) {
     int decay = smoothed(v, P_DECAY);
     int body = smoothed(v, P_BODY);
     int room = smoothed(v, P_ROOM);
-    int vel = (int)((now->velocity >> 24) & 127u);
-    int vel_g = 14000 + vel * 140;               // mild velocity, no strike to scale
-    if (vel_g > 32767) vel_g = 32767;
     int still = (def.flags & PEACE_STILL) ? 1 : 0;
 
     // slow wander: new target ~4x/s, smoothed tau ~0.35 s, +-30%
@@ -345,7 +345,7 @@ extern "C" void peace_render(const Op1fVoiceBlock* now) {
         g = (g * lvl) >> 15;
         g = (g * (int)tilt_m[over]) >> 12;
         g = (g * (int)tilt_b[over]) >> 12;
-        g = (g * vel_g) >> 15;
+        g = (g * (int)ENGINE_GAIN) >> 15;
         g = (g * v->gain_jit) >> 15;
         if (top > (int)MODE_TOP - (int)MODE_FADE)
             g = top >= (int)MODE_TOP ? 0 : (g * (((int)MODE_TOP - top) * 235)) >> 15;

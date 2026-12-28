@@ -67,7 +67,7 @@ My packs for [open-field](https://github.com/LaP0573/open-field), for an OP-1 Fi
 | `cosmo` | version 2 | not yet. An earlier build ran on one, but which one and the results are not recorded | emulator, base 49, an earlier build. Host renders of this version ([README](cosmo/README.md)) |
 | `cz` | version 3 | it ran on one, but which build and the results are not recorded | emulator, earlier drafts, and host renders ([README](cz/README.md)) |
 | `sirena` | version 3 | no run recorded | emulator and host renders ([README](sirena/README.md)) |
-| `peace` | version 13 | not yet | host tests of this version. Versions 11 and 12 in the emulator, base 76 ([PROOF](peace/PROOF.md)) |
+| `peace` | version 14 | not yet | host tests of this version. Versions 11 and 12 in the emulator, base 76 ([PROOF](peace/PROOF.md)) |
 
 The install page gives open-field base 88. No pack here has a recorded test on a base newer than 76, so try them there with a backup.
 

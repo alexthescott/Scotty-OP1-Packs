@@ -26,7 +26,7 @@ void op1f_show(void* part, int on);
 int op1f_text_set(void* document, const char* part, const char* text, int width, unsigned align);
 void* op1f_text_node(void* document, const char* part);
 void op1f_paint_box(void* canvas, int x, int y, int w, int h, unsigned colour);
-void op1f_paint_mask(void* canvas, int x, int y, int w, int h, const unsigned char* cover, int stride, unsigned colour);
+void op1f_paint_block(void* canvas, int x, int y, int w, int h, const unsigned short* pixels, int stride, int key);
 int op1f_paint_text(void* canvas, int x, int y, const char* text, unsigned colour, int scale);
 }
 static inline unsigned op1f_frame_held(const Op1fFrame*) { return 0; }  // every frame drawn whole
