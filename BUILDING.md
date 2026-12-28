@@ -4,7 +4,7 @@ If you only want to play them, the [README](README.md) and each pack's manual ar
 
 ## With build.py
 
-`build.py` builds `cosmo`, `tympan`, `middle-finger` and `sirena`, and holds each result to `built.json` and to the `.pack` at the top of this repository. The layout follows [open-field-packs](https://github.com/LaP0573/open-field-packs).
+`build.py` builds `cosmo`, `tympan`, `middle-finger`, `sirena` and `peace`, and holds each result to `built.json` and to the `.pack` at the top of this repository. The layout follows [open-field-packs](https://github.com/LaP0573/open-field-packs).
 
 You need Python 3, git, and a checkout of open-field beside this repository, with the Blackfin toolchain in its `open-xy/` folder. From the folder that holds this repository:
 
@@ -55,13 +55,14 @@ exec env -i PATH=/usr/bin:/bin HOME=/tmp WINEPREFIX=/tmp/op1-wine WINEDEBUG=-all
 
 ## Host tests
 
-These need only a C++ compiler and make:
+These need only a C++ compiler and make (`peace` also Python 3):
 
 ```bash
 make -C middle-finger/source/test check
 make -C cosmo/test check
 make -C cz/test check
 make -C sirena/test check
+make -C peace/test check
 ```
 
 `tympan` has no host test. The `.py` files in `tympan/source/` are the scripts some of its tables were worked out with. They read folders that are not in this repository, and the build does not use them.
@@ -74,6 +75,6 @@ make -C sirena/test check
 
 [`catalog/`](catalog) holds the entries for open-field's [pack catalog](https://github.com/LaP0573/open-field/blob/main/docs/catalog.md), ready but not sent.
 
-**Not listed yet (2026-12-28).** The catalog asks for a test on hardware first, and `tympan` 17 and `middle finger` 12 have not had one. They were checked on base 76 and the install page gives base 88, so they need a run there too. The on-unit manuals need base 85 or newer. When both have passed, copy the two files into `catalog/packs/` of a fork of open-field and open a pull request there.
+**Not listed yet (2026-12-28).** The catalog asks for a test on hardware first, and `tympan` 17, `middle finger` 12 and `peace` 14 have not had one. The first two were checked on base 76, `peace` 14 only by its host test, and the install page gives base 88, so they need a run there too. The on-unit manuals need base 85 or newer. When one has passed, copy its file into `catalog/packs/` of a fork of open-field and open a pull request there.
 
 The entries follow this repository's `main`: once listed, a new `.pack` merged there reaches owners by itself.

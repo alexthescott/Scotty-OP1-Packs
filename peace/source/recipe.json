@@ -1,0 +1,131 @@
+{
+ "about": "A modal resonator voiced toward wind chime (near-sine fundamental, slight overtones) with the excitation removed (levels 9 and 10). Eight modes, the first two of them doublet pairs, bloom in scattered instead of being struck; no attack transient, only post-strike resonance. Macros are resonator parameters: bloom (energy arrival), material (damping slope), geometry (inharmonicity), couple (doublet split, sway); shift voice, decay, body, room; shift+press still (modal decay frozen, unsaved). Unit ADSR (long release) and stock value LFO on bloom in presets. Eight sounds: bell, bowl, glass, hum, chime, vessel, halo, deep. Pure black page: standing waves in a figure of their own for each voice, dithered in its four inks, still at idle, corner readouts on a turn, plain HELP overlay. It changes no place of the firmware and needs the base.",
+ "name": "peace",
+ "version": 14,
+ "interface": 1,
+ "build": "build_r6e_peace",
+ "sources": [
+  "examples/peace/peace.cpp",
+  "examples/peace/peace_page.cpp",
+  "examples/peace/peace_card.s",
+  "examples/peace/peace_pictures.s"
+ ],
+ "works_with": [],
+ "serves": [],
+ "exports": [],
+ "pictures": [
+  {
+   "file": "examples/peace/peace.svg",
+   "name": "peace.svg"
+  }
+ ],
+ "card": {
+  "level": 10,
+  "frame": "peace_frame",
+  "pick": null,
+  "pictures": true,
+  "input": "peace_input",
+  "folders": [],
+  "asks": [
+   {
+    "kind": "engine",
+    "name": "peace",
+    "stereo": true,
+    "cycles": 40000,
+    "voice_bytes": 40960,
+    "voice_align": 32,
+    "render": "peace_render",
+    "reset": "peace_reset",
+    "shown": "peace_shown",
+    "params": [
+     {
+      "name": "bloom",
+      "low": 0,
+      "high": 100,
+      "start": 46
+     },
+     {
+      "name": "material",
+      "low": 0,
+      "high": 100,
+      "start": 42
+     },
+     {
+      "name": "geometry",
+      "low": 0,
+      "high": 100,
+      "start": 30
+     },
+     {
+      "name": "couple",
+      "low": 0,
+      "high": 100,
+      "start": 34
+     },
+     {
+      "name": "voice",
+      "low": 0,
+      "high": 7,
+      "start": 0
+     },
+     {
+      "name": "decay",
+      "low": 0,
+      "high": 100,
+      "start": 58
+     },
+     {
+      "name": "body",
+      "low": 0,
+      "high": 100,
+      "start": 54
+     },
+     {
+      "name": "room",
+      "low": 0,
+      "high": 100,
+      "start": 26
+     }
+    ],
+    "sounds": [
+     {
+      "name": "bell",
+      "file": "bell.json"
+     },
+     {
+      "name": "bowl",
+      "file": "bowl.json"
+     },
+     {
+      "name": "glass",
+      "file": "glass.json"
+     },
+     {
+      "name": "hum",
+      "file": "hum.json"
+     },
+     {
+      "name": "chime",
+      "file": "chime.json"
+     },
+     {
+      "name": "vessel",
+      "file": "vessel.json"
+     },
+     {
+      "name": "halo",
+      "file": "halo.json"
+     },
+     {
+      "name": "deep",
+      "file": "deep.json"
+     }
+    ]
+   }
+  ]
+ },
+ "marks": [],
+ "named": true,
+ "sum": true,
+ "path": null
+}

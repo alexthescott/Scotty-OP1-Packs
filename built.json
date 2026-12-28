@@ -16,6 +16,10 @@
   "cosmo.pack": {
    "bytes": 35009,
    "sha256": "1c900018c2464283d554d57bb51f56a340c11e97440bc246b6a39132fbd92d9e"
+  },
+  "peace.pack": {
+   "bytes": 35496,
+   "sha256": "e9766400ed1dd98e695b65a494fb763b9e1fc85ee3a207ad08cde830c28d9e71"
   }
  }
 }
