@@ -5,6 +5,8 @@ sha256 `d41c996815b9716e8198d38b6a1ddf79d586c54162f692f914674f913db5e65f`.
 Sound code unchanged from v15.1/v16 (DSP sources byte-identical; v16.1 is
 seeder fixes from the 2026-12-19 adversarial battery, see PROOF.md).
 Emulator-proven base 76; **not hardware tested. Do not take TE OS 1.7.6.**
+The install page gives base 88, where it has not been tried yet. How to
+play it: [manual.md](manual.md).
 
 ## Install (pack only: no file copying)
 
@@ -64,12 +66,24 @@ If nothing appears after the second restart: check the log for
 `kit writing stopped`, and tell us the line. Escape: hold help at
 power-on skips all packs.
 
-Known, by choice (not v16.1 changes): anchors are hot, an anchor groove
-to tape at default level can clip a few samples; LOCK is LFO-selectable in
-T4 and an LFO into LOCK can drive hard clipping (742 clip samples/10 hits
-measured at amount 84); SPACE still sits dead in the T4 list (DRIVE
-replaced it in the UI). Tweaks are lost on kit/engine navigation, save
-the sound first.
+## Known behaviour
+
+Accepted as it is in v16.1, none of it a change from v15.1:
+
+- Hot level. The kits are voiced loud, and a groove at the kits' own values
+  can clip a few samples on the way to tape at the default level. Inside
+  the engine, clipping at those values is narrow (10 of 720 hits, 1-2
+  samples of the attack each) and broad at the extremes of TRANSIENT. Turn
+  the level down before recording; staging is not clean at the extremes.
+- LOCK can be picked as an LFO target in T4, and an LFO into LOCK can clip
+  hard (742 clipped samples over 10 hits, measured at amount 84).
+- SPACE is still in the T4 list and does nothing. DRIVE replaced it on the
+  page; the entry stays so that saved sounds keep their meaning.
+- Tweaks are lost when you change kit or engine. Save the sound first.
+- `23 SLOW BEAT` may be cut to `23 SLOW BEA` where the unit shows it.
+- A drum that is silent after a restart (E2): see
+  [above](#if-tympan-is-silent--shows-the-stock-sampler-after-a-restart).
+  Seen in the emulator on base 76; the check on a real unit is still owed.
 
 ## Kits without the .aifs (already true in v15.1)
 
@@ -80,8 +94,9 @@ loads anchor macros, live tweaks are lost, save the sound first.
 
 ## Manual fallback (only if seeding is refused)
 
-`tympan-kits-manual.zip` (in `../tympan-presets-install/`) holds
-`drum/tympan/*.aif` (the v15.1 set). Mac: shift+COM → T4 (MTP), TE Field
+[`tympan-kits-manual.zip`](tympan-kits-manual.zip), in this folder, holds
+`drum/tympan/*.aif` (the v15.1 set). The README inside it describes v16;
+go by this page. Mac: shift+COM → T4 (MTP), TE Field
 Kit (Finder may not mount it), open `drum/`. First put a `tympan/` folder
 containing **only `30 temple.aif`** inside, exit, restart, browse from a
 sacrificial slot (shift+number → TYMPAN → 30 TEMPLE; expect DRIVE 16,

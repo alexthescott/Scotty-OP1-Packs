@@ -1,0 +1,15 @@
+{
+  "id": "middle finger",
+  "author": "alexthescott",
+  "status": "listed",
+  "categories": ["sequencing"],
+  "description": "The black keys play FINGER patterns too: 24 keys, any two at once, eight pages. Not together with seqbank.",
+  "repository": "https://github.com/alexthescott/Scotty-OP1-Packs",
+  "follow": "main",
+  "path": "middle-finger.pack",
+  "version": 12,
+  "firmware": "1.7.3",
+  "needs": [],
+  "folders": [{"name": "middle finger", "place": "middle-finger"}],
+  "manual": {"path": "middle-finger/manual.md"}
+}

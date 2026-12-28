@@ -1,6 +1,8 @@
 # What a build or a test run makes.
 __pycache__/
 *.pyc
+/out/
+/out-*/
 **/test/build/
 .DS_Store
 
