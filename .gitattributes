@@ -1,0 +1,3 @@
+# No line-ending conversion: sources and packs are held by their bytes.
+* -text
+*.pack binary

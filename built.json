@@ -1,0 +1,17 @@
+{
+ "about": "The size and SHA-256 each finished pack must have. build.py holds its results and the files at the top to these; build.py --update writes them anew.",
+ "files": {
+  "middle-finger.pack": {
+   "bytes": 65725,
+   "sha256": "3e9fee43739a0a7c76005cd450eff5f5c9b15bf69894da8522bb769f1b20e4c8"
+  },
+  "sirena.pack": {
+   "bytes": 23200,
+   "sha256": "c70c2077146a683385dc2a7363d19118167c35d3d472a3f49f8c86fff3057472"
+  },
+  "tympan.pack": {
+   "bytes": 65194,
+   "sha256": "d41c996815b9716e8198d38b6a1ddf79d586c54162f692f914674f913db5e65f"
+  }
+ }
+}

@@ -5,17 +5,17 @@
  "interface": 1,
  "build": "build_r6e_tympan",
  "sources": [
-  "examples/tympanv14/tympan.cpp",
-  "examples/tympanv14/tympan_page.cpp",
-  "examples/tympanv14/tympan_card.s",
-  "examples/tympanv14/tympan_pictures.s"
+  "tympan/source/tympan.cpp",
+  "tympan/source/tympan_page.cpp",
+  "tympan/source/tympan_card.s",
+  "tympan/source/tympan_pictures.s"
  ],
  "works_with": [],
  "serves": [],
  "exports": [],
  "pictures": [
   {
-   "file": "examples/tympanv14/tympan.svg",
+   "file": "tympan/source/tympan.svg",
    "name": "tympan.svg"
   }
  ],
